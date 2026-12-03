@@ -35,19 +35,20 @@
     ready();
   }
 
+  let lenis = null;
   /* ---------- menu ---------- */
   const burger = $('#burger');
-  const fecha = () => { root.classList.remove('menu-open'); burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Abrir menu'); };
+  const fecha = () => { root.classList.remove('menu-open'); burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Abrir menu'); if (lenis) lenis.start(); };
   burger.addEventListener('click', () => {
     const open = root.classList.toggle('menu-open');
     burger.setAttribute('aria-expanded', String(open));
     burger.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+    if (lenis) open ? lenis.stop() : lenis.start();
   });
   $$('#nav a').forEach(a => a.addEventListener('click', fecha));
   addEventListener('keydown', e => { if (e.key === 'Escape') fecha(); });
 
   /* ---------- rolagem suave ---------- */
-  let lenis = null;
   if (!reduce && window.Lenis) {
     lenis = new Lenis({ lerp: 0.1 });
     if (window.gsap && window.ScrollTrigger) {
@@ -83,13 +84,16 @@
   /* ---------- hero: o arco se abre ---------- */
   const hero = $('#hero') || $('.hero');
   const arch = $('#heroArch');
+  const stick = $('.hero__stick');
+  let VW = innerWidth, VH = stick.clientHeight;
+  addEventListener('resize', () => { if (innerWidth !== VW || innerWidth > 900) { VW = innerWidth; VH = stick.clientHeight; } });
   function heroFrame() {
     if (reduce) { hero.style.setProperty('--copy', '1'); hero.classList.add('is-static'); return; }
     const r = hero.getBoundingClientRect();
-    const total = Math.max(1, hero.offsetHeight - innerHeight);
+    const total = Math.max(1, hero.offsetHeight - VH);
     const p = clamp(-r.top / total);
     const e = ease(clamp(p / 0.6));
-    const vw = innerWidth, vh = innerHeight;
+    const vw = VW, vh = VH;
     const w0 = Math.min(vw < 600 ? vw * 0.68 : 420, vw * 0.7);
     const h0 = Math.min(vw < 600 ? vh * 0.6 : 640, vh * 0.72);
     const desk = vw > 900;
@@ -148,7 +152,8 @@
     manFrame();
     tripFrame();
     hd.classList.toggle('is-solid', y > innerHeight * 1.2);
-    hd.classList.toggle('is-hidden', y > lastY && y > innerHeight * 1.6 && !root.classList.contains('menu-open'));
+    hd.classList.toggle('is-hidden', innerWidth > 900 && y > lastY + 2 && y > innerHeight * 1.6 && !root.classList.contains('menu-open'));
+    if (y < lastY - 2) hd.classList.remove('is-hidden');
     root.classList.toggle('show-wa', y > innerHeight * 1.5);
     lastY = y;
   }
@@ -258,9 +263,17 @@
       lista.appendChild(li);
     });
     vazio.hidden = escolhidos.size > 0;
+    $('#comandaBarN').textContent = escolhidos.size;
+    barra();
     enviar.textContent = escolhidos.size ? `Enviar ${escolhidos.size} ${escolhidos.size > 1 ? 'serviços' : 'serviço'} pelo WhatsApp` : 'Enviar pelo WhatsApp';
     enviar.href = waLink(mensagem());
   }
+  const bar = $('#comandaBar');
+  let comandaVisivel = false, naTabela = false;
+  function barra() { bar.classList.toggle('on', escolhidos.size > 0 && naTabela && !comandaVisivel); }
+  new IntersectionObserver(es => { comandaVisivel = es[0].isIntersecting; barra(); }, { threshold: 0.25 }).observe(comanda);
+  new IntersectionObserver(es => { naTabela = es[0].isIntersecting; barra(); }).observe($('#momento'));
+  bar.addEventListener('click', () => { if (lenis) lenis.scrollTo(comanda, { offset: -90 }); else comanda.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   $$('input[name="periodo"]').forEach(r => r.addEventListener('change', desenha));
   $('#comandaClear').addEventListener('click', () => {
     escolhidos.clear();
