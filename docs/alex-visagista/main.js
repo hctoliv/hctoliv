@@ -8,6 +8,18 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   root.classList.add('js');
 
+  /* Celular sem zoom: o iOS ignora user-scalable=no, então bloqueia pinça e gestos aqui */
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  var lastTouch = 0;
+  document.addEventListener('touchend', function (e) {
+    var now = Date.now();
+    if (now - lastTouch < 300 && !e.target.closest('a,button,label,summary,input')) e.preventDefault();
+    lastTouch = now;
+  }, { passive: false });
+
   function waLink(msg) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg); }
 
   /* WhatsApp com mensagem pronta */
