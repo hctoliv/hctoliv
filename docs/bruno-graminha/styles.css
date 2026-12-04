@@ -80,7 +80,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .btn-line{border:1.5px solid var(--ink);color:var(--ink);background:transparent}
 .btn-line:hover{background:var(--ink);color:var(--black)}
 .btn-wa{background:transparent;color:var(--ink);border:1.5px solid #4a453f}
-.btn-wa svg{fill:#1fa855;stroke:none}
+.btn-wa svg{fill:var(--wine);stroke:none}
 .btn-wa:hover{border-color:var(--ink)}
 .btn-block{width:100%}
 .linkish{text-decoration:underline;text-underline-offset:3px;min-height:44px}
@@ -328,8 +328,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 @media (min-width:900px){.ft-grid{grid-template-columns:2fr 1fr 1fr 1fr}.ft-brand{grid-column:auto}.ft{padding-bottom:48px}.ft-base{grid-auto-flow:column;justify-content:space-between}}
 
 /* whatsapp flutuante */
-.wa-float{position:fixed;right:16px;bottom:calc(16px + var(--safe-b));z-index:35;width:56px;height:56px;border-radius:50%;background:#1fa855;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:transform .25s var(--ease),opacity .25s}
-.wa-float svg{width:30px;height:30px;fill:#fff;stroke:none}
+.wa-float{position:fixed;right:16px;bottom:calc(16px + var(--safe-b));z-index:35;width:56px;height:56px;border-radius:50%;background:var(--wine);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:transform .25s var(--ease),opacity .25s}
+.wa-float svg{width:30px;height:30px;fill:var(--black);stroke:none}
 .wa-float.up{transform:translateY(calc(-1 * var(--lift,0px)))}
 body.pdp-on .wa-float{opacity:0;pointer-events:none}
 @media (min-width:900px){body.pdp-on .wa-float{opacity:1;pointer-events:auto}}
