@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hctoliv.github.io/hctoliv/brothers-tattoo/sitemap.xml
