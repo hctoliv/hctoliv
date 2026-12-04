@@ -25,7 +25,7 @@
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) {
     document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false });
   });
-  document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  // Sem listener de touchmove: ele travava a rolagem no iPhone. A pinça fica bloqueada pelos gesture* acima e pelo touch-action no CSS.
   // toque duplo: bloqueado por touch-action (pan-x pan-y / manipulation) no CSS, sem atrasar cliques rápidos.
 
   /* ---------- cards ---------- */
