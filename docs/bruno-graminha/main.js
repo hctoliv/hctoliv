@@ -66,7 +66,7 @@
     return '' +
       '<section class="hero">' +
         '<div class="hero-img"><picture><source media="(min-width:900px)" srcset="img/hero-d.webp"><img src="img/hero-m.webp" alt="Bruno Graminha vestindo camiseta e bermuda off-white" width="1086" height="956" fetchpriority="high"></picture></div>' +
-        '<div class="hero-box"><img class="crown" src="img/coroa-clara.png" alt="" width="470" height="311">' +
+        '<div class="hero-box"><img class="crown" src="img/coroa-dourada.png" alt="" width="470" height="311">' +
           '<h1>Nova coleção</h1>' +
           '<p>Camisetas de algodão egípcio, polos, alfaiataria e tênis com a assinatura Bruno Graminha.</p>' +
           '<div class="hero-cta"><a class="btn btn-cream" href="#/loja">Ver a loja</a><a class="btn btn-ghost" href="#" data-wa="Olá! Vim pelo site e queria ver a nova coleção.">Comprar no WhatsApp</a></div>' +
@@ -93,7 +93,7 @@
       '<section class="sec wrap pt0"><div class="sec-hd"><h2>Conjuntos prontos</h2><a href="#/loja/conjuntos">Ver tudo</a></div>' +
         '<div class="rail">' + conj.map(function (p) { return card(p); }).join('') + '</div></section>' +
       '<section class="sec wrap" id="duvidas"><div class="sec-hd"><h2>Dúvidas</h2></div>' + faqHtml() + '</section>' +
-      '<section class="sec ig"><div class="wrap"><img class="crown" src="img/coroa-clara.png" alt="" width="470" height="311" loading="lazy"><h2>@usebrunograminha</h2><p>Lançamentos e looks primeiro no Instagram.</p><a class="btn" href="https://instagram.com/usebrunograminha" target="_blank" rel="noopener noreferrer">Seguir no Instagram</a></div></section>';
+      '<section class="sec ig"><div class="wrap"><img class="crown" src="img/coroa-dourada.png" alt="" width="470" height="311" loading="lazy"><h2>@usebrunograminha</h2><p>Lançamentos e looks primeiro no Instagram.</p><a class="btn" href="https://instagram.com/usebrunograminha" target="_blank" rel="noopener noreferrer">Seguir no Instagram</a></div></section>';
   }
 
   var FAQ = [
@@ -328,7 +328,7 @@
   function renderBag() {
     var body = $('#bagBody'), ft = $('#bagFt');
     if (!bag.length) {
-      body.innerHTML = '<div class="bag-empty"><img src="img/coroa.png" alt="" width="64" height="42"><p>Sua sacola está vazia.</p><a class="btn btn-ink" href="#/loja" data-close>Ver a loja</a></div>';
+      body.innerHTML = '<div class="bag-empty"><img src="img/coroa-dourada.png" alt="" width="64" height="42"><p>Sua sacola está vazia.</p><a class="btn btn-ink" href="#/loja" data-close>Ver a loja</a></div>';
       ft.innerHTML = ''; return;
     }
     var tot = 0;
