@@ -1,7 +1,7 @@
 /* DETemseg: um loop de rolagem em rAF, sem scroll-jacking e sem zoom no celular */
 (function () {
   'use strict';
-  var WA = '5599982342005';
+  var WA = '5599982343005';
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var root = document.documentElement;
@@ -118,7 +118,7 @@
     li.appendChild(c); li.appendChild(s); li.appendChild(b);
     list.insertBefore(li, list.firstChild);
     while (list.children.length > 4) list.removeChild(list.lastChild);
-    pend.textContent = '1'; pend.style.color = 'var(--y)';
+    pend.textContent = '1'; pend.style.color = 'var(--amber)';
     setTimeout(function () { b.className = 'ok'; b.textContent = 'Enviado'; pend.textContent = '0'; pend.style.color = ''; }, 1500);
   }
   if (list && !reduce) setInterval(pushEvent, 3400);
@@ -155,7 +155,7 @@
     var falta = boxes.filter(function (i) { return !i.checked; }).map(function (i) { return i.value; });
     var pct = Math.round(feitos.length / boxes.length * 100);
     gv.style.strokeDasharray = pct + ' 200'; gv.style.strokeOpacity = pct ? '1' : '0';
-    gv.style.stroke = pct >= 100 ? 'var(--ok)' : pct >= 50 ? 'var(--y)' : 'var(--bad)';
+    gv.style.stroke = pct >= 100 ? 'var(--ok)' : pct >= 50 ? 'var(--amber)' : 'var(--bad)';
     gn.textContent = pct;
     gp.classList.toggle('is-ok', !falta.length);
     gp.textContent = falta.length ? (falta.length === 1 ? '1 item pendente' : falta.length + ' itens pendentes') : 'Tudo em dia. Vamos manter assim?';
