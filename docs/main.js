@@ -80,7 +80,7 @@
   const form = $('#res'), msg = $('#msg'), send = $('#send');
   const build = () => {
     const d = new FormData(form);
-    const txt = `Olá! Vi o site e queria saber se ${d.get('amb')} está livre ${d.get('dia')} ${d.get('per')}.`;
+    const txt = `Olá! Vi o site e queria agendar uma massagem n${d.get('amb').slice(0,1)} ${d.get('amb').slice(2)}, ${d.get('dia')} ${d.get('per')}.`;
     if (msg.textContent !== txt) {
       msg.textContent = txt;
       msg.classList.remove('flash'); void msg.offsetWidth; msg.classList.add('flash');
