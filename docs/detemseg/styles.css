@@ -71,7 +71,20 @@ h3{font-size:21px;font-weight:600;letter-spacing:-.015em}
 .burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
 .burger[aria-expanded="true"] span:nth-child(2){opacity:0}
 .burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-@media (min-width:1200px){:root{--header-h:84px}.nav{display:flex;gap:18px}.header__cta{display:inline-flex;min-height:42px;padding:9px 20px;font-size:15px;background:transparent;border:1px solid rgba(255,255,255,.55)}.header__cta:hover{background:var(--teal);border-color:var(--teal)}.burger{display:none}}
+.header__tel{display:none}
+@media (min-width:1200px){
+  :root{--header-h:128px}
+  .header__in{display:grid;grid-template-columns:auto 1fr auto auto;grid-template-areas:"brand . tel cta" "nav nav nav nav";column-gap:22px;row-gap:14px;height:auto;padding-top:20px;padding-bottom:16px}
+  .brand{grid-area:brand}.nav{grid-area:nav;display:grid;grid-template-columns:repeat(6,1fr);gap:24px;margin:0}
+  .nav a{min-width:0}
+  .header__tel{grid-area:tel;display:inline-block;font-weight:500;font-size:15px;color:#fff;align-self:center}
+  .header__cta{grid-area:cta;display:inline-flex;min-height:40px;padding:8px 18px;font-size:14.5px;background:transparent;border:1px solid rgba(255,255,255,.55)}
+  .header__cta:hover{background:var(--teal);border-color:var(--teal)}
+  .burger{display:none}
+  .header.is-solid .header__in{grid-template-columns:auto 1fr auto auto;grid-template-areas:"brand nav tel cta";padding-top:12px;padding-bottom:12px}
+  .header.is-solid .nav{display:flex;gap:28px;margin-left:40px}
+  .header.is-solid .nav a{padding-top:8px}
+}
 .menu{position:fixed;left:0;right:0;bottom:0;top:calc(var(--header-h) + var(--safe-t));z-index:110;background:#fff;padding:12px max(var(--pad),env(safe-area-inset-left)) calc(24px + var(--safe-b));overflow-y:auto;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
 .menu__nav a{display:flex;align-items:center;min-height:56px;border-bottom:1px solid var(--line);font-family:var(--head);font-weight:500;font-size:22px;color:var(--navy)}
 
@@ -92,8 +105,8 @@ h3{font-size:21px;font-weight:600;letter-spacing:-.015em}
 @media (max-width:699px){.hero{min-height:0}.hero__in br{display:none}.hero__ctas .btn{font-size:16px}.hero{--ph:clamp(240px,calc(100vh - 340px),440px)}.hero__in{padding-top:24px;padding-bottom:calc(var(--ph) + 8px)}.hero h1{font-size:clamp(30px,8.6vw,40px)}.hero__lead{margin-top:12px;font-size:16px}.hero__ctas{margin-top:18px}.hero__pessoa{height:var(--ph);max-height:none;right:-6vw}.hero__marca{bottom:-20px;height:calc(var(--ph) + 20px);width:calc((var(--ph) + 20px)*.897)}}
 @media (max-width:360px){.wa-long{display:none}}
 @media (min-width:700px){
-  .hero__marca{right:6%;bottom:-8vh;height:84vh;width:calc(84vh*.897)}
-  .hero__pessoa{height:min(76vh,820px);right:2%}
+  .hero__marca{right:auto;left:24%;bottom:-30vh;height:112vh;width:calc(112vh*.897);opacity:.9}
+  .hero__pessoa{height:min(78vh,840px);right:3%}
   .hero__cards{display:flex;gap:16px;width:100%;max-width:1240px;margin:auto auto 0;padding:40px max(var(--pad),env(safe-area-inset-left)) 48px}
   .hcard{position:relative;display:block;width:200px;height:112px;background:#fff;color:var(--navy);overflow:hidden;transition:transform .25s;border-bottom:4px solid var(--teal)}
   .hcard:hover{transform:translateY(-4px)}
@@ -103,7 +116,7 @@ h3{font-size:21px;font-weight:600;letter-spacing:-.015em}
   .hero__down{display:none;place-items:center;position:absolute;right:max(var(--pad),4vw);bottom:48px;width:58px;height:58px;border-radius:50%;background:#fff;color:var(--navy)}
   .hero__down svg{width:22px;height:22px}
 }
-@media (min-width:700px) and (max-width:1099px){.hero__cards,.hero__down{display:none}.hero__pessoa{height:52vh;right:-6%}.hero__marca{right:-6%;height:60vh;width:calc(60vh*.897)}}
+@media (min-width:700px) and (max-width:1099px){.hero__cards,.hero__down{display:none}.hero__pessoa{height:52vh;right:-6%}.hero__marca{left:auto;right:-14%;height:74vh;width:calc(74vh*.897);bottom:-12vh}}
 @media (min-width:1100px){.hcard{width:210px;height:118px}}
 @media (max-width:520px){.hero__ctas .btn{width:100%}}
 @media (max-width:360px){.hero__ctas .btn{font-size:15px;padding:12px 16px;gap:8px}}
@@ -217,3 +230,4 @@ h3{font-size:21px;font-weight:600;letter-spacing:-.015em}
 .menu-open .fab{opacity:0;pointer-events:none}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (min-width:1200px){html{scroll-padding-top:76px}}

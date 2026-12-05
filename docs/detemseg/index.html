@@ -23,7 +23,7 @@
 <link rel="preload" as="image" href="img/fotos/tecnico-recorte.webp?v=2" media="(min-width:700px)">
 <link rel="preload" as="image" href="img/fotos/tecnico-recorte-m.webp?v=2" media="(max-width:699px)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700&family=Exo+2:wght@800&display=swap">
-<link rel="stylesheet" href="styles.css?v=20">
+<link rel="stylesheet" href="styles.css?v=21">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -88,7 +88,9 @@
       <a href="#treinamentos">Treinamentos</a>
       <a href="#fotos">Fotos</a>
       <a href="#duvidas">Dúvidas</a>
+      <a href="#contato">Contato</a>
     </nav>
+    <a class="header__tel" href="tel:+5599982343005">(99) 98234-3005</a>
     <a class="btn btn--teal header__cta" data-wa="Olá! Vim pelo site da DETemseg e quero um orçamento." target="_blank" rel="noopener">Pedir orçamento</a>
     <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span><span></span></button>
   </div>
@@ -111,10 +113,10 @@
   <!-- CAPA: consultor recortado na frente do símbolo da marca -->
   <section class="hero" id="inicio" aria-labelledby="hero-t">
     <picture class="hero__bg" aria-hidden="true">
-      <source media="(max-width:699px)" srcset="img/fotos/hero-fundo-m.webp">
-      <img src="img/fotos/hero-fundo.webp" alt="" width="1300" height="1500">
+      <source media="(max-width:699px)" srcset="img/fotos/hero-fundo-m.webp?v=2">
+      <img src="img/fotos/hero-fundo.webp?v=2" alt="" width="1300" height="1500">
     </picture>
-    <svg class="hero__marca" viewBox="24 29 52 58" aria-hidden="true"><path d="M50 30 75 44v28L50 86 25 72V44z" fill="#1fb3a5"/><path d="M36 47h26L40 69h26" fill="none" stroke="#0b2545" stroke-opacity=".5" stroke-width="6.5" stroke-linecap="square"/></svg>
+    <svg class="hero__marca" viewBox="24 29 52 58" aria-hidden="true"><defs><mask id="zcut"><rect x="0" y="0" width="100" height="100" fill="#fff"/><path d="M36 47h26L40 69h26" fill="none" stroke="#000" stroke-width="6.5" stroke-linecap="square"/></mask></defs><path d="M50 30 75 44v28L50 86 25 72V44z" fill="#1fb3a5" mask="url(#zcut)"/></svg>
     <picture><source media="(max-width:699px)" srcset="img/fotos/tecnico-recorte-m.webp?v=2"><img class="hero__pessoa" src="img/fotos/tecnico-recorte.webp?v=2" alt="Técnico de segurança de capacete e uniforme azul com um tablet na mão" width="1000" height="1013" fetchpriority="high"></picture>
     <div class="hero__in">
       <h1 id="hero-t">Sua empresa em dia<br> com as NRs e o eSocial</h1>
@@ -282,7 +284,7 @@
 
   <!-- CONTATO -->
   <section class="cta" id="contato" aria-labelledby="ct-t">
-    <img class="cta__bg" src="img/fotos/hero-fundo.webp" alt="" width="1150" height="1597" loading="lazy">
+    <img class="cta__bg" src="img/fotos/hero-fundo.webp?v=2" alt="" width="1150" height="1597" loading="lazy">
     <div class="wrap cta__in">
       <h2 id="ct-t">Juntos pela conformidade e segurança da sua empresa.</h2>
       <p>Conte quantos empregados você tem e o ramo da empresa. Respondemos com o que precisa ser feito e o valor.</p>
