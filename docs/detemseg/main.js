@@ -30,7 +30,8 @@
 
   /* Botão flutuante aparece depois da capa */
   var fab = $('.fab'), ticking = false;
-  function onScroll() { fab.classList.toggle('is-on', window.pageYOffset > window.innerHeight * 0.6); ticking = false; }
+  var hdr = $('#header');
+  function onScroll() { var y = window.pageYOffset; fab.classList.toggle('is-on', y > window.innerHeight * 0.6); hdr.classList.toggle('is-solid', y > 24); ticking = false; }
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
 
