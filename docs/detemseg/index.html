@@ -20,10 +20,10 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" href="img/fotos/industria.webp" media="(min-width:700px)">
-<link rel="preload" as="image" href="img/fotos/industria-m.webp" media="(max-width:699px)">
+<link rel="preload" as="image" href="img/fotos/hero-equipe.webp" media="(min-width:700px)">
+<link rel="preload" as="image" href="img/fotos/hero-equipe-m.webp" media="(max-width:699px)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700;800&family=Exo+2:wght@800&display=swap">
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -108,12 +108,8 @@
 
 <main id="conteudo">
 
-  <!-- CAPA: foto real da equipe na fábrica -->
+  <!-- CAPA: texto e, logo abaixo, a turma formada pela DETemseg -->
   <section class="hero" id="inicio" aria-labelledby="hero-t">
-    <picture class="hero__bg">
-      <source media="(max-width:699px)" srcset="img/fotos/industria-m.webp">
-      <img src="img/fotos/industria.webp" alt="Consultor da DETemseg com a equipe de uma fábrica, todos de capacete" width="1600" height="1200" fetchpriority="high">
-    </picture>
     <div class="hero__in">
       <p class="hero__tag">Consultoria de Segurança do Trabalho · Especialista em DET e eSocial</p>
       <h1 id="hero-t">Sua empresa em dia com as NRs e o eSocial.</h1>
@@ -126,6 +122,13 @@
         <a class="btn btn--light btn--lg" href="#servicos">Ver serviços</a>
       </div>
     </div>
+    <figure class="hero__photo">
+      <picture>
+        <source media="(max-width:699px)" srcset="img/fotos/hero-equipe-m.webp">
+        <img src="img/fotos/hero-equipe.webp" alt="Turma de bombeiros civis de vermelho com o consultor da DETemseg no centro" width="1250" height="520" fetchpriority="high">
+      </picture>
+      <figcaption>Turma de bombeiro civil formada pela DETemseg</figcaption>
+    </figure>
   </section>
 
   <!-- Faixa de confiança -->
@@ -277,7 +280,7 @@
 
   <!-- CONTATO -->
   <section class="cta" id="contato" aria-labelledby="ct-t">
-    <img class="cta__bg" src="img/fotos/bombeiro-civil.webp" alt="" width="1280" height="720" loading="lazy">
+    <img class="cta__bg" src="img/fotos/treinamento-pratico.webp" alt="" width="1280" height="720" loading="lazy">
     <div class="wrap cta__in">
       <h2 id="ct-t">Juntos pela conformidade e segurança da sua empresa.</h2>
       <p>Conte quantos empregados você tem e o ramo da empresa. Respondemos com o que precisa ser feito e o valor.</p>
