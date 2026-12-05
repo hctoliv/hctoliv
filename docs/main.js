@@ -198,7 +198,7 @@
       if (s.life <= 0) { parts.splice(i, 1); continue; }
       cx.globalAlpha = s.life;
       cx.fillStyle = s.life > .6 ? '#fff3c8' : '#d8c27a';
-      cx.beginPath(); cx.arc(s.x, s.y, s.r * (0.6 + s.life), 0, 7); cx.fill();
+      const q = s.r * (0.9 + s.life) * 1.3; cx.beginPath(); cx.moveTo(s.x, s.y - q); cx.lineTo(s.x + q * .6, s.y); cx.lineTo(s.x, s.y + q); cx.lineTo(s.x - q * .6, s.y); cx.closePath(); cx.fill();
     }
     cx.globalAlpha = 1;
     if (parts.length) busy = true;
