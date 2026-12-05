@@ -2,39 +2,47 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fadas do Amor | Relaxe o corpo e a mente em Vila Mariana, SP</title>
-<meta name="description" content="Casa em Vila Mariana, São Paulo, com suítes com hidromassagem, recepção reservada e atendimento com discrição. Fale pelo WhatsApp (11) 98309-4478.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Fadas do Amor | Suítes com hidromassagem em Vila Mariana, SP</title>
+<meta name="description" content="Casa reservada em Vila Mariana, São Paulo, com suítes com hidromassagem e recepção na entrada. Rua Joel Jorge de Melo, 749. WhatsApp (11) 98309-4478.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://fadasdoamor.com.br/">
-<meta name="theme-color" content="#0b0907">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; frame-src https://www.google.com https://maps.google.com; base-uri 'self'; form-action 'none'">
+<meta name="theme-color" content="#0a0806">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fadas do Amor">
-<meta property="og:title" content="Fadas do Amor | Relaxe o corpo e a mente">
+<meta property="og:title" content="Fadas do Amor | Relaxe o corpo & a mente">
 <meta property="og:description" content="Suítes com hidromassagem e recepção reservada em Vila Mariana, São Paulo.">
 <meta property="og:url" content="https://fadasdoamor.com.br/">
-<meta property="og:image" content="https://fadasdoamor.com.br/img/suite-hidro-2.webp">
+<meta property="og:image" content="https://fadasdoamor.com.br/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/cropped-logo-fadas-do-amor-perfil-192x192.png">
+<link rel="apple-touch-icon" href="img/cropped-logo-fadas-do-amor-perfil-192x192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/porta.webp">
-<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/porta.webp" fetchpriority="high">
+<link rel="stylesheet" href="styles.css?v=4">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
   "@id": "https://fadasdoamor.com.br/#casa",
   "name": "Fadas do Amor",
-  "description": "Casa em Vila Mariana com suítes com hidromassagem e recepção reservada.",
+  "slogan": "Relaxe o corpo & a mente",
+  "description": "Casa reservada em Vila Mariana, São Paulo, com suítes com hidromassagem, quartos e recepção na entrada. Atendimento e reservas pelo WhatsApp.",
   "url": "https://fadasdoamor.com.br/",
   "telephone": "+55-11-98309-4478",
   "email": "contato@fadasdoamor.com.br",
-  "image": "https://fadasdoamor.com.br/img/suite-hidro-2.webp",
+  "image": [
+    "https://fadasdoamor.com.br/img/og.jpg",
+    "https://fadasdoamor.com.br/img/suite-hidro-2.webp",
+    "https://fadasdoamor.com.br/img/recepcao-balcao.webp"
+  ],
   "logo": "https://fadasdoamor.com.br/img/logo-fadas-do-amor.png",
   "address": {
     "@type": "PostalAddress",
@@ -44,165 +52,233 @@
     "postalCode": "04128-081",
     "addressCountry": "BR"
   },
-  "areaServed": "Vila Mariana, São Paulo"
+  "areaServed": {"@type": "Place", "name": "Vila Mariana, São Paulo"},
+  "amenityFeature": [
+    {"@type": "LocationFeatureSpecification", "name": "Suítes com banheira de hidromassagem", "value": true},
+    {"@type": "LocationFeatureSpecification", "name": "Recepção e sala de espera reservadas", "value": true}
+  ],
+  "contactPoint": {"@type": "ContactPoint", "telephone": "+55-11-98309-4478", "contactType": "reservations", "availableLanguage": "Portuguese"}
 }
 </script>
-<script src="main.js" defer></script>
+<script src="main.js?v=2" defer></script>
 </head>
 <body>
 
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-t" hidden>
+  <div class="gate__glow" aria-hidden="true"></div>
   <div class="gate__box">
-    <img src="img/logo-fadas-do-amor.png" alt="Fadas do Amor" width="200" height="112">
+    <img class="gate__logo" src="img/logo-fadas-do-amor.png" alt="Fadas do Amor" width="338" height="190">
     <p class="gate__t" id="gate-t">Este site é para maiores de 18 anos.</p>
     <p class="gate__s">Você confirma que tem 18 anos ou mais?</p>
     <div class="gate__b">
-      <button class="btn btn--gold" id="gate-yes" type="button">Tenho 18 anos ou mais</button>
+      <button class="btn btn--gold" id="gate-yes" type="button">Tenho 18 anos, entrar</button>
       <a class="btn btn--ghost" href="https://www.google.com" rel="noopener noreferrer">Sair</a>
     </div>
   </div>
 </div>
 
-<canvas class="dust" id="dust" aria-hidden="true"></canvas>
+<canvas class="fairy" id="fairy" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
 
 <header class="top" id="top">
-  <a class="top__logo" href="#inicio" aria-label="Fadas do Amor, início"><img src="img/logo-fadas-do-amor.png" alt="" width="120" height="67"></a>
+  <a class="top__logo" href="#inicio" aria-label="Fadas do Amor, início"><img src="img/logo-fadas-do-amor.png" alt="" width="338" height="190"></a>
   <nav class="top__nav" aria-label="Seções">
-    <a href="#casa">A casa</a>
-    <a href="#detalhes">Detalhes</a>
+    <a href="#percurso">A casa</a>
+    <a href="#hidro">A hidro</a>
+    <a href="#reservar">Reservar</a>
     <a href="#onde">Onde fica</a>
   </nav>
-  <a class="btn btn--gold btn--sm" href="https://wa.me/5511983094478" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+  <a class="btn btn--gold btn--sm top__cta" href="#reservar">Reservar</a>
+  <button class="burger" id="burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
 </header>
+
+<nav class="menu" id="menu" aria-label="Menu" hidden>
+  <a href="#percurso"><span>I</span>A casa</a>
+  <a href="#hidro"><span>II</span>A hidro</a>
+  <a href="#reservar"><span>III</span>Reservar</a>
+  <a href="#onde"><span>IV</span>Onde fica</a>
+  <a class="btn btn--gold" data-wa="Olá! Vi o site e queria saber os horários livres hoje." href="https://wa.me/5511983094478" target="_blank" rel="noopener noreferrer">WhatsApp (11) 98309-4478</a>
+</nav>
 
 <main>
 
 <section class="hero" id="inicio">
-  <div class="hero__bg"><img src="img/porta.webp" alt="Porta de madeira da entrada da casa" width="1200" height="1600" fetchpriority="high"></div>
-  <div class="hero__veil"></div>
+  <div class="hero__bg"><img src="img/porta.webp" alt="Porta de madeira antiga da entrada da casa, à meia-luz" width="1200" height="1600" fetchpriority="high"></div>
+  <div class="hero__dark" aria-hidden="true"></div>
+  <div class="hero__shade" aria-hidden="true"></div>
   <div class="hero__in">
-    <p class="kicker reveal">Vila Mariana · São Paulo</p>
+    <p class="kicker rise">Vila Mariana · São Paulo</p>
     <h1 class="hero__t">
-      <span class="line"><span>Relaxe</span></span>
-      <span class="line"><em>o corpo</em></span>
-      <span class="line"><span>&amp; a mente.</span></span>
+      <span class="ln"><span>Relaxe</span></span>
+      <span class="ln"><span><em>o corpo</em></span></span>
+      <span class="ln"><span>&amp; a mente.</span></span>
     </h1>
-    <p class="hero__s reveal">Atrás desta porta, a cidade fica do lado de fora.</p>
-    <div class="hero__cta reveal">
-      <a class="btn btn--gold" href="https://wa.me/5511983094478" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>
-      <a class="btn btn--ghost" href="#casa">Conhecer a casa</a>
+    <p class="hero__s rise">Uma casa reservada, com suítes de hidromassagem e recepção logo na entrada. Atravesse a porta e deixe a pressa na rua.</p>
+    <div class="hero__cta rise">
+      <a class="btn btn--gold" href="#reservar">Reservar um horário</a>
+      <a class="btn btn--ghost" href="#percurso">Conhecer a casa</a>
     </div>
   </div>
-  <a class="hero__scroll" href="#entre" aria-label="Rolar para baixo"><span></span></a>
+  <p class="hero__hint" aria-hidden="true"><span class="hint-d">Mova o cursor para iluminar a porta</span><span class="hint-m">Role para entrar</span></p>
 </section>
 
-<section class="manifesto" id="entre">
-  <p class="manifesto__t" data-words>Entre sem pressa. Deixe o celular de lado, ouça a água encher a banheira e esqueça o relógio por um tempo. Aqui o seu tempo é só seu.</p>
+<section class="manifesto" id="entre" aria-label="Manifesto">
+  <svg class="wing" viewBox="0 0 120 80" aria-hidden="true"><path d="M60 72C52 50 30 40 8 44c14-10 34-12 48 0C50 30 34 12 14 6c26 2 42 18 46 40 4-22 20-38 46-40-20 6-36 24-42 38 14-12 34-10 48 0-22-4-44 6-52 28Z"/></svg>
+  <p class="manifesto__t" id="words">Entre sem pressa. Desligue o celular, ouça a água encher a banheira e deixe o relógio do lado de fora. Aqui, o tempo é seu.</p>
 </section>
 
-<section class="casa" id="casa">
-  <div class="casa__sticky">
-    <div class="casa__head">
-      <p class="kicker">A casa</p>
-      <h2 class="h2">Cada ambiente<br><em>pensado para desacelerar</em></h2>
+<div class="ribbon" aria-hidden="true">
+  <div class="ribbon__track">
+    <span>Discrição desde a porta</span><i>✦</i><span>Suítes com hidromassagem</span><i>✦</i><span>Recepção reservada</span><i>✦</i><span>Vila Mariana</span><i>✦</i>
+    <span>Discrição desde a porta</span><i>✦</i><span>Suítes com hidromassagem</span><i>✦</i><span>Recepção reservada</span><i>✦</i><span>Vila Mariana</span><i>✦</i>
+  </div>
+</div>
+
+<section class="percurso" id="percurso">
+  <header class="sec-head">
+    <p class="kicker reveal">O percurso</p>
+    <h2 class="h2 reveal">Da porta à hidro,<br><em>em cinco passos</em></h2>
+  </header>
+
+  <article class="cap">
+    <div class="cap__arch"><div class="cap__img"><img src="img/porta.webp" alt="Porta de madeira com vitral de ferro, vista da calçada" loading="lazy" width="1200" height="1600"></div><svg class="cap__line" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 400V150A148 148 0 0 1 298 150V400"/></svg></div>
+    <div class="cap__txt">
+      <span class="cap__n">I</span>
+      <h3>A porta</h3>
+      <p>Porta de madeira antiga, numa rua tranquila de Vila Mariana. Discreta como tem que ser.</p>
     </div>
-    <div class="casa__track" id="track">
-      <figure class="card">
-        <img src="img/recepcao-balcao.webp" alt="Recepção com balcão de madeira" loading="lazy" width="1200" height="1600">
-        <figcaption><span>01</span>Recepção reservada</figcaption>
-      </figure>
-      <figure class="card">
-        <img src="img/recepcao-sala.webp" alt="Sala de espera com poltronas de couro e quadro de Buda" loading="lazy" width="1200" height="1600">
-        <figcaption><span>02</span>Sala de espera</figcaption>
-      </figure>
-      <figure class="card">
-        <img src="img/suite-hidro-2.webp" alt="Suíte com hidromassagem, piso de madeira e parede em relevo" loading="lazy" width="1200" height="1600">
-        <figcaption><span>03</span>Suíte com hidromassagem</figcaption>
-      </figure>
-      <figure class="card">
-        <img src="img/hidro-box.webp" alt="Banheira de hidromassagem ao lado do box de vidro" loading="lazy" width="1200" height="1600">
-        <figcaption><span>04</span>Banho e hidro</figcaption>
-      </figure>
-      <figure class="card">
-        <img src="img/suite-cama.webp" alt="Suíte ampla com cama de casal e box de vidro" loading="lazy" width="1200" height="1600">
-        <figcaption><span>05</span>Suíte ampla</figcaption>
-      </figure>
-      <figure class="card">
-        <img src="img/quarto.webp" alt="Quarto aconchegante com quadro colorido" loading="lazy" width="1200" height="1600">
-        <figcaption><span>06</span>Quarto aconchegante</figcaption>
-      </figure>
+  </article>
+
+  <article class="cap cap--r">
+    <div class="cap__arch"><div class="cap__img"><img src="img/recepcao-balcao.webp" alt="Recepção com balcão e parede revestida de madeira" loading="lazy" width="1200" height="1600"></div><svg class="cap__line" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 400V150A148 148 0 0 1 298 150V400"/></svg></div>
+    <div class="cap__txt">
+      <span class="cap__n">II</span>
+      <h3>A recepção</h3>
+      <p>Balcão de madeira logo na entrada. Alguém da casa recebe você e indica o caminho.</p>
     </div>
-    <div class="casa__bar" aria-hidden="true"><span id="bar"></span></div>
+  </article>
+
+  <article class="cap">
+    <div class="cap__arch"><div class="cap__img"><img src="img/recepcao-sala.webp" alt="Sala de espera com duas poltronas de couro e quadro de Buda" loading="lazy" width="1200" height="1600"></div><svg class="cap__line" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 400V150A148 148 0 0 1 298 150V400"/></svg></div>
+    <div class="cap__txt">
+      <span class="cap__n">III</span>
+      <h3>A espera</h3>
+      <p>Poltronas de couro, luz baixa e um Buda na parede. Sente, respire e espere a sua suíte ficar pronta.</p>
+    </div>
+  </article>
+
+  <article class="cap cap--r">
+    <div class="cap__arch"><div class="cap__img"><img src="img/suite-hidro-2.webp" alt="Suíte com piso de madeira, parede em relevo, box de vidro e banheira" loading="lazy" width="1200" height="1600"></div><svg class="cap__line" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 400V150A148 148 0 0 1 298 150V400"/></svg></div>
+    <div class="cap__txt">
+      <span class="cap__n">IV</span>
+      <h3>A suíte</h3>
+      <p>Piso de madeira, parede em relevo e box de vidro. A banheira fica logo ali, embaixo da janela.</p>
+    </div>
+  </article>
+
+  <article class="cap">
+    <div class="cap__arch"><div class="cap__img"><img src="img/hidro-janela.webp" alt="Banheira de hidromassagem com a luz da janela entrando pela veneziana" loading="lazy" width="1200" height="1600"></div><svg class="cap__line" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 400V150A148 148 0 0 1 298 150V400"/></svg></div>
+    <div class="cap__txt">
+      <span class="cap__n">V</span>
+      <h3>A hidro</h3>
+      <p>Água quente, jatos ligados e a luz da janela atravessando a veneziana. O resto do tempo é com você.</p>
+    </div>
+  </article>
+</section>
+
+<section class="hidro" id="hidro">
+  <div class="hidro__bg"><img src="img/hidro-box.webp" alt="" loading="lazy" width="1200" height="1600"></div>
+  <canvas class="steam" id="steam" aria-hidden="true"></canvas>
+  <div class="hidro__veil" aria-hidden="true"></div>
+  <div class="hidro__in">
+    <p class="kicker reveal">A hidro</p>
+    <p class="hidro__t reveal">Água quente,<br><em>luz baixa,</em><br>silêncio.</p>
   </div>
 </section>
 
-<section class="portal" id="portal">
-  <div class="portal__sticky">
-    <div class="portal__img" id="portal-img"><img src="img/hidro-janela.webp" alt="Banheira de hidromassagem iluminada pela janela" loading="lazy" width="1200" height="1600"></div>
-    <div class="portal__txt">
-      <p class="kicker">A hidro</p>
-      <p class="portal__t">Água quente,<br><em>luz baixa,</em><br>silêncio.</p>
-    </div>
-  </div>
-</section>
+<section class="reservar" id="reservar">
+  <header class="sec-head">
+    <p class="kicker reveal">Reservar</p>
+    <h2 class="h2 reveal">Escolha o ambiente.<br><em>A casa confirma no WhatsApp.</em></h2>
+  </header>
 
-<section class="detalhes" id="detalhes">
-  <p class="kicker reveal">Detalhes</p>
-  <h2 class="h2 reveal">O que você encontra<br><em>quando chega</em></h2>
-  <ul class="det">
-    <li class="det__i reveal">
-      <span class="det__n">01</span>
-      <h3>Discrição desde a porta</h3>
-      <p>Porta discreta para a rua e recepção logo na entrada, com sala de espera reservada.</p>
-    </li>
-    <li class="det__i reveal">
-      <span class="det__n">02</span>
-      <h3>Suítes com hidromassagem</h3>
-      <p>Banheira de hidro, box de vidro e piso de madeira, com luz natural pela janela.</p>
-    </li>
-    <li class="det__i reveal">
-      <span class="det__n">03</span>
-      <h3>Ambientes diferentes</h3>
-      <p>Suítes amplas e quartos menores e aconchegantes. Pergunte no WhatsApp qual está livre no seu horário.</p>
-    </li>
-    <li class="det__i reveal">
-      <span class="det__n">04</span>
-      <h3>Fácil de chegar</h3>
-      <p>Rua tranquila em Vila Mariana, zona sul de São Paulo.</p>
-    </li>
-  </ul>
-  <div class="mosaic">
-    <img class="reveal" src="img/recepcao-sala-sm.webp" alt="" loading="lazy" width="600" height="800">
-    <img class="reveal" src="img/suite-hidro-sm.webp" alt="" loading="lazy" width="600" height="800">
-    <img class="reveal" src="img/recepcao-balcao-sm.webp" alt="" loading="lazy" width="600" height="800">
+  <div class="res">
+    <form class="res__form" id="res" aria-label="Montar mensagem de reserva">
+      <fieldset class="res__amb">
+        <legend><span>1</span>Ambiente</legend>
+        <div class="amb">
+          <label class="amb__c">
+            <input type="radio" name="amb" value="a suíte com hidromassagem" checked>
+            <span class="amb__img"><img src="img/suite-hidro-sm.webp" alt="" loading="lazy" width="600" height="800"></span>
+            <span class="amb__t">Suíte com hidromassagem</span>
+          </label>
+          <label class="amb__c">
+            <input type="radio" name="amb" value="a suíte ampla">
+            <span class="amb__img"><img src="img/suite-cama-sm.webp" alt="" loading="lazy" width="600" height="800"></span>
+            <span class="amb__t">Suíte ampla</span>
+          </label>
+          <label class="amb__c">
+            <input type="radio" name="amb" value="o quarto aconchegante">
+            <span class="amb__img"><img src="img/quarto-sm.webp" alt="" loading="lazy" width="600" height="800"></span>
+            <span class="amb__t">Quarto aconchegante</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="res__row">
+        <legend><span>2</span>Quando</legend>
+        <div class="pills">
+          <label><input type="radio" name="dia" value="hoje" checked><span>Hoje</span></label>
+          <label><input type="radio" name="dia" value="amanhã"><span>Amanhã</span></label>
+          <label><input type="radio" name="dia" value="em outro dia"><span>Outro dia</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="res__row">
+        <legend><span>3</span>Período</legend>
+        <div class="pills">
+          <label><input type="radio" name="per" value="à tarde"><span>Tarde</span></label>
+          <label><input type="radio" name="per" value="à noite" checked><span>Noite</span></label>
+        </div>
+      </fieldset>
+    </form>
+
+    <aside class="note" aria-live="polite">
+      <img class="note__logo" src="img/logo-fadas-do-amor.png" alt="" width="338" height="190" loading="lazy">
+      <p class="note__k">Sua mensagem</p>
+      <p class="note__t" id="msg">Olá! Vi o site e queria saber se a suíte com hidromassagem está livre hoje à noite.</p>
+      <a class="btn btn--gold btn--wide" id="send" href="https://wa.me/5511983094478" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp</a>
+      <p class="note__s">A disponibilidade é confirmada na conversa.</p>
+    </aside>
   </div>
 </section>
 
 <section class="onde" id="onde">
   <div class="onde__txt">
     <p class="kicker reveal">Onde fica</p>
-    <h2 class="h2 reveal">Rua Joel Jorge de Melo,&nbsp;749<br><em>Vila Mariana, São Paulo</em></h2>
+    <h2 class="h2 reveal">Rua Joel Jorge de Melo,&nbsp;749<br><em>Vila Mariana, São&nbsp;Paulo</em></h2>
     <p class="onde__cep reveal">CEP 04128-081</p>
     <div class="onde__cta reveal">
-      <a class="btn btn--gold" href="https://wa.me/5511983094478" target="_blank" rel="noopener noreferrer">WhatsApp (11) 98309-4478</a>
-      <a class="btn btn--ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Joel+Jorge+de+Melo+749+Vila+Mariana+Sao+Paulo" target="_blank" rel="noopener noreferrer">Abrir no mapa</a>
+      <a class="btn btn--gold" data-wa="Olá! Vi o site e queria saber os horários livres hoje." href="https://wa.me/5511983094478" target="_blank" rel="noopener noreferrer">WhatsApp (11) 98309-4478</a>
+      <a class="btn btn--ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Joel+Jorge+de+Melo+749+Vila+Mariana+Sao+Paulo" target="_blank" rel="noopener noreferrer">Como chegar</a>
     </div>
     <p class="onde__mail reveal"><a href="mailto:contato@fadasdoamor.com.br">contato@fadasdoamor.com.br</a></p>
   </div>
-  <div class="onde__map reveal">
-    <iframe title="Mapa: Rua Joel Jorge de Melo, 749, Vila Mariana" src="https://www.google.com/maps?q=Rua+Joel+Jorge+de+Melo+749+Vila+Mariana+Sao+Paulo&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <div class="onde__map reveal" id="map" data-src="https://www.google.com/maps?q=Rua+Joel+Jorge+de+Melo+749+Vila+Mariana+Sao+Paulo&amp;output=embed">
+    <p class="onde__ph">Rua Joel Jorge de Melo, 749</p>
   </div>
 </section>
 
 </main>
 
 <footer class="foot">
-  <img src="img/logo-fadas-do-amor-rodape.png" alt="Fadas do Amor, relaxe o corpo e a mente" width="200" height="134" loading="lazy">
+  <img src="img/logo-fadas-do-amor-rodape.png" alt="Fadas do Amor, relaxe o corpo e a mente" width="338" height="226" loading="lazy">
   <p>Rua Joel Jorge de Melo, 749 · Vila Mariana · São Paulo, SP</p>
+  <p><a href="tel:+5511983094478">(11) 98309-4478</a> · <a href="mailto:contato@fadasdoamor.com.br">contato@fadasdoamor.com.br</a></p>
   <p class="foot__s">Site para maiores de 18 anos. © 2026 Fadas do Amor.</p>
 </footer>
 
-<a class="wa" href="https://wa.me/5511983094478" target="_blank" rel="noopener noreferrer" aria-label="Falar no WhatsApp">
+<a class="wa" data-wa="Olá! Vi o site e queria saber os horários livres hoje." href="https://wa.me/5511983094478" target="_blank" rel="noopener noreferrer" aria-label="Falar no WhatsApp">
   <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
 </a>
 
