@@ -20,9 +20,10 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" href="img/fotos/consultor-recorte.webp">
+<link rel="preload" as="image" href="img/fotos/tecnico-recorte.webp" media="(min-width:700px)">
+<link rel="preload" as="image" href="img/fotos/tecnico-recorte-m.webp" media="(max-width:699px)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700&family=Exo+2:wght@800&display=swap">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=14">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -114,21 +115,21 @@
       <img src="img/fotos/hero-fundo.webp" alt="" width="1300" height="1500">
     </picture>
     <svg class="hero__marca" viewBox="24 29 52 58" aria-hidden="true"><path d="M50 30 75 44v28L50 86 25 72V44z" fill="#1fb3a5"/><path d="M36 47h26L40 69h26" fill="none" stroke="#0b2545" stroke-opacity=".5" stroke-width="6.5" stroke-linecap="square"/></svg>
-    <img class="hero__pessoa" src="img/fotos/consultor-recorte.webp" alt="Consultor da DETemseg de capacete amarelo durante uma visita técnica" width="523" height="752" fetchpriority="high">
+    <picture><source media="(max-width:699px)" srcset="img/fotos/tecnico-recorte-m.webp"><img class="hero__pessoa" src="img/fotos/tecnico-recorte.webp" alt="Técnico de segurança de capacete e uniforme azul com um tablet na mão" width="1000" height="1013" fetchpriority="high"></picture>
     <div class="hero__in">
       <h1 id="hero-t">Sua empresa em dia<br> com as NRs e o eSocial</h1>
       <p class="hero__lead">Consultoria de Segurança do Trabalho.<br> Especialista em DET e eSocial.</p>
       <div class="hero__ctas">
         <a class="btn btn--teal btn--lg" data-wa="Olá! Vim pelo site da DETemseg e quero um orçamento." target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.4-.2z"/></svg>
-          Pedir orçamento no WhatsApp
+          <span>Pedir orçamento<span class="wa-long"> no WhatsApp</span></span>
         </a>
       </div>
     </div>
     <div class="hero__cards">
-      <a class="hcard" href="#servicos"><span class="hcard__t">Programas e laudos</span><span class="hcard__n">01</span><img src="img/fotos/campo-m.webp" alt="" width="800" height="600" loading="lazy"><span class="hcard__go" aria-hidden="true">›</span></a>
-      <a class="hcard" href="#servicos"><span class="hcard__t">eSocial e DET</span><span class="hcard__n">02</span><img src="img/fotos/consultor-sala-m.webp" alt="" width="800" height="600" loading="lazy"><span class="hcard__go" aria-hidden="true">›</span></a>
-      <a class="hcard hcard--3" href="#treinamentos"><span class="hcard__t">Treinamentos NR</span><span class="hcard__n">03</span><img src="img/fotos/turma-integracao-m.webp" alt="" width="800" height="600" loading="lazy"><span class="hcard__go" aria-hidden="true">›</span></a>
+      <a class="hcard" href="#servicos"><span class="hcard__t">Programas e laudos</span><span class="hcard__n">01</span><span class="hcard__go" aria-hidden="true">›</span></a>
+      <a class="hcard" href="#servicos"><span class="hcard__t">eSocial e DET</span><span class="hcard__n">02</span><span class="hcard__go" aria-hidden="true">›</span></a>
+      <a class="hcard hcard--3" href="#treinamentos"><span class="hcard__t">Treinamentos NR</span><span class="hcard__n">03</span><span class="hcard__go" aria-hidden="true">›</span></a>
     </div>
     <a class="hero__down" href="#servicos" aria-label="Descer para os serviços"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
   </section>
@@ -152,7 +153,7 @@
       </header>
       <div class="services">
         <article class="svc">
-          <img src="img/fotos/campo-m.webp" alt="Consultor da DETemseg em visita técnica com equipe de campo" width="600" height="800" loading="lazy">
+          <img src="img/fotos/campo-grupo-m.webp" alt="Equipe de campo uniformizada ao lado das caminhonetes" width="800" height="613" loading="lazy">
           <div class="svc__body">
             <h3>Programas e laudos</h3>
             <p>Levantamos os riscos no local e entregamos os documentos assinados.</p>
@@ -160,7 +161,7 @@
           </div>
         </article>
         <article class="svc">
-          <img src="img/fotos/consultor-sala-m.webp" alt="Consultor da DETemseg em sala de treinamento" width="450" height="800" loading="lazy">
+          <img src="img/fotos/tecnico-tablet-m.webp" alt="Técnico de uniforme azul conferindo dados num tablet" width="800" height="576" loading="lazy">
           <div class="svc__body">
             <h3>eSocial e DET</h3>
             <p>Enviamos os eventos de SST no prazo e acompanhamos a caixa do DET, onde chegam as notificações do Ministério do Trabalho.</p>
@@ -236,7 +237,7 @@
         <h2 id="ft-t">Treinamento de verdade, no chão da empresa.</h2>
       </header>
       <div class="gallery">
-        <button class="ph ph--wide" type="button" data-full="img/fotos/industria.webp" data-cap="Integração de segurança com a equipe da fábrica"><img src="img/fotos/industria-m.webp" alt="Equipe da fábrica de capacete com o consultor da DETemseg" width="800" height="600" loading="lazy"><span>Integração com a equipe da fábrica</span></button>
+        <button class="ph ph--wide" type="button" data-full="img/fotos/industria-grupo.webp" data-cap="Integração de segurança com a equipe da fábrica"><img src="img/fotos/industria-grupo-m.webp" alt="Equipe da fábrica de capacete e máscara" width="800" height="652" loading="lazy"><span>Integração com a equipe da fábrica</span></button>
         <button class="ph ph--tall" type="button" data-full="img/fotos/treinamento-pratico.webp" data-cap="Aula prática de primeiros socorros"><img src="img/fotos/treinamento-pratico-m.webp" alt="Instrutor em aula prática" width="601" height="800" loading="lazy"><span>Aula prática</span></button>
         <button class="ph ph--tall" type="button" data-full="img/fotos/campo.webp" data-cap="Visita técnica com a equipe de campo"><img src="img/fotos/campo-m.webp" alt="Consultor com equipe de campo ao lado de caminhonetes" width="600" height="800" loading="lazy"><span>Visita técnica em campo</span></button>
         <button class="ph ph--wide" type="button" data-full="img/fotos/bombeiro-civil.webp" data-cap="Turma formada em prevenção e combate a incêndio"><img src="img/fotos/bombeiro-civil-m.webp" alt="Turma de bombeiros civis de vermelho" width="800" height="450" loading="lazy"><span>Turma de bombeiro civil</span></button>
