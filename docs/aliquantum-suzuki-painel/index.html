@@ -3,7 +3,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#070A16">
 <title>Painel Aliquantum Suzuki</title>
-<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icon.png">
 <link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/barlow-condensed-latin-700-italic.woff2" as="font" type="font/woff2" crossorigin>
@@ -239,7 +239,7 @@ h3{font-family:var(--f-display);font-weight:700;font-size:1.25rem;text-transform
 .side{background:var(--graphite);border-right:0;background-image:radial-gradient(120% 50% at 0% 0%,rgba(58,74,194,.28),transparent 70%)}
 .side-top{padding:22px 20px 16px}
 .marca{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
-.marca svg{width:44px;height:44px;flex:none}
+.marca img{width:46px;height:46px;flex:none;border-radius:50%}
 .marca b{display:block;font-family:var(--f-display);font-weight:700;font-size:15px;letter-spacing:.3em;text-transform:uppercase;line-height:1}
 .marca small{display:block;font-family:var(--f-display);font-weight:600;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--lima);margin-top:5px;line-height:1}
 .ws{margin:0 14px 10px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
@@ -342,9 +342,10 @@ select,input,textarea{border-radius:4px}
 /* login */
 .login-art{background:radial-gradient(110% 80% at 100% 0%,rgba(58,74,194,.55) 0%,transparent 60%),#070A16;padding:44px 52px;color:#fff}
 .login-art canvas{opacity:1}
-.login-art .marca svg{width:60px;height:60px}
+.login-art .marca img{width:72px;height:72px}
 .login-art .marca b{font-size:20px}
 .login-art .marca small{font-size:14px}
+.marcas{display:flex;gap:8px;flex-wrap:wrap}.marcas span{font-family:var(--f-display);font-weight:700;font-style:italic;text-transform:uppercase;letter-spacing:.06em;font-size:.95rem;padding:4px 12px;border:1px solid rgba(200,217,53,.5);color:#fff;transform:skewX(-10deg)}
 .login-copy{display:flex;flex-direction:column;gap:14px}
 .login-copy .kicker{font-family:var(--f-display);font-size:.9rem;letter-spacing:.24em;text-transform:uppercase;font-weight:600;color:var(--lima)}
 .login-art h2{font-family:var(--f-display);font-weight:700;font-style:italic;text-transform:uppercase;font-size:clamp(2.6rem,5vw,4.4rem);line-height:.92;max-width:11ch;letter-spacing:-.01em}
@@ -356,7 +357,7 @@ select,input,textarea{border-radius:4px}
   input,select,textarea{font-size:16px!important}
   h1{font-size:1.9rem}
   .login-art{padding:28px 22px;gap:28px}
-  .login-art .marca svg{width:48px;height:48px}
+  .login-art .marca img{width:56px;height:56px}
   .sim{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cars{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -400,16 +401,16 @@ select,input,textarea{border-radius:4px}
 <section class="login" id="login" hidden>
   <div class="login-art">
     <canvas id="arte" aria-hidden="true"></canvas>
-    <div class="marca" role="img" aria-label="Aliquantum Motors Suzuki"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#3A4AC2"/><circle cx="24" cy="24" r="21.2" fill="none" stroke="#C8D935" stroke-width="1.6"/><path d="M24 11.5 34.5 36.5h-5.2l-1.9-4.8h-6.8l-1.9 4.8H13.5L24 11.5Zm0 8.9-2.1 6.4h4.2L24 20.4Z" fill="#fff"/></svg><span><b>Aliquantum</b><small>Motors · Suzuki</small></span></div>
-    <div class="login-copy"><span class="kicker">Área da concessionária</span><h2>O painel da <em>Aliquantum</em> Suzuki</h2></div>
+    <div class="marca" role="img" aria-label="Aliquantum Motors Suzuki"><img src="img/logo-ig.png" width="160" height="160" alt=""><span><b>Aliquantum</b><small>Motors · Suzuki</small></span></div>
+    <div class="login-copy"><span class="kicker">Desde 2008 acelerando sonhos</span><h2>O painel da <em>Aliquantum</em> Suzuki</h2><div class="marcas"><span>Suzuki</span><span>Haojue</span><span>Zontes</span><span>Kymco</span></div></div>
     <ul><li>Estoque real com dias anunciada e preço contra a FIPE</li><li>Leads do WhatsApp, test rides e funil de venda</li><li>Financiamento, consórcio, usadas e entregas</li><li>Oficina, revisões a vencer e o retorno de cada anúncio</li></ul>
   </div>
   <div class="login-form"><div class="login-card" id="loginCard"></div></div>
 </section>
 <div class="app" id="app" hidden>
   <aside class="side" id="side">
-    <div class="side-top"><a class="marca" href="#inicio" aria-label="Aliquantum Motors Suzuki, visão geral"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#3A4AC2"/><circle cx="24" cy="24" r="21.2" fill="none" stroke="#C8D935" stroke-width="1.6"/><path d="M24 11.5 34.5 36.5h-5.2l-1.9-4.8h-6.8l-1.9 4.8H13.5L24 11.5Zm0 8.9-2.1 6.4h4.2L24 20.4Z" fill="#fff"/></svg><span><b>Aliquantum</b><small>Motors · Suzuki</small></span></a></div>
-    <div class="ws"><i></i><div>Loja Vila Graciosa<br><span>Av. Anhaia Mello, 4385</span></div></div>
+    <div class="side-top"><a class="marca" href="#inicio" aria-label="Aliquantum Motors Suzuki, visão geral"><img src="img/logo-ig.png" width="160" height="160" alt=""><span><b>Aliquantum</b><small>Motors · Suzuki</small></span></a></div>
+    <div class="ws"><i></i><div>Loja Vila Graciosa<br><span>Suzuki · Haojue · Zontes · Kymco</span></div></div>
     <nav class="nav" id="nav" aria-label="Menu principal"></nav>
     <div class="side-foot"><div class="plan"><b>Plano Agência</b>Gestão de marketing por Hector Oliveira</div></div>
   </aside>
