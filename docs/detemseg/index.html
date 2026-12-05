@@ -7,7 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>DETemseg | Segurança do Trabalho, eSocial, PGR, PCMSO e LTCAT</title>
 <meta name="description" content="Consultoria de segurança do trabalho, engenharia e perícias técnicas. Especialista em DET e eSocial. PGR, PGRTR, PCMSO, LTCAT, envios S-2210 (CAT), S-2220, S-2221 e S-2240, gestão de riscos psicossociais da NR-01 e treinamentos NR. WhatsApp (99) 98234-3005.">
-<meta name="theme-color" content="#061a33">
+<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://hctoliv.github.io/hctoliv/detemseg/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
@@ -20,8 +20,10 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Exo+2:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="preload" as="image" href="img/fotos/industria.webp" media="(min-width:700px)">
+<link rel="preload" as="image" href="img/fotos/industria-m.webp" media="(max-width:699px)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700;800&family=Exo+2:wght@800&display=swap">
+<link rel="stylesheet" href="styles.css?v=10">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -57,7 +59,7 @@
       "mainEntity": [
         { "@type": "Question", "name": "Toda empresa precisa de PGR?", "acceptedAnswer": { "@type": "Answer", "text": "Toda empresa com empregado registrado precisa gerenciar os riscos do trabalho pela NR-01. Algumas MEs e EPPs de grau de risco 1 e 2 têm regras simplificadas, mas continuam com obrigações no eSocial, como o S-2240." } },
         { "@type": "Question", "name": "Qual a diferença entre PGR e LTCAT?", "acceptedAnswer": { "@type": "Answer", "text": "O PGR identifica os riscos e define o plano de ação para prevenir acidentes e doenças. O LTCAT é o laudo previdenciário que diz se há exposição a agentes nocivos que dão direito à aposentadoria especial. Ele embasa o evento S-2240 do eSocial." } },
-        { "@type": "Question", "name": "O que são os riscos psicossociais da NR-01?", "acceptedAnswer": { "@type": "Answer", "text": "São fatores da organização do trabalho que adoecem as pessoas, como sobrecarga, metas abusivas, assédio e jornadas excessivas. Desde 26 de maio de 2026 eles precisam estar no inventário de riscos e no plano de ação do PGR." } },
+        { "@type": "Question", "name": "O que é o DET?", "acceptedAnswer": { "@type": "Answer", "text": "É o Domicílio Eletrônico Trabalhista, a caixa postal oficial em que o Ministério do Trabalho manda notificações e autos para a empresa. Acompanhamos a caixa e respondemos no prazo." } },
         { "@type": "Question", "name": "Qual o prazo para enviar a CAT ao eSocial?", "acceptedAnswer": { "@type": "Answer", "text": "A CAT vai pelo evento S-2210 até o primeiro dia útil seguinte ao acidente. Em caso de morte, o envio é imediato." } },
         { "@type": "Question", "name": "O que é o PGRTR?", "acceptedAnswer": { "@type": "Answer", "text": "É o Programa de Gerenciamento de Riscos no Trabalho Rural, exigido pela NR-31 para propriedades e empresas rurais com empregados." } }
       ]
@@ -74,402 +76,227 @@
 </defs></svg>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
-<!-- Abertura: a fita zebrada atravessa a tela e o carimbo marca o nome -->
-<div class="intro" id="intro" aria-hidden="true" hidden>
-  <div class="intro__tape intro__tape--a"></div>
-  <div class="intro__tape intro__tape--b"></div>
-  <svg class="intro__logo" viewBox="0 0 100 112"><use href="#logo"/></svg>
-  <p class="intro__word">DET<span>emseg</span></p>
-  <p class="intro__sub">Especialista em DET e eSocial</p>
-  <button class="intro__skip" id="introSkip" type="button">Pular</button>
-</div>
-
 <header class="header" id="header">
-  <a class="brand" href="#inicio" aria-label="DETemseg, voltar ao início">
-    <svg class="brand__mark" viewBox="0 0 100 112" aria-hidden="true"><use href="#logo"/></svg>
-    <span class="brand__name">DET<span>emseg</span><small>Segurança do Trabalho</small></span>
-  </a>
-  <nav class="nav" aria-label="Principal">
-    <a href="#nr01">NR-01</a>
-    <a href="#servicos">Serviços</a>
-    <a href="#esocial">eSocial</a>
-    <a href="#treinamentos">Treinamentos</a>
-    <a href="#na-pratica">Na prática</a>
-    <a href="#diagnostico">Diagnóstico</a>
-  </nav>
-  <a class="btn btn--yellow header__cta" href="#contato">Orçamento</a>
-  <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span></button>
+  <div class="header__in">
+    <a class="brand" href="#inicio" aria-label="DETemseg, voltar ao início">
+      <svg class="brand__mark" viewBox="0 0 100 112" aria-hidden="true"><use href="#logo"/></svg>
+      <span class="brand__txt"><span class="brand__name">DET<span>emseg</span></span><span class="brand__sub">Segurança do Trabalho</span></span>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <a href="#servicos">Serviços</a>
+      <a href="#nr01">NR-01</a>
+      <a href="#treinamentos">Treinamentos</a>
+      <a href="#fotos">Fotos</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+    <a class="btn btn--teal header__cta" data-wa="Olá! Vim pelo site da DETemseg e quero um orçamento." target="_blank" rel="noopener">Pedir orçamento</a>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span><span></span></button>
+  </div>
 </header>
 
 <div class="menu" id="menu" hidden>
   <nav class="menu__nav" aria-label="Menu">
-    <a href="#nr01"><em>01</em>NR-01</a>
-    <a href="#servicos"><em>02</em>Documentos</a>
-    <a href="#esocial"><em>03</em>eSocial</a>
-    <a href="#treinamentos"><em>04</em>Treinamentos</a>
-    <a href="#diagnostico"><em>05</em>Diagnóstico</a>
-    <a href="#contato"><em>06</em>Contato</a>
+    <a href="#servicos">Serviços</a>
+    <a href="#nr01">NR-01 e riscos psicossociais</a>
+    <a href="#treinamentos">Treinamentos</a>
+    <a href="#fotos">Fotos</a>
+    <a href="#duvidas">Dúvidas</a>
+    <a href="#contato">Contato</a>
   </nav>
-  <div class="menu__foot">
-    <p>Atendimento pelo WhatsApp (99) 98234-3005</p>
-    <a class="btn btn--yellow" data-wa="Olá! Vim pelo site da DETemseg e quero um orçamento." target="_blank" rel="noopener">Chamar no WhatsApp</a>
-  </div>
+  <a class="btn btn--teal btn--block" data-wa="Olá! Vim pelo site da DETemseg e quero um orçamento." target="_blank" rel="noopener">Chamar no WhatsApp</a>
 </div>
 
 <main id="conteudo">
 
-  <!-- HERO -->
+  <!-- CAPA: foto real da equipe na fábrica -->
   <section class="hero" id="inicio" aria-labelledby="hero-t">
-    <div class="hero__grid" aria-hidden="true"></div>
-    <div class="hero__glow" aria-hidden="true"></div>
-    <div class="hero__inner">
-      <div class="hero__copy">
-        <p class="kicker"><span class="dot"></span>Especialista em DET e eSocial</p>
-        <h1 class="hero__title" id="hero-t">
-          <span class="line"><span>Sua empresa</span></span>
-          <span class="line"><span>em dia com as</span></span>
-          <span class="line"><span><mark>NRs e o eSocial.</mark></span></span>
-        </h1>
-        <p class="hero__lead">Fazemos o PGR, o PCMSO e o LTCAT, enviamos os eventos de SST ao eSocial e treinamos sua equipe nas NRs. Você cuida do negócio. A gente cuida do que o governo cobra.</p>
-        <div class="hero__ctas">
-          <a class="btn btn--yellow btn--lg" data-wa="Olá! Vim pelo site da DETemseg e quero um orçamento." target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.4-.2z"/></svg>
-            Pedir orçamento
-          </a>
-          <a class="btn btn--ghost btn--lg" href="#diagnostico">Fazer o diagnóstico</a>
-        </div>
-      </div>
-
-      <!-- Console de transmissão do eSocial -->
-      <div class="console" aria-label="Exemplo de eventos de SST enviados ao eSocial">
-        <div class="console__bar">
-          <span class="console__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="console__title">Transmissão eSocial · SST</span>
-          <span class="console__live" aria-hidden="true">ao vivo</span>
-        </div>
-        <ol class="console__list" id="consoleList">
-          <li><code>S-2240</code><span>Condições ambientais do trabalho</span><b class="ok">Enviado</b></li>
-          <li><code>S-2220</code><span>Monitoramento da saúde (ASO)</span><b class="ok">Enviado</b></li>
-          <li><code>S-2221</code><span>Exame toxicológico do motorista</span><b class="ok">Enviado</b></li>
-          <li><code>S-2210</code><span>Comunicação de acidente (CAT)</span><b class="ok">Enviado</b></li>
-        </ol>
-        <div class="console__foot">
-          <span>Pendências</span>
-          <strong id="consolePend">0</strong>
-        </div>
-      </div>
-    </div>
-
-    <div class="tape" aria-hidden="true">
-      <div class="tape__track">
-        <span>eSocial</span><span>PGR</span><span>PGRTR</span><span>PCMSO</span><span>LTCAT</span><span>NR 01</span><span>NR 06</span><span>NR 18</span><span>NR 23</span><span>NR 33</span><span>NR 35</span><span>Brigada</span><span>Bombeiro civil</span>
-        <span>eSocial</span><span>PGR</span><span>PGRTR</span><span>PCMSO</span><span>LTCAT</span><span>NR 01</span><span>NR 06</span><span>NR 18</span><span>NR 23</span><span>NR 33</span><span>NR 35</span><span>Brigada</span><span>Bombeiro civil</span>
+    <picture class="hero__bg">
+      <source media="(max-width:699px)" srcset="img/fotos/industria-m.webp">
+      <img src="img/fotos/industria.webp" alt="Consultor da DETemseg com a equipe de uma fábrica, todos de capacete" width="1600" height="1200" fetchpriority="high">
+    </picture>
+    <div class="hero__in">
+      <p class="hero__tag">Consultoria de Segurança do Trabalho · Especialista em DET e eSocial</p>
+      <h1 id="hero-t">Sua empresa em dia com as NRs e o eSocial.</h1>
+      <p class="hero__lead">PGR, PCMSO, LTCAT, envios ao eSocial e treinamentos NR. A gente vai até a sua empresa e cuida do que a fiscalização cobra.</p>
+      <div class="hero__ctas">
+        <a class="btn btn--teal btn--lg" data-wa="Olá! Vim pelo site da DETemseg e quero um orçamento." target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.4-.2z"/></svg>
+          Pedir orçamento no WhatsApp
+        </a>
+        <a class="btn btn--light btn--lg" href="#servicos">Ver serviços</a>
       </div>
     </div>
   </section>
 
-  <!-- OBRIGATÓRIO -->
-  <section class="must" aria-labelledby="must-t">
+  <!-- Faixa de confiança -->
+  <section class="trust" aria-label="Destaques">
+    <ul class="wrap trust__list">
+      <li><b>Atendimento na empresa</b><span>Visita técnica no local</span></li>
+      <li><b>DET e eSocial</b><span>Envios no prazo, com recibo</span></li>
+      <li><b>Treinamento com certificado</b><span>Para cada participante</span></li>
+      <li><b>NR-01 psicossocial</b><span>Já exigida desde maio de 2026</span></li>
+    </ul>
+  </section>
+
+  <!-- SERVIÇOS com foto -->
+  <section class="sec" id="servicos" aria-labelledby="sv-t">
     <div class="wrap">
-      <p class="eyebrow reveal">Não é opcional</p>
-      <h2 class="h2 reveal" id="must-t">Tudo isso é obrigatório pelo governo. <span class="hl">Para toda empresa com empregado registrado.</span></h2>
-      <ul class="must__grid">
-        <li class="must__item reveal">
-          <span class="must__n" data-count="26" data-suffix="/05">26/05</span>
-          <p>Desde 26 de maio de 2026 a fiscalização cobra os <strong>riscos psicossociais</strong> no PGR, com auto de infração.</p>
-        </li>
-        <li class="must__item reveal">
-          <span class="must__n" data-count="1" data-suffix="º dia útil">1º dia útil</span>
-          <p>É o prazo para a <strong>CAT</strong> chegar ao eSocial depois de um acidente. Em caso de morte, o envio é imediato.</p>
-        </li>
-        <li class="must__item reveal">
-          <span class="must__n" data-count="100" data-suffix="%">100%</span>
-          <p>Dos empregados entram no <strong>S-2240</strong>, mesmo quando não há agente nocivo no ambiente.</p>
-        </li>
-      </ul>
+      <header class="sec__head">
+        <p class="kicker">Serviços</p>
+        <h2 id="sv-t">Tudo o que o governo exige de segurança do trabalho, num lugar só.</h2>
+      </header>
+      <div class="services">
+        <article class="svc">
+          <img src="img/fotos/campo-m.webp" alt="Consultor da DETemseg em visita técnica com equipe de campo" width="600" height="800" loading="lazy">
+          <div class="svc__body">
+            <h3>Programas e laudos</h3>
+            <p>Levantamos os riscos no local e entregamos os documentos assinados.</p>
+            <ul class="tags"><li>PGR</li><li>PGRTR (rural)</li><li>PCMSO</li><li>LTCAT</li></ul>
+          </div>
+        </article>
+        <article class="svc">
+          <img src="img/fotos/consultor-sala-m.webp" alt="Consultor da DETemseg em sala de treinamento" width="450" height="800" loading="lazy">
+          <div class="svc__body">
+            <h3>eSocial e DET</h3>
+            <p>Enviamos os eventos de SST no prazo e acompanhamos a caixa do DET, onde chegam as notificações do Ministério do Trabalho.</p>
+            <ul class="tags"><li>S-2210 CAT</li><li>S-2220 ASO</li><li>S-2221 Toxicológico</li><li>S-2240</li><li>DET</li></ul>
+          </div>
+        </article>
+        <article class="svc">
+          <img src="img/fotos/turma-integracao-m.webp" alt="Turma de trabalhadores de uniforme laranja depois do treinamento" width="800" height="600" loading="lazy">
+          <div class="svc__body">
+            <h3>Treinamentos NR</h3>
+            <p>Aulas práticas na sua empresa, com lista de presença e certificado.</p>
+            <ul class="tags"><li>NR 01</li><li>NR 06</li><li>NR 18</li><li>NR 23</li><li>NR 33</li><li>NR 35</li></ul>
+          </div>
+        </article>
+        <article class="svc">
+          <img src="img/fotos/bombeiro-civil-m.webp" alt="Turma de bombeiros civis uniformizados de vermelho" width="800" height="450" loading="lazy">
+          <div class="svc__body">
+            <h3>Brigada e bombeiro civil</h3>
+            <p>Formação da brigada de incêndio da empresa e de bombeiros civis, com prática e simulado.</p>
+            <ul class="tags"><li>Brigada de incêndio</li><li>Combate a incêndio</li><li>Primeiros socorros</li></ul>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
-  <!-- NR-01 PSICOSSOCIAIS -->
-  <section class="nr01" id="nr01" aria-labelledby="nr01-t">
-    <div class="wrap nr01__inner">
-      <div class="nr01__copy">
-        <p class="eyebrow reveal">Nossa especialidade · NR-01</p>
-        <h2 class="h2 reveal" id="nr01-t">Riscos psicossociais agora entram no PGR.</h2>
-        <p class="lead reveal">Sobrecarga, metas abusivas, assédio e jornada longa adoecem a equipe tanto quanto ruído e poeira. A NR-01 passou a exigir que a empresa identifique esses fatores, registre no inventário de riscos e tenha um plano de ação para cada um.</p>
-        <ol class="steps reveal">
-          <li><b>Escuta</b>Ouvimos a equipe com questionário e conversa, sem expor ninguém.</li>
-          <li><b>Inventário</b>Classificamos cada fator por gravidade e probabilidade dentro do PGR.</li>
-          <li><b>Plano de ação</b>Definimos medidas na organização do trabalho, com prazo e responsável.</li>
-          <li><b>Acompanhamento</b>Revisamos os resultados e atualizamos o PGR quando algo muda.</li>
+  <!-- NR-01 -->
+  <section class="sec sec--tint" id="nr01" aria-labelledby="nr-t">
+    <div class="wrap split">
+      <figure class="split__photo">
+        <img src="img/fotos/treinamento-pratico.webp" alt="Instrutor da DETemseg em aula prática" width="1202" height="1600" loading="lazy">
+      </figure>
+      <div class="split__text">
+        <p class="kicker">NR-01 · Riscos psicossociais</p>
+        <h2 id="nr-t">A saúde mental da equipe agora entra no PGR.</h2>
+        <p>Desde 26 de maio de 2026, a NR-01 exige que a empresa identifique fatores como sobrecarga, metas abusivas, assédio e jornada excessiva, e tenha um plano de ação para cada um. A fiscalização já pode autuar.</p>
+        <ol class="steps">
+          <li><b>Escuta da equipe</b> com questionário e conversa, sem expor ninguém.</li>
+          <li><b>Inventário dos riscos</b> dentro do PGR.</li>
+          <li><b>Plano de ação</b> com prazo e responsável.</li>
+          <li><b>Acompanhamento</b> e atualização quando algo muda.</li>
         </ol>
+        <a class="btn btn--blue" data-wa="Olá! Quero adequar minha empresa à NR-01 (riscos psicossociais)." target="_blank" rel="noopener">Quero adequar minha empresa</a>
       </div>
-      <div class="radar reveal" aria-label="Fatores de risco psicossocial mais comuns">
-        <div class="radar__rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <div class="radar__sweep" aria-hidden="true"></div>
-        <button class="radar__pt" type="button" data-tip="Volume de trabalho maior do que o tempo e a equipe aguentam.">Sobrecarga</button>
-        <button class="radar__pt" type="button" data-tip="Metas inalcançáveis cobradas com pressão e ameaça.">Metas abusivas</button>
-        <button class="radar__pt" type="button" data-tip="Humilhação, perseguição ou constrangimento repetido.">Assédio</button>
-        <button class="radar__pt" type="button" data-tip="Horas extras constantes e falta de descanso.">Jornada longa</button>
-        <button class="radar__pt" type="button" data-tip="Ninguém sabe ao certo o que é responsabilidade de quem.">Papéis confusos</button>
-        <button class="radar__pt" type="button" data-tip="Pouca autonomia e nenhum espaço para opinar.">Falta de autonomia</button>
-        <p class="radar__tip" id="radarTip" aria-live="polite">Toque em um fator para ver o que ele significa.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- DOCUMENTOS -->
-  <section class="docs" id="servicos" aria-labelledby="docs-t">
-    <div class="wrap">
-      <p class="eyebrow reveal">Documentos</p>
-      <h2 class="h2 reveal" id="docs-t">Os programas e laudos que a fiscalização pede primeiro.</h2>
-      <div class="docs__grid">
-        <article class="doc reveal">
-          <header class="doc__head"><span class="doc__tag">NR-01</span><span class="doc__no">Doc. 01</span></header>
-          <h3>PGR</h3>
-          <p class="doc__full">Programa de Gerenciamento de Riscos</p>
-          <p>Inventário de todos os riscos da empresa, inclusive os psicossociais, e o plano de ação para controlar cada um.</p>
-          <span class="stamp" aria-hidden="true">Em dia</span>
-        </article>
-        <article class="doc reveal">
-          <header class="doc__head"><span class="doc__tag">NR-31</span><span class="doc__no">Doc. 02</span></header>
-          <h3>PGRTR</h3>
-          <p class="doc__full">PGR do Trabalho Rural</p>
-          <p>A versão do PGR para fazendas, sítios e empresas rurais, com os riscos de máquinas, agrotóxicos e clima.</p>
-          <span class="stamp" aria-hidden="true">Em dia</span>
-        </article>
-        <article class="doc reveal">
-          <header class="doc__head"><span class="doc__tag">NR-07</span><span class="doc__no">Doc. 03</span></header>
-          <h3>PCMSO</h3>
-          <p class="doc__full">Programa de Controle Médico de Saúde Ocupacional</p>
-          <p>Define quais exames cada função faz e quando: admissional, periódico, retorno, mudança de risco e demissional.</p>
-          <span class="stamp" aria-hidden="true">Em dia</span>
-        </article>
-        <article class="doc reveal">
-          <header class="doc__head"><span class="doc__tag">INSS</span><span class="doc__no">Doc. 04</span></header>
-          <h3>LTCAT</h3>
-          <p class="doc__full">Laudo Técnico das Condições Ambientais do Trabalho</p>
-          <p>Mostra se há exposição a agentes nocivos que dão direito à aposentadoria especial. É a base do S-2240.</p>
-          <span class="stamp" aria-hidden="true">Em dia</span>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ESOCIAL -->
-  <section class="esocial" id="esocial" aria-labelledby="es-t">
-    <div class="wrap esocial__inner">
-      <div class="esocial__copy">
-        <p class="eyebrow reveal">Envios ao eSocial</p>
-        <h2 class="h2 reveal" id="es-t">eSocial e DET no prazo, sem erro de leiaute.</h2>
-        <p class="lead reveal">O eSocial cruza o que você envia com a folha e com o INSS. Evento atrasado ou com dado errado vira pendência, multa ou problema na aposentadoria do empregado. Nós enviamos e acompanhamos o recibo de cada um.</p>
-      </div>
-      <ul class="events">
-        <li class="event reveal">
-          <code>S-2210</code>
-          <div><h3>CAT · Comunicação de Acidente de Trabalho</h3><p>Acidente ou doença do trabalho, até o 1º dia útil seguinte.</p></div>
-        </li>
-        <li class="event reveal">
-          <code>S-2220</code>
-          <div><h3>Monitoramento da saúde do trabalhador</h3><p>Os dados de cada ASO: admissional, periódico, retorno, mudança de risco e demissional.</p></div>
-        </li>
-        <li class="event reveal">
-          <code>S-2221</code>
-          <div><h3>Exame toxicológico</h3><p>Obrigatório para motorista profissional de carga e de passageiros.</p></div>
-        </li>
-        <li class="event reveal">
-          <code>DET</code>
-          <div><h3>Domicílio Eletrônico Trabalhista</h3><p>A caixa postal oficial do Ministério do Trabalho. Acompanhamos as notificações e respondemos no prazo.</p></div>
-        </li>
-        <li class="event reveal">
-          <code>S-2240</code>
-          <div><h3>Condições ambientais do trabalho</h3><p>Os agentes nocivos de cada função, com os EPIs e o número do CA.</p></div>
-        </li>
-      </ul>
     </div>
   </section>
 
   <!-- TREINAMENTOS -->
-  <section class="train" id="treinamentos" aria-labelledby="tr-t">
+  <section class="sec" id="treinamentos" aria-labelledby="tr-t">
     <div class="wrap">
-      <p class="eyebrow reveal">Treinamentos</p>
-      <h2 class="h2 reveal" id="tr-t">Equipe treinada e certificado na mão.</h2>
-      <p class="lead reveal">Aulas práticas na sua empresa, com lista de presença e certificado para cada participante. Toque em um card para ver o conteúdo.</p>
-      <ul class="cards">
-        <li><button class="card" type="button" aria-pressed="false">
-          <span class="card__face card__front">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="10" width="36" height="46" rx="4"/><rect x="24" y="6" width="16" height="9" rx="2"/><path d="M22 28h20M22 36h20M22 44h12"/></svg>
-            <b>NR 01</b><span>Disposições gerais e GRO</span>
-          </span>
-          <span class="card__face card__back">Riscos da função, ordem de serviço, direitos e deveres. É a integração de todo empregado novo.</span>
-        </button></li>
-        <li><button class="card" type="button" aria-pressed="false">
-          <span class="card__face card__front">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 42c0-13 10-24 22-24s22 11 22 24"/><path d="M6 42h52v6H6z"/><path d="M27 18v-6h10v6M32 18v14"/></svg>
-            <b>NR 06</b><span>Equipamento de Proteção Individual</span>
-          </span>
-          <span class="card__face card__back">Uso, guarda, higienização e troca do EPI. Quando o empregado pode recusar o equipamento com defeito.</span>
-        </button></li>
-        <li><button class="card" type="button" aria-pressed="false">
-          <span class="card__face card__front">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 58h20V30h14V8"/><circle cx="46" cy="22" r="4"/><path d="M46 26v14m0-8-7 4m7-4 7 4m-7 8-5 10m5-10 5 10M40 8l6 10"/></svg>
-            <b>NR 35</b><span>Trabalho em altura</span>
-          </span>
-          <span class="card__face card__back">Acima de 2 metros. Cinto paraquedista, ancoragem, análise de risco e resgate. Carga de 8 horas.</span>
-        </button></li>
-        <li><button class="card" type="button" aria-pressed="false">
-          <span class="card__face card__front">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="40" rx="22" ry="14"/><path d="M24 28v-8h16v8M32 12v8"/><circle cx="32" cy="40" r="5"/></svg>
-            <b>NR 33</b><span>Espaço confinado</span>
-          </span>
-          <span class="card__face card__back">Tanques, silos, galerias e poços. Medição de gases, permissão de entrada, vigia e resgate.</span>
-        </button></li>
-        <li><button class="card" type="button" aria-pressed="false">
-          <span class="card__face card__front">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 58V10h4v48M18 14h36M18 14l10 10M54 14v14"/><rect x="48" y="28" width="12" height="9"/><path d="M8 58h20"/></svg>
-            <b>NR 18</b><span>Construção civil</span>
-          </span>
-          <span class="card__face card__back">Canteiro de obra, andaimes, escavações, máquinas e proteção coletiva contra quedas.</span>
-        </button></li>
-        <li><button class="card" type="button" aria-pressed="false">
-          <span class="card__face card__front">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="18" width="20" height="40" rx="6"/><path d="M28 18v-6h8v6M36 12h10l4 6"/><path d="M22 30h20"/></svg>
-            <b>NR 23</b><span>Proteção contra incêndios</span>
-          </span>
-          <span class="card__face card__back">Classes de fogo, tipos de extintor, rotas de fuga e o que fazer nos primeiros minutos.</span>
-        </button></li>
-        <li><button class="card" type="button" aria-pressed="false">
-          <span class="card__face card__front">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 58c-11 0-18-7-18-17 0-9 7-14 9-23 6 4 8 10 8 14 3-3 4-8 3-14 9 6 16 14 16 24 0 9-7 16-18 16z"/><path d="M32 58c-5 0-8-3-8-8 0-4 4-7 5-11 3 2 4 5 4 7 2-1 3-3 3-5 3 3 4 6 4 9 0 5-3 8-8 8z"/></svg>
-            <b>Brigada</b><span>Brigada e combate a incêndio</span>
-          </span>
-          <span class="card__face card__back">Formação da brigada da empresa, com teoria, prática de combate com extintor e simulado de abandono.</span>
-        </button></li>
-        <li><button class="card" type="button" aria-pressed="false">
-          <span class="card__face card__front">
-            <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24"/><path d="M26 16h12v10h10v12H38v10H26V38H16V26h10z"/></svg>
-            <b>Bombeiro civil</b><span>Prevenção e primeiros socorros</span>
-          </span>
-          <span class="card__face card__back">Prevenção de incêndio, primeiros socorros e atendimento a emergências em empresas e eventos.</span>
-        </button></li>
+      <header class="sec__head">
+        <p class="kicker">Treinamentos</p>
+        <h2 id="tr-t">Treinamentos que a sua equipe precisa ter.</h2>
+      </header>
+      <ul class="nrs">
+        <li><b>NR 01</b><span>Integração, riscos da função e ordem de serviço</span></li>
+        <li><b>NR 06</b><span>Uso, guarda e troca do EPI</span></li>
+        <li><b>NR 18</b><span>Segurança na construção civil</span></li>
+        <li><b>NR 23</b><span>Proteção contra incêndios e rotas de fuga</span></li>
+        <li><b>NR 33</b><span>Espaço confinado: entrada, vigia e resgate</span></li>
+        <li><b>NR 35</b><span>Trabalho em altura acima de 2 metros</span></li>
+        <li><b>Brigada</b><span>Brigada e combate a incêndio, com simulado</span></li>
+        <li><b>Bombeiro civil</b><span>Prevenção, primeiros socorros e emergências</span></li>
       </ul>
     </div>
   </section>
 
-  <!-- NA PRÁTICA -->
-  <section class="field" id="na-pratica" aria-labelledby="fd-t">
+  <!-- FOTOS -->
+  <section class="sec sec--dark" id="fotos" aria-labelledby="ft-t">
     <div class="wrap">
-      <p class="eyebrow reveal">Na prática</p>
-      <h2 class="h2 reveal" id="fd-t">Treinamento de verdade, no chão da empresa.</h2>
-    </div>
-    <div class="field__track">
-      <figure class="shot shot--w reveal"><img src="img/fotos/industria.webp" alt="Equipe de indústria com capacetes amarelos ao lado do consultor da DETemseg" loading="eager" width="1200" height="900"><figcaption><small>Indústria</small>Integração de segurança com a equipe da fábrica</figcaption></figure>
-      <figure class="shot reveal"><img src="img/fotos/treinamento-pratico.webp" alt="Instrutor da DETemseg em aula prática de primeiros socorros" loading="eager" width="901" height="1200"><figcaption><small>Primeiros socorros</small>Aula prática com simulação</figcaption></figure>
-      <figure class="shot reveal"><img src="img/fotos/campo.webp" alt="Consultor da DETemseg com equipe de campo ao lado de caminhonetes" loading="eager" width="900" height="1200"><figcaption><small>Campo</small>Visita técnica com a equipe externa</figcaption></figure>
-      <figure class="shot shot--w reveal"><img src="img/fotos/bombeiro-civil.webp" alt="Turma de bombeiros civis uniformizados de vermelho em sala de aula" loading="eager" width="1200" height="675"><figcaption><small>Bombeiro civil</small>Turma formada em prevenção e combate a incêndio</figcaption></figure>
-      <figure class="shot shot--w reveal"><img src="img/fotos/turma-integracao.webp" alt="Turma de trabalhadores com uniforme laranja após treinamento" loading="eager" width="1200" height="900"><figcaption><small>NR 01</small>Turma depois do treinamento de integração</figcaption></figure>
-    </div>
-    <p class="wrap field__hint">Arraste para o lado →</p>
-  </section>
-
-  <!-- QUEM ATENDE -->
-  <section class="who" aria-labelledby="who-t">
-    <div class="wrap who__inner">
-      <figure class="who__photo reveal"><img src="img/fotos/consultor-sala.webp" alt="Consultor da DETemseg em sala de treinamento" loading="lazy" width="675" height="1200"></figure>
-      <div>
-        <p class="eyebrow reveal">Quem atende</p>
-        <h2 class="h2 reveal" id="who-t">Você fala direto com quem faz.</h2>
-        <p class="lead reveal">Quem visita a empresa é quem escreve o PGR, envia os eventos e dá o treinamento. Sem repasse e sem atendimento de central.</p>
-        <ul class="who__list reveal">
-          <li>Consultoria de segurança do trabalho, engenharia e perícias técnicas</li>
-          <li>Especialista em DET e eSocial</li>
-          <li>Treinamentos com certificado para cada participante</li>
-        </ul>
+      <header class="sec__head">
+        <p class="kicker">No dia a dia</p>
+        <h2 id="ft-t">Treinamento de verdade, no chão da empresa.</h2>
+      </header>
+      <div class="gallery">
+        <button class="ph ph--wide" type="button" data-full="img/fotos/industria.webp" data-cap="Integração de segurança com a equipe da fábrica"><img src="img/fotos/industria-m.webp" alt="Equipe da fábrica de capacete com o consultor da DETemseg" width="800" height="600" loading="lazy"><span>Integração com a equipe da fábrica</span></button>
+        <button class="ph ph--tall" type="button" data-full="img/fotos/treinamento-pratico.webp" data-cap="Aula prática de primeiros socorros"><img src="img/fotos/treinamento-pratico-m.webp" alt="Instrutor em aula prática" width="601" height="800" loading="lazy"><span>Aula prática</span></button>
+        <button class="ph ph--tall" type="button" data-full="img/fotos/campo.webp" data-cap="Visita técnica com a equipe de campo"><img src="img/fotos/campo-m.webp" alt="Consultor com equipe de campo ao lado de caminhonetes" width="600" height="800" loading="lazy"><span>Visita técnica em campo</span></button>
+        <button class="ph ph--wide" type="button" data-full="img/fotos/bombeiro-civil.webp" data-cap="Turma formada em prevenção e combate a incêndio"><img src="img/fotos/bombeiro-civil-m.webp" alt="Turma de bombeiros civis de vermelho" width="800" height="450" loading="lazy"><span>Turma de bombeiro civil</span></button>
+        <button class="ph ph--wide" type="button" data-full="img/fotos/turma-integracao.webp" data-cap="Turma depois do treinamento de integração"><img src="img/fotos/turma-integracao-m.webp" alt="Trabalhadores de uniforme laranja após o treinamento" width="800" height="600" loading="lazy"><span>Turma de integração NR 01</span></button>
       </div>
     </div>
   </section>
 
-  <!-- DIAGNÓSTICO -->
-  <section class="diag" id="diagnostico" aria-labelledby="dg-t">
-    <div class="wrap diag__inner">
-      <div class="diag__copy">
-        <p class="eyebrow reveal">Diagnóstico em 1 minuto</p>
-        <h2 class="h2 reveal" id="dg-t">Sua empresa está em dia?</h2>
-        <p class="lead reveal">Marque o que você já tem. O medidor mostra o que falta, e a lista vai pronta para o nosso WhatsApp.</p>
-        <form class="checklist reveal" id="checklist" novalidate>
-          <label><input type="checkbox" name="i" value="PGR atualizado"><span>PGR atualizado</span></label>
-          <label><input type="checkbox" name="i" value="Riscos psicossociais no PGR (NR-01)"><span>Riscos psicossociais no PGR</span></label>
-          <label><input type="checkbox" name="i" value="PCMSO"><span>PCMSO</span></label>
-          <label><input type="checkbox" name="i" value="LTCAT"><span>LTCAT</span></label>
-          <label><input type="checkbox" name="i" value="Envio dos ASOs no S-2220"><span>ASOs enviados no S-2220</span></label>
-          <label><input type="checkbox" name="i" value="Envio do S-2240"><span>S-2240 enviado</span></label>
-          <label><input type="checkbox" name="i" value="Treinamentos NR com certificado"><span>Treinamentos NR com certificado</span></label>
-          <label><input type="checkbox" name="i" value="Brigada de incêndio"><span>Brigada de incêndio formada</span></label>
-        </form>
-      </div>
-      <div class="gauge reveal" aria-live="polite">
-        <svg class="gauge__svg" viewBox="0 0 200 120" aria-hidden="true">
-          <path class="gauge__bg" d="M20 105a80 80 0 0 1 160 0"/>
-          <path class="gauge__val" id="gaugeVal" d="M20 105a80 80 0 0 1 160 0" pathLength="100"/>
-        </svg>
-        <p class="gauge__num"><span id="gaugeNum">0</span>%</p>
-        <p class="gauge__label" id="gaugeLabel">em conformidade</p>
-        <p class="gauge__pend" id="gaugePend">8 itens pendentes</p>
-        <a class="btn btn--yellow btn--lg gauge__cta" id="diagCta" target="_blank" rel="noopener" href="#">Resolver as pendências</a>
+  <!-- QUEM ATENDE + REALITY -->
+  <section class="sec" aria-labelledby="who-t">
+    <div class="wrap split split--rev">
+      <figure class="split__photo">
+        <img src="img/fotos/consultor.webp" alt="Consultor da DETemseg" width="720" height="1280" loading="lazy">
+      </figure>
+      <div class="split__text">
+        <p class="kicker">Quem atende</p>
+        <h2 id="who-t">Você fala direto com quem faz o trabalho.</h2>
+        <p>Quem visita a sua empresa é quem escreve o PGR, envia os eventos ao eSocial e dá o treinamento. Sem repasse para terceiros e sem central de atendimento.</p>
+        <div class="reality">
+          <img src="img/fotos/reality.webp" alt="Consultor da DETemseg no palco do reality Batalha das Startups" width="1200" height="1600" loading="lazy">
+          <p>A DETemseg participou do reality <b>Batalha das Startups</b>.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- RECONHECIMENTO -->
-  <section class="proof" aria-label="Reconhecimento">
-    <div class="wrap proof__inner reveal">
-      <div class="proof__photo"><img src="img/fotos/reality.webp" alt="Consultor da DETemseg no palco do reality Batalha das Startups" loading="lazy" width="900" height="1200"></div>
-      <p class="proof__k">Visto no reality</p>
-      <p class="proof__t">A DETemseg foi uma das empresas do reality <strong>Batalha das Startups</strong>.</p>
-      <a class="proof__link" href="https://www.instagram.com/detemseg/" target="_blank" rel="noopener">Ver no Instagram →</a>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="faq" id="duvidas" aria-labelledby="faq-t">
-    <div class="wrap faq__inner">
-      <div>
-        <p class="eyebrow reveal">Dúvidas</p>
-        <h2 class="h2 reveal" id="faq-t">Perguntas que todo empresário faz.</h2>
-      </div>
+  <!-- DÚVIDAS -->
+  <section class="sec sec--tint" id="duvidas" aria-labelledby="faq-t">
+    <div class="wrap faq">
+      <header class="sec__head">
+        <p class="kicker">Dúvidas</p>
+        <h2 id="faq-t">Perguntas frequentes</h2>
+      </header>
       <div class="faq__list">
-        <details class="reveal"><summary>Toda empresa precisa de PGR?</summary><p>Toda empresa com empregado registrado precisa gerenciar os riscos do trabalho pela NR-01. Algumas MEs e EPPs de grau de risco 1 e 2 têm regras simplificadas, mas continuam com obrigações no eSocial, como o S-2240. Avaliamos o seu caso sem custo.</p></details>
-        <details class="reveal"><summary>Qual a diferença entre PGR e LTCAT?</summary><p>O PGR identifica os riscos e define o que fazer para prevenir acidentes e doenças. O LTCAT é o laudo previdenciário que diz se há exposição a agentes nocivos com direito à aposentadoria especial. É ele que embasa o S-2240.</p></details>
-        <details class="reveal"><summary>O que são os riscos psicossociais?</summary><p>São fatores da organização do trabalho que adoecem as pessoas, como sobrecarga, metas abusivas, assédio e jornadas excessivas. Desde 26 de maio de 2026 eles precisam estar no inventário de riscos e no plano de ação do PGR.</p></details>
-        <details class="reveal"><summary>Qual o prazo para enviar a CAT?</summary><p>A CAT vai ao eSocial pelo evento S-2210 até o primeiro dia útil seguinte ao acidente. Em caso de morte, o envio é imediato.</p></details>
-        <details class="reveal"><summary>Vocês atendem empresa rural?</summary><p>Sim. Fazemos o PGRTR, exigido pela NR-31 para fazendas, sítios e empresas rurais com empregados, e os envios ao eSocial que vêm com ele.</p></details>
+        <details><summary>Toda empresa precisa de PGR?</summary><p>Toda empresa com empregado registrado precisa gerenciar os riscos do trabalho pela NR-01. Algumas MEs e EPPs de grau de risco 1 e 2 têm regras simplificadas, mas continuam com obrigações no eSocial, como o S-2240. Avaliamos o seu caso sem custo.</p></details>
+        <details><summary>Qual a diferença entre PGR e LTCAT?</summary><p>O PGR identifica os riscos e define o que fazer para prevenir acidentes e doenças. O LTCAT é o laudo previdenciário que diz se há exposição a agentes nocivos com direito à aposentadoria especial. É ele que embasa o S-2240.</p></details>
+        <details><summary>O que é o DET?</summary><p>É o Domicílio Eletrônico Trabalhista, a caixa postal oficial em que o Ministério do Trabalho manda notificações e autos para a empresa. Acompanhamos a caixa e respondemos no prazo.</p></details>
+        <details><summary>Qual o prazo para enviar a CAT?</summary><p>A CAT vai ao eSocial pelo evento S-2210 até o primeiro dia útil seguinte ao acidente. Em caso de morte, o envio é imediato.</p></details>
+        <details><summary>Vocês atendem empresa rural?</summary><p>Sim. Fazemos o PGRTR, exigido pela NR-31 para fazendas, sítios e empresas rurais com empregados, e os envios ao eSocial que vêm com ele.</p></details>
       </div>
     </div>
   </section>
 
   <!-- CONTATO -->
-  <section class="contact" id="contato" aria-labelledby="ct-t">
-    <div class="contact__tape" aria-hidden="true"></div>
-    <div class="wrap contact__inner">
-      <h2 class="contact__t reveal" id="ct-t">Juntos pela segurança da sua <mark>empresa.</mark></h2>
-      <p class="lead reveal">Conte quantos empregados você tem e o ramo da empresa. Respondemos com o que precisa ser feito e o valor.</p>
-      <div class="contact__ctas reveal">
-        <a class="btn btn--yellow btn--lg" data-wa="Olá! Vim pelo site da DETemseg e quero um orçamento." target="_blank" rel="noopener">WhatsApp (99) 98234-3005</a>
-        <a class="btn btn--ghost btn--lg" href="mailto:ddetemseg@gmail.com">ddetemseg@gmail.com</a>
+  <section class="cta" id="contato" aria-labelledby="ct-t">
+    <img class="cta__bg" src="img/fotos/bombeiro-civil.webp" alt="" width="1280" height="720" loading="lazy">
+    <div class="wrap cta__in">
+      <h2 id="ct-t">Juntos pela conformidade e segurança da sua empresa.</h2>
+      <p>Conte quantos empregados você tem e o ramo da empresa. Respondemos com o que precisa ser feito e o valor.</p>
+      <div class="cta__btns">
+        <a class="btn btn--teal btn--lg" data-wa="Olá! Vim pelo site da DETemseg e quero um orçamento." target="_blank" rel="noopener">WhatsApp (99) 98234-3005</a>
+        <a class="btn btn--light btn--lg" href="mailto:ddetemseg@gmail.com">ddetemseg@gmail.com</a>
       </div>
     </div>
   </section>
 </main>
 
 <footer class="footer">
-  <div class="wrap footer__inner">
+  <div class="wrap footer__in">
     <a class="brand" href="#inicio" aria-label="DETemseg, voltar ao início">
       <svg class="brand__mark" viewBox="0 0 100 112" aria-hidden="true"><use href="#logo"/></svg>
-      <span class="brand__name">DET<span>emseg</span></span>
+      <span class="brand__txt"><span class="brand__name">DET<span>emseg</span></span><span class="brand__sub">Segurança do Trabalho</span></span>
     </a>
-    <p>Segurança do Trabalho e eSocial · PGR · PGRTR · PCMSO · LTCAT · Treinamentos NR · Bombeiro civil</p>
-    <p><a href="https://www.instagram.com/detemseg/" target="_blank" rel="noopener">@detemseg</a> · <a href="mailto:ddetemseg@gmail.com">ddetemseg@gmail.com</a></p>
-    <p class="footer__c">© <span id="ano">2026</span> DETemseg</p>
+    <p>Consultoria de Segurança do Trabalho, Engenharia e Perícias Técnicas.<br>PGR · PGRTR · PCMSO · LTCAT · eSocial · DET · Treinamentos NR · Bombeiro civil</p>
+    <p><a href="https://www.instagram.com/detemseg/" target="_blank" rel="noopener">@detemseg</a> · <a href="mailto:ddetemseg@gmail.com">ddetemseg@gmail.com</a> · © <span id="ano">2026</span> DETemseg</p>
   </div>
 </footer>
 
@@ -477,6 +304,12 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.4-.2z"/></svg>
 </a>
 
-<script src="main.js?v=5" defer></script>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <button class="lb__close" id="lbClose" type="button" aria-label="Fechar">×</button>
+  <img id="lbImg" src="data:," alt="">
+  <p id="lbCap"></p>
+</div>
+
+<script src="main.js?v=10" defer></script>
 </body>
 </html>
