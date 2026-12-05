@@ -74,10 +74,10 @@ code{font-family:var(--mono)}
 .intro__tape--b{bottom:22%;transform:rotate(6deg) translateX(110%);animation:tapeIn2 .9s .3s var(--ease) forwards}
 @keyframes tapeIn{to{transform:rotate(-8deg) translateX(0)}}
 @keyframes tapeIn2{to{transform:rotate(6deg) translateX(0)}}
-.intro__logo{position:relative;width:clamp(90px,22vw,140px);opacity:0;transform:translateY(20px) scale(.8);animation:stampIn .6s .7s cubic-bezier(.3,1.5,.5,1) forwards}
-.intro__word{position:relative;font-family:var(--brand);font-weight:800;font-size:clamp(52px,14vw,130px);line-height:.95;color:#5b9bff;letter-spacing:-.02em;opacity:0;transform:scale(1.6);animation:stampIn .45s 1s cubic-bezier(.3,1.6,.5,1) forwards}
+.intro__logo{position:relative;width:clamp(90px,22vw,140px);opacity:0;transform:translateY(20px) scale(.8);animation:stampIn .5s .25s cubic-bezier(.3,1.5,.5,1) forwards}
+.intro__word{position:relative;font-family:var(--brand);font-weight:800;font-size:clamp(52px,14vw,130px);line-height:.95;color:#5b9bff;letter-spacing:-.02em;opacity:0;transform:scale(1.6);animation:stampIn .45s .55s cubic-bezier(.3,1.6,.5,1) forwards}
 .intro__word span{color:var(--y)}
-.intro__sub{position:relative;font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);opacity:0;animation:fade .5s 1.4s forwards}
+.intro__sub{position:relative;font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);opacity:0;animation:fade .4s .9s forwards}
 @keyframes stampIn{to{opacity:1;transform:scale(1)}}
 @keyframes fade{to{opacity:1}}
 .intro__skip{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:calc(20px + var(--safe-b));font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:12px 14px;border:1px solid var(--line);border-radius:8px}
@@ -354,3 +354,11 @@ code{font-family:var(--mono)}
 .card__front b{font-size:clamp(20px,5.6vw,34px);margin-top:14px;hyphens:none;overflow-wrap:normal;word-break:keep-all}
 @media (max-width:859px){.card{aspect-ratio:auto;min-height:clamp(200px,58vw,250px)}.card__back{font-size:13.5px;line-height:1.35;padding:14px}}
 @media (max-width:359px){.card{min-height:232px}.card__back{font-size:12.5px}}
+
+/* Revisão 05/12: sem buracos vazios e sem saltos */
+@media (max-width:999px){
+  .hero{min-height:auto;padding-bottom:8px}
+  .hero__inner{padding-top:12px;padding-bottom:36px}
+  .js .reveal{opacity:1;transform:none;transition:none}
+}
+@media (min-width:1000px) and (max-width:1139px){.hero__inner{grid-template-columns:1fr;max-width:760px}.console{max-width:560px}}

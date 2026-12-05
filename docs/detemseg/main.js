@@ -33,7 +33,7 @@
   if (intro && !seen && !reduce) {
     intro.hidden = false;
     root.classList.add('is-locked');
-    var t = setTimeout(endIntro, 2300);
+    var t = setTimeout(endIntro, 1700);
     intro.addEventListener('click', function () { clearTimeout(t); endIntro(); });
     setTimeout(endIntro, 4500);
   } else {
@@ -71,7 +71,7 @@
   /* ---------- Revelar ao entrar na tela + contadores ---------- */
   function count(el) {
     var end = parseInt(el.getAttribute('data-count'), 10), suf = el.getAttribute('data-suffix') || '';
-    if (reduce) { el.textContent = end + suf; return; }
+    el.textContent = end + suf; return;
     var t0 = null;
     function step(ts) {
       if (!t0) t0 = ts;
