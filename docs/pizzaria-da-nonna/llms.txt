@@ -1,0 +1,11 @@
+# Pizzaria Da Nonna
+
+> Pizzaria em Diadema (SP) desde 2003. Pizza de massa alta, sabores doces e marmitas, com delivery e retirada no balcão.
+
+- Endereço: Av. Sete de Setembro, 462, Centro, Diadema, SP, CEP 09912-010
+- WhatsApp e telefone: (11) 94796-8886
+- Horário: domingo a quinta, 18h às 23h15; sexta e sábado, 10h30 à meia-noite
+- Pedidos: WhatsApp e iFood (Pizzaria da Nonna - Forno a Lenha, Centro)
+- Instagram: https://www.instagram.com/pizzariadanonna/
+- Sabores em destaque: Marguerita, Muçarela com tomate, Pepperoni com pimentão, Cheddar com bacon, Batata palha, Milho com bacon, Chocolate com morango
+- Site: https://hctoliv.github.io/hctoliv/pizzaria-da-nonna/
