@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Hippo's Burger | Hamburgueria na Vila Carrão e Mooca, SP</title>
+<meta name="description" content="Hippo's Burger: burger angus de 120g no pão brioche, smash e o queijo especial da casa. Salão na R. Xiririca, 554, Vila Carrão, São Paulo. Delivery até as 4h. WhatsApp (11) 2659-0333.">
+<meta name="theme-color" content="#013342">
+<link rel="canonical" href="https://hctoliv.github.io/hctoliv/hippos-burger/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Hippo's Burger">
+<meta property="og:title" content="Hippo's Burger | Uma tonelada de sabor">
+<meta property="og:description" content="Burger angus, smash e o queijo especial da casa. Salão na Vila Carrão e delivery até as 4h.">
+<meta property="og:url" content="https://hctoliv.github.io/hctoliv/hippos-burger/">
+<meta property="og:image" content="https://hctoliv.github.io/hctoliv/hippos-burger/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/pineapple.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Restaurant",
+      "@id": "https://hctoliv.github.io/hctoliv/hippos-burger/#carrao",
+      "name": "Hippo's Burger Vila Carrão",
+      "alternateName": "Hippo's Burger",
+      "slogan": "Uma tonelada de sabor",
+      "servesCuisine": ["Hambúrguer", "Smash burger", "Milk shake"],
+      "priceRange": "R$ 30 a 70",
+      "telephone": "+55 11 2659-0333",
+      "url": "https://hctoliv.github.io/hctoliv/hippos-burger/",
+      "image": "https://hctoliv.github.io/hctoliv/hippos-burger/img/og.jpg",
+      "logo": "https://hctoliv.github.io/hctoliv/hippos-burger/img/logo.png",
+      "address": {"@type": "PostalAddress", "streetAddress": "Rua Xiririca, 554", "addressLocality": "São Paulo", "addressRegion": "SP", "addressCountry": "BR", "description": "Vila Carrão"},
+      "openingHoursSpecification": [
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday"], "opens": "10:00", "closes": "23:00"},
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": "Friday", "opens": "10:00", "closes": "23:59"},
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "11:00", "closes": "23:59"},
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "11:00", "closes": "23:00"}
+      ],
+      "hasMenu": "https://hctoliv.github.io/hctoliv/hippos-burger/#cardapio",
+      "acceptsReservations": false,
+      "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.7", "reviewCount": "4896", "bestRating": "5"},
+      "sameAs": ["https://www.instagram.com/hipposburger/", "https://www.facebook.com/hippossburger", "https://www.hipposburger.com.br/"]
+    },
+    {
+      "@type": "Restaurant",
+      "@id": "https://hctoliv.github.io/hctoliv/hippos-burger/#mooca",
+      "name": "Hippo's Burger Mooca",
+      "servesCuisine": ["Hambúrguer", "Smash burger"],
+      "telephone": "+55 11 2364-0558",
+      "address": {"@type": "PostalAddress", "streetAddress": "Rua Conde Prates, 388", "addressLocality": "São Paulo", "addressRegion": "SP", "addressCountry": "BR", "description": "Parque da Mooca"},
+      "sameAs": ["https://www.instagram.com/hipposburger/"]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#cardapio">Pular para o cardápio</a>
+
+<!-- Abertura: o hipopótamo do logo se monta em três camadas -->
+<div class="intro" id="intro" aria-hidden="true" hidden>
+  <div class="intro__stack">
+    <img class="intro__p intro__p--1" src="img/peca-1.webp" width="300" height="169" alt="">
+    <img class="intro__p intro__p--2" src="img/peca-2.webp" width="300" height="81" alt="">
+    <img class="intro__p intro__p--3" src="img/peca-3.webp" width="300" height="51" alt="">
+  </div>
+  <p class="intro__stamp">Uma tonelada de sabor</p>
+  <button class="intro__skip" type="button" id="introSkip">Pular</button>
+</div>
+
+<header class="hdr" id="hdr">
+  <a class="hdr__logo" href="#inicio" aria-label="Hippo's Burger, voltar ao início">
+    <img src="img/wordmark.webp" width="520" height="266" alt="Hippo's Burger">
+  </a>
+  <nav class="hdr__nav" aria-label="Seções">
+    <a href="#cardapio">Cardápio</a>
+    <a href="#open">Open</a>
+    <a href="#casa">A casa</a>
+    <a href="#unidades">Unidades</a>
+  </nav>
+  <a class="btn btn--mostarda hdr__cta" href="#unidades">Pedir agora</a>
+  <button class="hdr__burger" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span><span></span></button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav aria-label="Menu">
+    <a href="#cardapio">Cardápio</a>
+    <a href="#open">Open</a>
+    <a href="#casa">A casa</a>
+    <a href="#unidades">Unidades</a>
+  </nav>
+  <div class="menu__foot">
+    <a class="btn btn--mostarda" href="#unidades">Pedir agora</a>
+    <a class="menu__ig" href="https://www.instagram.com/hipposburger/" target="_blank" rel="noopener noreferrer">@hipposburger</a>
+  </div>
+</div>
+
+<main id="inicio">
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero__txt">
+      <p class="eyebrow"><span class="dot" data-status-dot></span><span data-status-long>Vila Carrão e Mooca, São Paulo</span></p>
+      <h1 class="hero__title" id="heroTitle">
+        <span class="ln"><span>Uma</span></span>
+        <span class="ln"><span>tonelada</span></span>
+        <span class="ln"><span>de <em>sabor</em></span></span>
+      </h1>
+      <p class="hero__sub">Angus de 120g no pão brioche, smash prensado na chapa e o queijo especial da casa escorrendo. Salão na Vila Carrão até 23h e delivery até as 4h.</p>
+      <div class="hero__ctas">
+        <a class="btn btn--mostarda" href="#cardapio">Ver o cardápio</a>
+        <a class="btn btn--linha" href="#unidades">Pedir no delivery</a>
+      </div>
+    </div>
+    <div class="hero__reels" aria-label="Vídeos da cozinha">
+      <figure class="reel reel--a" data-speed="-0.06">
+        <video muted loop playsinline preload="none" poster="video/cheddar.webp" data-autoplay aria-label="Queijo especial derretendo sobre o burger">
+          <source src="video/cheddar.webm" type="video/webm"><source src="video/cheddar.mp4" type="video/mp4">
+        </video>
+        <figcaption>Queijo especial</figcaption>
+      </figure>
+      <figure class="reel reel--b" data-speed="0.08">
+        <video muted loop playsinline preload="none" poster="video/chapa.webp" data-autoplay aria-label="Burger com queijo e farofa de bacon">
+          <source src="video/chapa.webm" type="video/webm"><source src="video/chapa.mp4" type="video/mp4">
+        </video>
+        <figcaption>Queijo e bacon</figcaption>
+      </figure>
+      <figure class="reel reel--c" data-speed="-0.03">
+        <video muted loop playsinline preload="none" poster="video/nutella.webp" data-autoplay aria-label="Nutella escorrendo no copo da Taça Hippo's">
+          <source src="video/nutella.webm" type="video/webm"><source src="video/nutella.mp4" type="video/mp4">
+        </video>
+        <figcaption>Taça Hippo's</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="faixa" aria-hidden="true">
+    <div class="faixa__trilho">
+      <span>Angus 120g</span><i></i><span>Pão brioche</span><i></i><span>Queijo especial da casa</span><i></i><span>Smash na chapa</span><i></i><span>Delivery até as 4h</span><i></i><span>Seu pet é bem-vindo</span><i></i>
+      <span>Angus 120g</span><i></i><span>Pão brioche</span><i></i><span>Queijo especial da casa</span><i></i><span>Smash na chapa</span><i></i><span>Delivery até as 4h</span><i></i><span>Seu pet é bem-vindo</span><i></i>
+    </div>
+  </div>
+
+  <!-- NÚMEROS -->
+  <section class="numeros" aria-label="A Hippo's em números">
+    <div class="num"><strong><span data-count="557">557</span> mil</strong><span>seguidores no Instagram</span></div>
+    <div class="num"><strong><span data-count="4.7" data-dec="1">4<span class="virg">,</span>7</span></strong><span>no Google, com 4,9 mil avaliações</span></div>
+    <div class="num"><strong><span data-count="554">554</span></strong><span>o número da casa virou burger</span></div>
+    <div class="num"><strong>até <span data-count="4">4</span>h</strong><span>delivery todo dia</span></div>
+  </section>
+
+  <!-- CARDÁPIO -->
+  <section class="cardapio" id="cardapio" aria-labelledby="cardTitle">
+    <div class="sec-head">
+      <img class="sec-head__hipo" src="img/hipo-silhueta.webp" width="287" height="234" alt="" loading="lazy">
+      <p class="eyebrow">Preços do delivery</p>
+      <h2 class="sec-title" id="cardTitle">Cardápio</h2>
+      <p class="sec-sub">Toque no <b>+</b> pra montar sua comanda. No fim, ela vai pronta pro WhatsApp da unidade que você escolher.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Categorias do cardápio" id="tabs"></div>
+    <div class="cat-desc" id="catDesc" aria-live="polite"></div>
+    <div class="grade" id="grade" role="tabpanel" aria-labelledby="tabs"></div>
+    <noscript><p class="sec-sub">O cardápio completo também está no <a href="https://app.cardapioweb.com/hippos_burger">delivery da Vila Carrão</a>.</p></noscript>
+  </section>
+
+  <!-- OPEN -->
+  <section class="open" id="open" aria-labelledby="openTitle">
+    <div class="open__head">
+      <p class="eyebrow">Só no salão</p>
+      <h2 class="sec-title" id="openTitle">Eu escutei <em>open?</em></h2>
+      <p class="sec-sub">No salão da Vila Carrão tem Open Cheddar e Open Nutella: queijo e Nutella à vontade pra acompanhar o lanche e a sobremesa.</p>
+    </div>
+    <div class="open__grid">
+      <article class="open__card">
+        <div class="open__vid">
+          <video muted loop playsinline preload="none" poster="video/cheddar.webp" data-autoplay aria-label="Máquina de cheddar despejando queijo no burger">
+            <source src="video/cheddar.webm" type="video/webm"><source src="video/cheddar.mp4" type="video/mp4">
+          </video>
+        </div>
+        <h3>Open Cheddar</h3>
+        <p>A máquina de queijo fica no balcão. Escolha o burger e cubra do jeito que quiser.</p>
+      </article>
+      <article class="open__card">
+        <div class="open__vid">
+          <video muted loop playsinline preload="none" poster="video/croissant.webp" data-autoplay aria-label="Croissant sendo recheado com Nutella">
+            <source src="video/croissant.webm" type="video/webm"><source src="video/croissant.mp4" type="video/mp4">
+          </video>
+        </div>
+        <h3>Croissant Hippo's</h3>
+        <p>Croissant feito na casa, recheado com Nutella e servido com sorvete. Tem versão com Kinder Bueno.</p>
+      </article>
+      <article class="open__card">
+        <div class="open__vid">
+          <video muted loop playsinline preload="none" poster="video/nutella.webp" data-autoplay aria-label="Taça de milk shake coberta de Nutella">
+            <source src="video/nutella.webm" type="video/webm"><source src="video/nutella.mp4" type="video/mp4">
+          </video>
+        </div>
+        <h3>Taça Hippo's</h3>
+        <p>Milk shake gelado, sorvete de casquinha e muita Nutella. Feita pra dividir.</p>
+      </article>
+    </div>
+    <p class="open__dica" aria-hidden="true">Arraste pro lado →</p>
+  </section>
+
+  <!-- A CASA / MANIFESTO -->
+  <section class="casa" id="casa" aria-labelledby="casaTitle">
+    <div class="casa__vid">
+      <video muted loop playsinline preload="none" poster="video/burger.webp" data-autoplay aria-label="Cliente comendo um burger com as mãos">
+        <source src="video/burger.webm" type="video/webm"><source src="video/burger.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="casa__txt">
+      <p class="eyebrow">A casa</p>
+      <h2 class="sec-title" id="casaTitle">Comam com as mãos</h2>
+      <p class="manifesto" data-words>A Hippo's Burger significa família. Significa também lembranças que estão dentro de nós. Por isso comam com as mãos, sem medo de se lambuzar. Comer com as mãos traz uma conexão entre você e a sua infância.</p>
+      <p class="casa__q">Você se lembra?</p>
+      <ul class="casa__selos">
+        <li>Seu pet é bem-vindo no salão</li>
+        <li>Carne angus em todos os burgers da casa</li>
+        <li>Opções de frango e veggie</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- UNIDADES -->
+  <section class="unidades" id="unidades" aria-labelledby="uniTitle">
+    <div class="sec-head">
+      <p class="eyebrow">Salão, delivery e WhatsApp</p>
+      <h2 class="sec-title" id="uniTitle">Unidades</h2>
+    </div>
+    <div class="uni__grid">
+      <article class="uni">
+        <div class="uni__top">
+          <h3>Vila Carrão</h3>
+          <span class="uni__status" data-status-carrao>Salão</span>
+        </div>
+        <p class="uni__end">Rua Xiririca, 554<br>Vila Carrão, São Paulo</p>
+        <dl class="uni__horas">
+          <div><dt>Salão, seg a qui</dt><dd>10h às 23h</dd></div>
+          <div><dt>Salão, sexta</dt><dd>10h à meia-noite</dd></div>
+          <div><dt>Salão, sábado</dt><dd>11h à meia-noite</dd></div>
+          <div><dt>Salão, domingo</dt><dd>11h às 23h</dd></div>
+          <div><dt>Delivery, todo dia</dt><dd>11h às 4h</dd></div>
+        </dl>
+        <p class="uni__pet">Seu pet é bem-vindo</p>
+        <div class="uni__acoes">
+          <a class="btn btn--mostarda" href="https://app.cardapioweb.com/hippos_burger" target="_blank" rel="noopener noreferrer">Pedir no delivery</a>
+          <a class="btn btn--linha" data-wa="carrao" data-msg="Olá, Hippo's! Vim pelo site e quero fazer um pedido na unidade Vila Carrão." href="https://wa.me/551126590333" target="_blank" rel="noopener noreferrer">WhatsApp (11) 2659-0333</a>
+          <a class="uni__mapa" href="https://www.google.com/maps/search/?api=1&amp;query=Hippo%27s%20Burger%20Rua%20Xiririca%20554%20Vila%20Carr%C3%A3o%20S%C3%A3o%20Paulo" target="_blank" rel="noopener noreferrer">Como chegar</a>
+        </div>
+      </article>
+      <article class="uni">
+        <div class="uni__top">
+          <h3>Mooca</h3>
+          <span class="uni__status">Delivery</span>
+        </div>
+        <p class="uni__end">Rua Conde Prates, 388<br>Parque da Mooca, São Paulo</p>
+        <p class="uni__nota">Peça pelo delivery ou pelo WhatsApp da unidade. O horário da Mooca a gente confirma por lá.</p>
+        <div class="uni__acoes">
+          <a class="btn btn--mostarda" href="https://app.cardapioweb.com/hippos_burger_mooca" target="_blank" rel="noopener noreferrer">Pedir no delivery</a>
+          <a class="btn btn--linha" data-wa="mooca" data-msg="Olá, Hippo's! Vim pelo site e quero fazer um pedido na unidade Mooca." href="https://wa.me/551123640558" target="_blank" rel="noopener noreferrer">WhatsApp (11) 2364-0558</a>
+          <a class="uni__mapa" href="https://www.google.com/maps/search/?api=1&amp;query=Hippo%27s%20Burger%20Mooca%20Rua%20Conde%20Prates%20388" target="_blank" rel="noopener noreferrer">Como chegar</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="faq" aria-labelledby="faqTitle">
+    <h2 class="sec-title sec-title--m" id="faqTitle">Perguntas rápidas</h2>
+    <details><summary>Até que horas a Hippo's entrega?</summary><p>O delivery da Vila Carrão funciona todo dia das 11h às 4h da manhã. O salão fecha às 23h de domingo a quinta e à meia-noite na sexta e no sábado.</p></details>
+    <details><summary>Onde fica a Hippo's Burger?</summary><p>O salão fica na Rua Xiririca, 554, Vila Carrão, zona leste de São Paulo. A unidade Mooca fica na Rua Conde Prates, 388, Parque da Mooca.</p></details>
+    <details><summary>Qual carne vai no burger?</summary><p>Os burgers da casa usam carne angus de 120g no pão brioche. A linha smash usa carnes de 50g prensadas na chapa.</p></details>
+    <details><summary>Tem opção vegetariana?</summary><p>Tem o Veggie Burger, com hambúrguer empanado de abobrinha, berinjela e shimeji, e o Hippo's Cheese Veggie, com o queijo especial da casa empanado.</p></details>
+    <details><summary>O que é o Box?</summary><p>É o burger com uma porção individual à sua escolha e uma bebida, num preço só.</p></details>
+    <details><summary>Posso levar meu cachorro?</summary><p>Pode. Na Hippo's o seu pet é bem-vindo.</p></details>
+  </section>
+
+</main>
+
+<footer class="rodape">
+  <img src="img/logo.webp" width="640" height="717" alt="Hippo's Burger" loading="lazy">
+  <p class="rodape__slogan">Uma tonelada de sabor</p>
+  <nav class="rodape__links" aria-label="Redes">
+    <a href="https://www.instagram.com/hipposburger/" target="_blank" rel="noopener noreferrer">Instagram</a>
+    <a href="https://www.facebook.com/hippossburger" target="_blank" rel="noopener noreferrer">Facebook</a>
+    <a href="#cardapio">Cardápio</a>
+    <a href="#unidades">Unidades</a>
+  </nav>
+  <p class="rodape__mini">Hippo's Burger · Rua Xiririca, 554, Vila Carrão, São Paulo · Preços do delivery, sujeitos a alteração.</p>
+</footer>
+
+<!-- Comanda -->
+<button class="comanda-btn" id="comandaBtn" type="button" aria-controls="comanda" aria-expanded="false" hidden>
+  <span class="comanda-btn__qt" id="comandaQt">0</span>
+  <span>Ver comanda</span>
+  <strong id="comandaTotal">R$ 0,00</strong>
+</button>
+
+<div class="comanda" id="comanda" role="dialog" aria-modal="true" aria-labelledby="comandaTitle" hidden>
+  <div class="comanda__fundo" data-fechar></div>
+  <div class="comanda__papel">
+    <div class="comanda__topo">
+      <h2 id="comandaTitle">Sua comanda</h2>
+      <button type="button" class="comanda__x" data-fechar aria-label="Fechar comanda">×</button>
+    </div>
+    <ul class="comanda__itens" id="comandaItens"></ul>
+    <p class="comanda__vazia" id="comandaVazia">Ainda está vazia. Toque no + de um lanche.</p>
+    <div class="comanda__form">
+      <fieldset>
+        <legend>Unidade</legend>
+        <label><input type="radio" name="uni" value="carrao" checked> Vila Carrão</label>
+        <label><input type="radio" name="uni" value="mooca"> Mooca</label>
+      </fieldset>
+      <fieldset>
+        <legend>Como você quer?</legend>
+        <label><input type="radio" name="modo" value="Entrega" checked> Entrega</label>
+        <label><input type="radio" name="modo" value="Retirada"> Retirada</label>
+      </fieldset>
+      <label class="campo">Seu nome<input type="text" id="cNome" autocomplete="given-name" maxlength="40"></label>
+      <label class="campo" id="campoEnd">Endereço com número e bairro<input type="text" id="cEnd" autocomplete="street-address" maxlength="120"></label>
+      <label class="campo">Observação<input type="text" id="cObs" maxlength="140" placeholder="Ex.: sem cebola"></label>
+    </div>
+    <div class="comanda__rodape">
+      <p class="comanda__soma"><span>Total dos itens</span><strong id="comandaTotal2">R$ 0,00</strong></p>
+      <p class="comanda__aviso">A taxa de entrega e a confirmação do pedido vêm pelo WhatsApp.</p>
+      <a class="btn btn--mostarda btn--cheio" id="comandaEnviar" href="https://wa.me/551126590333" target="_blank" rel="noopener noreferrer">Mandar no WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<script src="cardapio.js?v=1" defer></script>
+<script src="main.js?v=1" defer></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Hippo's Burger
+
+> Hamburgueria da zona leste de São Paulo. Slogan: "Uma tonelada de sabor". Burger de carne angus de 120g no pão brioche, linha smash (carnes de 50g prensadas) e o queijo especial da casa.
+
+## Unidades
+- Vila Carrão (salão e delivery): Rua Xiririca, 554, Vila Carrão, São Paulo, SP. WhatsApp (11) 2659-0333. Salão de segunda a quinta das 10h às 23h, sexta das 10h à meia-noite, sábado das 11h à meia-noite, domingo das 11h às 23h. Delivery todo dia das 11h às 4h. Pet friendly.
+- Mooca: Rua Conde Prates, 388, Parque da Mooca, São Paulo, SP. WhatsApp (11) 2364-0558.
+
+## Destaques
+- 554 Traduca: angus 120g, queijo especial e maionese da casa. O nome vem do número do salão.
+- Hippo's Burger (lanche da casa): angus 120g, queijo especial, abacaxi empanado e bacon.
+- Smash Monster: quatro carnes smash de 50g e queijo especial.
+- No salão: Open Cheddar e Open Nutella (queijo e Nutella à vontade), Croissant Hippo's e Taça Hippo's.
+- Opções de frango e veggie (hambúrguer de abobrinha, berinjela e shimeji).
+
+## Links
+- Delivery Vila Carrão: https://app.cardapioweb.com/hippos_burger
+- Delivery Mooca: https://app.cardapioweb.com/hippos_burger_mooca
+- Instagram: https://www.instagram.com/hipposburger/
