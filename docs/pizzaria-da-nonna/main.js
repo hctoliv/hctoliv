@@ -95,6 +95,7 @@
     if (aberto) tx.textContent = 'Aberto agora · fecha ' + (h[1] === 1440 ? 'à meia-noite' : 'às ' + hm(h[1]));
     else if (a.m < h[0]) tx.textContent = 'Fechado agora · abre hoje às ' + hm(h[0]);
     else tx.textContent = 'Fechado agora · abre amanhã às ' + hm(HORAS[(a.d + 1) % 7][0]);
+    var placa = $('[data-placa]'); if (placa) { placa.classList.toggle('is-on', aberto); placa.textContent = aberto ? 'Aberto' : 'Fechado'; }
     $$('#horario li').forEach(function (li) { li.classList.toggle('is-hoje', +li.getAttribute('data-dia') === a.d); });
   }
   status();
