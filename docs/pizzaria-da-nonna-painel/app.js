@@ -18,13 +18,16 @@ const IC={
  marketing:'<path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17.5 9a4 4 0 0 1 0 6"/>',
  instagram:'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><circle cx="16.8" cy="7.2" r=".7"/>',
  equipe:'<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>',
+ forno:'<path d="M3 20h18M5 20v-7a7 7 0 0 1 14 0v7"/><path d="M9 20v-3a3 3 0 0 1 6 0v3"/><path d="M12 3.5c-.8 1-.8 1.8 0 2.8M9 4.5c-.6.8-.6 1.4 0 2.2M15 4.5c-.6.8-.6 1.4 0 2.2"/>',
+ caixa:'<rect x="3" y="10" width="18" height="10" rx="1.5"/><path d="M6 10V5h12v5M8 7.5h8M12 13.5v3M9.5 15h5"/>',
+ robo:'<path d="M5 18.5 4 21l3-1.2A8.5 8.5 0 1 0 5 18.5z"/><circle cx="9" cy="11.5" r=".9"/><circle cx="15" cy="11.5" r=".9"/><path d="M9.5 14.8c1.4 1 3.6 1 5 0"/>',
  conexoes:'<path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5"/>'};
 const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+IC[k]+'</svg>';
 const GRUPOS=[
  ["Principal",[["inicio","Visão geral"]]],
- ["Operação",[["pedidos","Pedidos e forno"],["entregas","Entregas e motoboys"]]],
- ["Cardápio e custos",[["cardapio","Cardápio e CMV"],["estoque","Massa, estoque e compras"]]],
- ["Clientes",[["clientes","Clientes e fidelidade"],["cupons","Cupons e promoções"],["avaliacoes","Avaliações"]]],
+ ["Operação",[["pedidos","Pedidos e forno"],["forno","Tela do forno"],["entregas","Entregas e motoboys"],["caixa","Caixa do dia"]]],
+ ["Cardápio e custos",[["cardapio","Cardápio e CMV"],["estoque","Massa e estoque"]]],
+ ["Clientes",[["clientes","Clientes e fidelidade"],["cupons","Cupons e promoções"],["avaliacoes","Avaliações"],["robo","Robô do WhatsApp"]]],
  ["Marketing",[["marketing","Canais e anúncios"],["instagram","Instagram"]]],
  ["Conta",[["equipe","Loja e equipe"],["conexoes","Integrações"]]]];
 const VIEWS=GRUPOS.flatMap(g=>g[1].map(v=>[v[0],v[1],g[0]]));
@@ -277,7 +280,7 @@ function barChart(items,fmt,semDestaque,cor){
   for(let g=1;g<=3;g++){const y=pt+(H-pt-pb)*(1-g/3);s+='<line x1="'+pl+'" x2="'+(W-pl)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/>'}
   const mostrar=items.length<=12;
   items.forEach((it,i)=>{const h=(H-pt-pb)*(it.v/max),w=Math.min(bw*.62,64),x=pl+i*bw+(bw-w)/2,y=H-pb-h;const last=it.on||(!semDestaque&&i===items.length-1);
-    s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+Math.max(h,1)+'" rx="4" fill="'+(last?"var(--mostarda)":(cor||"rgba(42,24,19,.22)"))+'"/>';
+    s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+Math.max(h,1)+'" rx="4" fill="'+(last?"var(--lingua)":(cor||"rgba(20,17,18,.18)"))+'"/>';
     if(mostrar||last)s+='<text x="'+(x+w/2)+'" y="'+(y-6)+'" text-anchor="middle" style="font-weight:700;fill:var(--ink)">'+esc(fmt(it.v))+'</text>';
     s+='<text x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(it.l)+'</text>'});
   return '<div class="chart">'+s+'</svg></div>';
@@ -331,7 +334,7 @@ function vInicio(){
   const atrasados=at.filter(p=>minDesde(p.criadoEm)>(p.status==="novo"?ACEITE_MIN:p.tipo==="Delivery"?META_ENT:META_PREP+10));
   const unRows=UNIDADES.map(u=>{const sv=S.un;S.un=u.id;const a=agreg();S.un=sv;return [u,a]});
   return head("Visão geral",(hh>=5&&hh<12?"Bom dia":hh>=12&&hh<18?"Boa tarde":"Boa noite")+", "+esc(LOJA.curto),"O que está no forno agora, quanto entrou, quanto ficou com os aplicativos e o que precisa de atenção na "+esc(LOJA.nome)+".")
-   +stateMsg()+exemploBanner()
+   +stateMsg()+heroInicio()+exemploBanner()
    +'<div class="kpis">'
    +kpi("Pedidos",int(ag.n),ag.canc?int(ag.canc)+" cancelado"+(ag.canc>1?"s":"")+" "+perNome():"nenhum cancelado "+perNome())
    +kpi("Ticket médio",brl2(ag.ticket),"por pedido, com taxa de entrega")
@@ -354,7 +357,7 @@ function vInicio(){
    +'<p class="faint">'+(ag.canal.iFood?"O iFood trouxe "+pct((ag.canal.iFood.n||0)/Math.max(ag.n,1),0)+" dos pedidos e levou uns "+brl(ag.canal.iFood.v*TAXA.iFood)+" de comissão. Cada cliente que passa a pedir pelo cardápio próprio deixa essa parte na casa.":"")+'</p></section>'
    +(!UMA&&S.un==="todas"?'<section class="panel"><div class="panel-h"><h2>Por unidade</h2><p>'+perNome()+'</p></div><div class="tablewrap"><table><thead><tr><th>Unidade</th><th class="r">Pedidos</th><th class="r">Faturado</th><th class="r">Ticket</th><th class="r">Preparo</th><th class="r">CMV</th></tr></thead><tbody>'
      +unRows.map(([u,a])=>'<tr><td>'+unTag(u.id)+'</td><td class="r">'+int(a.n)+'</td><td class="r">'+brl(a.v)+'</td><td class="r">'+brl2(a.ticket)+'</td><td class="r">'+fmtMin(a.prep)+'</td><td class="r">'+pct(a.cmvPct,1)+'</td></tr>').join("")+'</tbody></table></div></section>'
-    :'<section class="panel"><div class="panel-h"><h2>Pedidos por hora hoje</h2><p>marmitas no almoço, pizzas à noite</p></div>'+barChart(horas.map(h=>({l:h+"h",v:hcnt[h]||0,on:h===hh})),int,true)+'</section>')
+    :painelPrevisao())
    +'</div><div class="grid2">'
    +'<section class="panel"><div class="panel-h"><h2>Mais vendidos</h2><p>'+perNome()+'</p></div>'
    +(top.length?'<ul class="tops">'+top.map(([pid,q],i)=>{const p=prodDe(pid);return '<li><span class="pos">'+(i+1)+'</span>'+thumb(p)+'<span class="nm"><b>'+esc(p?p.n:pid)+'</b><span class="faint">'+(p?pct(custoDe(pid,"")/N(p.p),0)+" de CMV":"")+'</span></span><b class="num">'+int(q)+'</b></li>'}).join("")+'</ul>':'<div class="empty">Sem vendas no período.</div>')+'</section>'
@@ -584,6 +587,7 @@ function vInstagram(){
   return head("Instagram",esc(LOJA.ig),"Crescimento do perfil e o que os posts trouxeram de pedido. Vídeo de queijo puxando e de forno a lenha é o que mais vende pizza.")
    +stateMsg()+exemploBanner("O número de seguidores de hoje ("+int(LOJA.seguidores)+") é o real de 06/12. Alcance, cliques e pedidos por post são de exemplo até o Instagram ser conectado.")
    +'<div class="kpis">'+kpi("Seguidores",int(u.seguidores),(cresc>=0?"+":"")+int(cresc)+" no último mês")+kpi("Alcance no mês",int(u.alcance),"contas que viram algum post")+kpi("Cliques no link",int(u.cliques),"para o WhatsApp da bio")+kpi("Posts no mês",int(u.posts),"meta sugerida: 3 reels por semana")+kpi("Pedidos vindos do perfil",int(u.pedidos),"pelo link da bio e stories","accent")+'</div>'
+   +postsReais()
    +'<section class="panel"><div class="panel-h"><h2>Ideias de post que vendem pizza</h2><p>para a Nonna gravar no celular</p></div><div class="ideias">'+IDEIAS.map(([t,d],i)=>'<div class="ideia"><span class="n">'+(i+1)+'</span><span><b>'+esc(t)+'</b>'+esc(d)+'</span></div>').join("")+'</div></section>'
    +'<div class="grid2"><section class="panel"><div class="panel-h"><h2>Seguidores</h2><p>ao fim de cada mês</p></div>'+barChart(ig.slice(-6).map(i=>({l:mesNome(i.mes),v:N(i.seguidores)})),v=>v>=1000?(v/1000).toLocaleString("pt-BR",{maximumFractionDigits:2})+" mil":int(v))+'</section>'
    +'<section class="panel"><div class="panel-h"><h2>Pedidos vindos do perfil</h2><p>por mês</p></div>'+barChart(ig.slice(-6).map(i=>({l:mesNome(i.mes),v:N(i.pedidos)})),int)+'</section></div>'
@@ -612,14 +616,153 @@ function vConexoes(){
    +c("Meta Ads e Instagram","Aguardando acesso","neutral","Investimento, alcance e cliques de cada campanha e os números do "+esc(LOJA.ig)+".",["Hector como parceiro no Gerenciador de Negócios"])
    +'</div>';
 }
+/* ---------- v2: telas novas de pizzaria (tela do forno, caixa do dia, robô do WhatsApp) e peças da visão geral ---------- */
+const CHAMA='<svg class="chama" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-4 0-6.5-2.7-6.5-6.2 0-3.6 2.6-5.3 3.4-8.8 1.7 1.4 2.4 3 2.4 4.6 1-.8 1.6-2 1.7-3.6 2.6 2 4.5 4.6 4.5 7.8 0 3.5-2.5 6.2-5.5 6.2z"/><path d="M12 21c-1.6 0-2.7-1.1-2.7-2.6 0-1.6 1.3-2.4 1.8-4 1 .8 1.4 1.6 1.5 2.5.5-.4.8-1 .9-1.8 1.1.9 1.8 2.1 1.8 3.4 0 1.4-1.2 2.5-3.3 2.5z"/></svg>';
+/* horário real (Google, 06/12/2026): pizzas dom a qui 18h às 23h15, sex e sáb até meia-noite; almoço de marmitas a confirmar (sex e sáb abre 10h30) */
+function aberto(){
+  const d=new Date(),dw=d.getDay(),m=d.getHours()*60+d.getMinutes();
+  const fecha=dw===5||dw===6?24*60:23*60+15;
+  if(m>=18*60&&m<fecha)return {on:true,txt:"Aberto · fecha às "+(fecha===1440?"meia-noite":"23h15")};
+  if((dw===5||dw===6)&&m>=10*60+30&&m<15*60)return {on:true,txt:"Aberto no almoço · marmitas"};
+  return {on:false,txt:"Fechado · abre às "+(m<18*60?"18h":"18h de amanhã")}}
+const placa=()=>{const a=aberto();return '<span class="placa '+(a.on?"on":"off")+'"><i></i>'+esc(a.txt)+'</span>'};
+function heroInicio(){
+  const ph=pedHoje().filter(p=>p.status!=="cancelado"),f=forno(),a=aberto();
+  const pz=ph.reduce((s,p)=>s+(p.itens||[]).reduce((t,i)=>t+(ehPizza(prodDe(i.p))?N(i.q):0),0),0);
+  return '<section class="hero-n"><div class="txt">'+placa()
+   +'<div class="neon">'+(a.on?'Forno tá <em>ON</em>':'Forno <em>descansando</em>')+' '+CHAMA+'</div>'
+   +'<div class="stats"><span><b>'+int(ph.length)+'</b> pedidos hoje</span><span><b>'+int(pz)+'</b> pizzas</span><span><b>'+brl(ph.reduce((s,p)=>s+N(p.total),0))+'</b> faturado</span><span>prazo agora <b>'+f.prazo[0]+'–'+f.prazo[1]+' min</b></span></div></div>'
+   +'<div class="ph"><img src="img/poster-queijo.webp" alt="Pizza de muçarela com tomate da Nonna" loading="lazy"></div></section>';
+}
+/* previsão da noite: média do mesmo dia da semana nas últimas 4 semanas, espalhada pelas horas de movimento */
+function previsao(){
+  const hj=hojeOp(),[y,m,d]=hj.split("-").map(Number),dw=new Date(y,m-1,d).getDay();
+  const mesmos=S.dias.filter(x=>difDias(x.dia,hj)>=1&&difDias(x.dia,hj)<=28&&difDias(x.dia,hj)%7===0);
+  const tot=media(mesmos.map(x=>N(x.n)))||0;
+  const alm=dw===0?0:(dw===3||dw===6?30:22),noite=48*[1.35,.7,.75,.85,.9,1.45,1.55][dw];
+  const fA=alm/(alm+noite);
+  const horas=[];const add=(H,share)=>{const sw=H.reduce((a,h)=>a+h[1],0);H.forEach(([h,w])=>horas.push({h,prev:tot*share*w/sw}))};
+  if(alm)add(HORAS_ALM,fA);add(HORAS_NOITE.concat(dw===5||dw===6?[[0,2]]:[]),1-fA);
+  const real={};pedHoje().filter(p=>p.status!=="cancelado").forEach(p=>{const h=new Date(p.criadoEm).getHours();real[h]=(real[h]||0)+1});
+  horas.forEach(x=>x.real=real[x.h]||0);
+  const pico=horas.reduce((a,x)=>x.prev>a.prev?x:a,{prev:0,h:20});
+  const motos=Math.max(1,Math.ceil(pico.prev*.88/2.5));
+  return {tot:Math.round(tot),horas,pico,motos,dw};
+}
+function barChart2(items){
+  if(!items.length)return '<div class="empty">Sem previsão para hoje.</div>';
+  const W=560,H=200,pl=8,pb=26,pt=20,max=Math.max(...items.map(i=>Math.max(i.a,i.b)),1),bw=(W-pl*2)/items.length;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Previsto e real por hora">';
+  for(let g=1;g<=3;g++){const y=pt+(H-pt-pb)*(1-g/3);s+='<line x1="'+pl+'" x2="'+(W-pl)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/>'}
+  items.forEach((it,i)=>{const w=Math.min(bw*.34,26),x=pl+i*bw+bw/2;const ha=(H-pt-pb)*it.a/max,hb=(H-pt-pb)*it.b/max;
+    s+='<rect x="'+(x-w-1)+'" y="'+(H-pb-ha)+'" width="'+w+'" height="'+Math.max(ha,1)+'" rx="3" fill="rgba(20,17,18,.16)" stroke="#141112" stroke-width="1.2"/>';
+    s+='<rect x="'+(x+1)+'" y="'+(H-pb-hb)+'" width="'+w+'" height="'+Math.max(hb,1)+'" rx="3" fill="'+(it.on?"var(--lingua)":"var(--mostarda)")+'" stroke="#141112" stroke-width="1.2"/>';
+    s+='<text x="'+x+'" y="'+(H-pb-Math.max(ha,hb)-6)+'" text-anchor="middle" style="font-weight:700;fill:var(--ink)">'+Math.round(it.a)+'</text>';
+    s+='<text x="'+x+'" y="'+(H-8)+'" text-anchor="middle">'+esc(it.l)+'</text>'});
+  return '<div class="chart">'+s+'</svg></div>';
+}
+function painelPrevisao(){
+  const pv=previsao(),hh=new Date().getHours();
+  return '<section class="panel"><div class="panel-h"><h2>Previsão de hoje</h2><p>'+int(pv.tot)+' pedidos esperados · média de 4 '+esc(["domingos","segundas","terças","quartas","quintas","sextas","sábados"][pv.dw])+'</p></div>'
+   +'<div class="prev-leg"><span><i style="background:rgba(20,17,18,.16)"></i>Previsto</span><span><i style="background:var(--mostarda)"></i>Real hoje</span></div>'
+   +barChart2(pv.horas.map(x=>({l:x.h+"h",a:x.prev,b:x.real,on:x.h===hh})))
+   +'<p class="faint">Pico esperado às <b>'+pv.pico.h+'h</b>, com uns '+Math.round(pv.pico.prev)+' pedidos na hora: deixe <b>'+pv.motos+' motoboy'+(pv.motos>1?"s":"")+'</b> e a massa aberta antes disso. Cada motoboy faz umas 2 a 3 entregas por hora.</p></section>';
+}
+
+/* ---------- tela do forno (para um tablet ao lado da bancada) ---------- */
+function vForno(){
+  const fila=pedAtivos().filter(p=>p.status==="novo"||p.status==="preparo").sort((a,b)=>String(a.criadoEm).localeCompare(String(b.criadoEm)));
+  const f=forno();
+  const card=p=>{const pzs=(p.itens||[]).filter(i=>ehPizza(prodDe(i.p)));const out=(p.itens||[]).filter(i=>!ehPizza(prodDe(i.p)));
+    const bordas=out.filter(i=>(prodDe(i.p)||{}).cat==="bordas"),resto=out.filter(i=>(prodDe(i.p)||{}).cat!=="bordas");
+    const m=minDesde(p.criadoEm),atr=m>META_PREP;
+    return '<article class="kcard'+(atr?" atraso":"")+'"><div class="kh"><b>#'+esc(p.num)+'</b>'+relogio(p)+'</div><div class="faint">'+canalTag(p.canal)+' '+esc(tipoTxt(p))+'</div>'
+     +pzs.map(i=>{const pr=prodDe(i.p),q=i.m?prodDe(i.m):null;return '<div class="kpz"><span class="disco'+(q?" meio":"")+(i.v==="broto"?" broto":"")+'"></span><div><div class="tam">'+(N(i.q)>1?i.q+"× ":"")+(i.v==="broto"?"Broto · 4 fatias":"Grande · 8 fatias")+'</div><div class="sab">'+(q?"½ "+esc(pr.n)+"<br>½ "+esc(q.n):esc(pr?pr.n:i.p))+'</div></div></div>'}).join("")
+     +(bordas.length?'<div>'+bordas.map(i=>'<span class="kpz-b bd" style="display:inline-block;font-size:.85rem;font-weight:800;background:var(--amarelo);border:1.5px solid var(--tinta);border-radius:6px;padding:1px 8px;margin-right:6px">'+(N(i.q)>1?i.q+"× ":"")+esc((prodDe(i.p)||{}).n||"")+'</span>').join("")+'</div>':"")
+     +(p.obs?'<div class="obs">⚠ '+esc(p.obs)+'</div>':"")
+     +(resto.length?'<div class="faint">Junto: '+esc(resto.map(i=>(N(i.q)>1?i.q+"× ":"")+nomeItem(i.p,i.v,i.m)).join(", "))+'</div>':"")
+     +'<button class="btn '+(p.status==="novo"?"":"pri")+'" data-act="avancar" data-id="'+esc(p.id)+'">'+(p.status==="novo"?"Aceitar e montar":"Saiu do forno")+'</button></article>'};
+  const novos=fila.filter(p=>p.status==="novo"),assando=fila.filter(p=>p.status==="preparo");
+  return head("Tela do forno","O que montar e o que tirar do forno","Uma pizza por linha, com o meio a meio desenhado, o tamanho e a borda bem grandes, para o pizzaiolo ler de longe. Deixe aberta num tablet ao lado da bancada.",'<div class="kds-modo">'+placa()+'<button class="btn" data-act="telaCheia">Tela cheia</button></div>')
+   +stateMsg()+exemploBanner("Os pedidos são de exemplo. Com o iFood e o WhatsApp conectados, cada pedido aceito aparece aqui na hora.")
+   +'<section class="panel fornop'+(f.cheio?" cheio":"")+'"><div class="fornop-g"><div><span class="eyebrow">Na bancada e no forno</span><b class="big num">'+num1(f.pz).replace(",0","")+'</b><span class="faint">'+(f.pz>0&&f.pz<=1?"pizza":"pizzas")+' em '+f.fila+' pedido'+(f.fila===1?"":"s")+' · broto conta 0,6</span></div><div><span class="eyebrow">Para montar agora</span><b class="big num">'+int(novos.length)+'</b><span class="faint">pedidos esperando aceite</span></div><div><span class="eyebrow">Prazo para quem pede agora</span><b class="big num">'+f.prazo[0]+'–'+f.prazo[1]+' min</b><span class="faint">'+(f.cheio?"Forno cheio: segure promoções e avise o prazo.":"Ritmo normal.")+'</span></div></div></section>'
+   +(novos.length?'<section class="panel"><div class="panel-h"><h2>Para montar · '+novos.length+'</h2><p>na ordem em que chegaram</p></div><div class="kds">'+novos.map(card).join("")+'</div></section>':"")
+   +'<section class="panel"><div class="panel-h"><h2>No forno · '+assando.length+'</h2><p>tire na ordem, o mais antigo primeiro</p></div>'+(assando.length?'<div class="kds">'+assando.map(card).join("")+'</div>':'<div class="empty">Forno vazio agora.</div>')+'</section>';
+}
+
+/* ---------- caixa do dia ---------- */
+const TAXA_PG={"Pix":0,"Crédito":.031,"Débito":.014,"Dinheiro":0,"Vale-refeição":.06,"Pago no app":TAXA.iFood};
+function cxDados(){let o=null;try{o=JSON.parse(localStorage.getItem("dn_cx_"+hojeOp())||"null")}catch(_){}return o||{abertura:150,sangrias:[]}}
+function cxSalvar(o){try{localStorage.setItem("dn_cx_"+hojeOp(),JSON.stringify(o))}catch(_){}}
+function caixaCalc(){
+  const ps=pedHoje().filter(p=>p.status!=="cancelado"),cx=cxDados();
+  const pg={};ps.forEach(p=>{const k=p.pagamento||"Outro";const x=pg[k]=pg[k]||{n:0,v:0};x.n++;x.v+=N(p.total)});
+  const taxas=Object.entries(pg).reduce((a,[k,x])=>a+x.v*(TAXA_PG[k]||0),0);
+  const fat=ps.reduce((a,p)=>a+N(p.total),0),entregas=ps.reduce((a,p)=>a+N(p.taxaEntrega),0),desc=ps.reduce((a,p)=>a+N(p.desconto),0);
+  const motos=S.motoboys.map(m=>{const e=ps.filter(p=>p.motoboy===m.nome&&p.saiuEm).length;return {m,e,v:e?N(m.diaria)+e*N(m.porEntrega):0}});
+  const motoTot=motos.reduce((a,x)=>a+x.v,0),sang=cx.sangrias.reduce((a,s)=>a+N(s.v),0);
+  const din=(pg.Dinheiro||{v:0}).v,gaveta=N(cx.abertura)+din-sang;
+  const ifood=(pg["Pago no app"]||{v:0}).v;
+  return {ps,pg,taxas,fat,entregas,desc,motos,motoTot,sang,gaveta,cx,ifood,liquido:fat-taxas-motoTot};
+}
+function vCaixa(){
+  const c=caixaCalc(),hj=hojeOp();
+  const ordem=["Pix","Crédito","Débito","Dinheiro","Vale-refeição","Pago no app"];
+  return head("Caixa do dia","Quanto entrou e onde está","O fechamento da noite por forma de pagamento: o que está na gaveta, o que cai no banco, o que o iFood repassa e quanto pagar aos motoboys. No fim, copie o resumo e mande para o dono.",'<button class="btn" data-act="sangria">Lançar sangria</button><button class="btn pri" data-act="fecharCaixa">Copiar fechamento</button>')
+   +stateMsg()+exemploBanner("Os valores vêm dos pedidos de exemplo de hoje. Taxas das maquininhas são médias de mercado até a Nonna informar as dela.")
+   +'<div class="kpis">'+kpi("Faturado hoje",brl(c.fat),int(c.ps.length)+" pedidos")+kpi("Na gaveta",brl(c.gaveta),"troco "+brl(c.cx.abertura)+" + dinheiro − sangrias")+kpi("Repasse do iFood",brl(c.ifood*(1-TAXA.iFood)),"cai no repasse semanal, já sem comissão")+kpi("Taxas e comissões",brl(c.taxas),"maquininha, vale e iFood")+kpi("A pagar motoboys",brl(c.motoTot),"diária + por entrega")+kpi("Sobra do dia",brl(c.liquido),"antes dos insumos e contas fixas","accent")+'</div>'
+   +'<div class="grid2"><section class="panel"><div class="panel-h"><h2>Por forma de pagamento</h2><p>'+esc(diaNome(hj))+'</p></div><div class="tablewrap"><table><thead><tr><th>Pagamento</th><th class="r">Pedidos</th><th class="r">Valor</th><th class="r">Taxa</th><th class="r">Líquido</th></tr></thead><tbody>'
+   +ordem.filter(k=>c.pg[k]).map(k=>{const x=c.pg[k],t=x.v*(TAXA_PG[k]||0);return '<tr><td><b>'+esc(k)+'</b><div class="faint">'+({"Pix":"cai na hora","Crédito":"cai em 30 dias","Débito":"cai no dia seguinte","Dinheiro":"fica na gaveta","Vale-refeição":"cai em até 30 dias","Pago no app":"repasse semanal do iFood"})[k]+'</div></td><td class="r">'+int(x.n)+'</td><td class="r">'+brl2(x.v)+'</td><td class="r">'+brl2(t)+'</td><td class="r"><b>'+brl2(x.v-t)+'</b></td></tr>'}).join("")
+   +'</tbody></table></div><div class="cx-total"><span>Total do dia</span><b class="num">'+brl2(c.fat)+'</b></div></section>'
+   +'<section class="panel"><div class="panel-h"><h2>Gaveta e saídas</h2><p>dinheiro físico</p></div><ul class="wlist"><li><span>Troco de abertura</span><b class="num">'+brl2(c.cx.abertura)+'</b></li><li><span>Vendas em dinheiro</span><b class="num">'+brl2((c.pg.Dinheiro||{v:0}).v)+'</b></li>'
+   +c.cx.sangrias.map(s=>'<li><span>Sangria · '+esc(s.m||"")+' <span class="faint">'+esc(hora(s.t))+'</span></span><b class="num">− '+brl2(s.v)+'</b></li>').join("")
+   +'<li><span><button class="btn sm" data-act="troco">Mudar troco de abertura</button></span><span></span></li><li><b>Deve ter na gaveta</b><b class="num">'+brl2(c.gaveta)+'</b></li></ul>'
+   +'<div class="panel-h" style="margin-top:6px"><h2>Motoboys</h2><p>acerto da noite</p></div><ul class="wlist">'+c.motos.map(x=>'<li><span>'+esc(x.m.nome)+' <span class="faint">'+int(x.e)+' entrega'+(x.e===1?"":"s")+'</span></span><b class="num">'+brl2(x.v)+'</b></li>').join("")+'</ul>'
+   +'<p class="faint">Taxa de entrega cobrada hoje: '+brl2(c.entregas)+'. Descontos de cupom: '+brl2(c.desc)+'.</p></section></div>';
+}
+function textoFechamento(){
+  const c=caixaCalc();
+  return "Fechamento Pizzaria da Nonna · "+diaNome(hojeOp())+"\n"
+   +"Pedidos: "+c.ps.length+" · Faturado: "+brl2(c.fat)+"\n"
+   +Object.entries(c.pg).map(([k,x])=>"- "+k+": "+x.n+" · "+brl2(x.v)).join("\n")+"\n"
+   +"Na gaveta: "+brl2(c.gaveta)+" (troco "+brl2(c.cx.abertura)+", sangrias "+brl2(c.sang)+")\n"
+   +"Motoboys: "+brl2(c.motoTot)+" · Taxas: "+brl2(c.taxas)+"\n"
+   +"Sobra do dia (antes dos insumos): "+brl2(c.liquido);
+}
+
+/* ---------- robô do WhatsApp ---------- */
+const ROBO=[
+ ["ola","👋","Boas-vindas e cardápio","Quando alguém manda mensagem","Oi! Aqui é a Pizzaria da Nonna 🍕\nNosso cardápio: (link)\nVai ser grande (8 fatias) ou broto (4)? Inteira ou meio a meio?","Responde na hora, até quando o atendente está no forno.",412,"conversas atendidas em 7 dias"],
+ ["prazo","⏱️","Pedido recebido com prazo","Quando o pedido é aceito","Pedido confirmado! 🍕 Chega em {prazo} minutos. Qualquer coisa é só chamar.","O prazo vem da fila do forno, então é honesto até no sábado.",318,"pedidos com prazo avisado em 7 dias"],
+ ["saiu","🛵","Saiu para entrega","Quando o motoboy sai","Sua pizza saiu com o {motoboy}! Chega em uns {min} minutos. 🛵","Corta o “cadê minha pizza?” no WhatsApp.",296,"avisos em 7 dias"],
+ ["aval","⭐","Pedir avaliação no Google","No dia seguinte, só para quem não reclamou","Oi, {nome}! Gostou da pizza de ontem? Se puder, deixa 5 estrelinhas pra Nonna no Google, ajuda demais: (link)","É o que mais puxa a nota de "+num1(LOJA.google[0])+" para cima.",27,"avaliações novas em 30 dias"],
+ ["sumido","💤","Cliente sumido","30 dias sem pedir, quem pedia sempre","Oi, {nome}! A Nonna tá com saudade 🥺 Pra voltar, cupom VOLTA15: 15% off até domingo.","Traz de volta quem já gostava da casa.",19,"pedidos de volta em 30 dias"],
+ ["niver","🎂","Aniversário","Na semana do aniversário","Feliz aniversário, {nome}! 🎉 Esta semana o broto doce é por nossa conta. Cupom NIVERNONNA.","Vira pedido de família quase sempre.",6,"resgates em 30 dias"],
+ ["marmita","🍱","Marmita do dia","10h30, para quem já pediu almoço","Bom dia! Hoje tem marmita de bife acebolado e de frango grelhado. Quer que separe a sua? 🍱","Enche o almoço sem gastar com anúncio.",64,"marmitas vendidas em 7 dias"],
+ ["carrinho","🛒","Pedido não finalizado","Pediu o cardápio e não fechou em 20 min","Ainda com fome? 😄 Se quiser, fecho seu pedido por aqui. Hoje a borda recheada sai pela metade.","Recupera quem desistiu no meio.",22,"pedidos recuperados em 7 dias"]];
+function roboEstado(){let o=null;try{o=JSON.parse(localStorage.getItem("dn_robo")||"null")}catch(_){}return o||{ola:1,prazo:1,saiu:1,aval:1,sumido:1,niver:1,marmita:0,carrinho:0}}
+function vRobo(){
+  const st=roboEstado(),f=forno(),on=ROBO.filter(r=>st[r[0]]).length;
+  const tx=t=>t.replace("{prazo}",f.prazo[0]+" a "+f.prazo[1]).replace("{motoboy}",(S.motoboys[0]||{}).nome||"motoboy").replace("{min}","15").replace("{nome}","Ana");
+  const conv=[["c","Boa noite! Tem pizza hoje?","19:42"],["r",tx(ROBO[0][4]),"19:42"],["c","Grande, meio calabresa meio portuguesa, com borda de catupiry","19:43"],["r","Anotado: ½ Calabresa + ½ Portuguesa (grande) com borda de catupiry. Meio a meio cobra o sabor mais caro: "+brl2(precoDe(prodDe("portuguesa"),"","WhatsApp","calabresa")+12)+". Endereço e pagamento?","19:43"],["c","Rua Graciosa, 210. Pix","19:44"],["r",tx(ROBO[1][4]),"19:44"],["r",tx(ROBO[2][4]),"20:21"]];
+  return head("Robô do WhatsApp","Atendimento que não deixa ninguém esperando","Mensagens automáticas no WhatsApp da Nonna: cardápio na hora, prazo honesto, aviso de saída, pedido de avaliação e cupom para quem sumiu. Ligue ou desligue cada uma.",'')
+   +stateMsg()+exemploBanner("Os números são de exemplo. As mensagens começam a sair quando o WhatsApp (11) 94796-8886 for conectado e a Nonna aprovar os textos.")
+   +'<div class="kpis">'+kpi("Automações ligadas",on+" de "+ROBO.length,"toque para ligar ou desligar")+kpi("Tempo de resposta",st.ola?"na hora":"depende do atendente","reclamação comum nas avaliações")+kpi("Avaliações pedidas",st.aval?"todo dia":"desligado","só para quem não reclamou")+kpi("Pedidos recuperados",int((st.sumido?19:0)+(st.carrinho?22:0)),"sumidos e não finalizados, 30 dias","accent")+'</div>'
+   +'<div class="robo"><section class="panel"><div class="panel-h"><h2>Automações</h2><p>'+on+' ligadas</p></div>'
+   +ROBO.map(([k,ic,t,g,msg,por,n,u])=>'<div class="auto"><span class="ic" aria-hidden="true">'+ic+'</span><div class="tx"><b>'+esc(t)+'</b><span class="faint">'+esc(g)+'</span><div class="msg">'+esc(tx(msg))+'</div><div class="res">'+esc(por)+(st[k]?' · <b>'+int(n)+'</b> '+esc(u):"")+'</div></div><button class="sw'+(st[k]?" on":"")+'" data-act="robo" data-v="'+k+'" role="switch" aria-checked="'+(st[k]?"true":"false")+'" aria-label="'+esc(t)+'"></button></div>').join("")
+   +'</section><div class="fone" aria-label="Exemplo de conversa"><div class="fh"><img src="img/nonna-logo.jpg" alt=""><div><b>Pizzaria da Nonna</b><small>conta comercial · responde na hora</small></div></div><div class="fb">'
+   +conv.map(([w,t,h])=>'<div class="bal '+w+'">'+esc(t)+'<small>'+h+'</small></div>').join("")+'</div></div></div>';
+}
+const POSTS_IG=[["r4-queijo","Muçarela com tomate"],["r1-visao","Cheddar escorrendo"],["r7-forno","Pepperoni com pimentão"],["r6-fome","Batata palha"],["p3-carnaval","Nosso delivery tá ON"],["r2-marguerita","A montagem"],["p5-2021b","Direto do forno a lenha"],["r5-sinal","Você precisa de uma pizza"],["p1-universo","Não ignore os sinais"],["p4-2021a","Dia da pizza"],["r3-doce","Escolhe aí"],["p6-2021c","Forno e cardápio"]];
+const postsReais=()=>'<section class="panel"><div class="panel-h"><h2>Posts do '+esc(LOJA.ig)+'</h2><p>reais, do perfil da casa</p></div><div class="igreal">'+POSTS_IG.map(([f,t])=>'<a href="https://www.instagram.com/pizzariadanonna/" target="_blank" rel="noopener"><img src="img/ig/'+f+'.webp" alt="'+esc(t)+'" loading="lazy"><span>'+esc(t)+'</span></a>').join("")+'</div><p class="faint">O que mais funciona aqui é pizza de perto com o queijo derretendo. Os posts de frase (“não ignore os sinais”) geram comentário, mas vendem menos.</p></section>';
 /* ---------- render ---------- */
 let raf=0;function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
-  const v=curView();const fn={inicio:vInicio,pedidos:vPedidos,entregas:vEntregas,cardapio:vCardapio,estoque:vEstoque,clientes:vClientes,cupons:vCupons,avaliacoes:vAvaliacoes,marketing:vMarketing,instagram:vInstagram,equipe:vEquipe,conexoes:vConexoes}[v];
+  const v=curView();const fn={inicio:vInicio,pedidos:vPedidos,forno:vForno,caixa:vCaixa,robo:vRobo,entregas:vEntregas,cardapio:vCardapio,estoque:vEstoque,clientes:vClientes,cupons:vCupons,avaliacoes:vAvaliacoes,marketing:vMarketing,instagram:vInstagram,equipe:vEquipe,conexoes:vConexoes}[v];
   main.innerHTML=fn();
   main.querySelectorAll(".tablewrap table").forEach(t=>{const hs=[...t.querySelectorAll("thead th")].map(h=>h.textContent.trim());t.classList.add("rtable");t.querySelectorAll("tbody tr").forEach(tr=>[...tr.children].forEach((td,i)=>{if(hs[i])td.setAttribute("data-label",hs[i]);if(i>0)td.innerHTML='<div class="cv">'+td.innerHTML+'</div>'}))});
   renderNav();renderTop();})}
 /* o relógio dos pedidos anda sozinho */
-setInterval(()=>{if(!document.hidden&&!dlg.open&&["inicio","pedidos","entregas"].includes(curView())&&!document.activeElement.closest("select,input"))render()},30000);
+setInterval(()=>{if(!document.hidden&&!dlg.open&&["inicio","pedidos","forno","entregas"].includes(curView())&&!document.activeElement.closest("select,input"))render()},30000);
 
 /* ---------- formulários ---------- */
 const dlg=document.getElementById("dlg"),dlgForm=document.getElementById("dlgForm");
@@ -750,6 +893,11 @@ main.addEventListener("click",e=>{
   if(a==="copiarPedido"){const m=b.dataset.msg;(navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(()=>toast(b.dataset.ok||"Pedido copiado. Cole no WhatsApp do fornecedor.")).catch(()=>{openForm("Copie a mensagem",[{k:"m",l:"Texto",area:1}],{m},()=>{})});return}
   if(a==="chamouCli"){silencio(upd("clientes",id,{chamadoEm:now()},true));return}
   if(a==="avancar"){const p=S.pedidos.find(x=>x.id===id);if(p){b.disabled=true;avancar(p).catch(()=>{toast("Não deu para salvar.");render()})}return}
+  if(a==="telaCheia"){document.body.classList.toggle("tela-forno");const on=document.body.classList.contains("tela-forno");b.textContent=on?"Sair da tela cheia":"Tela cheia";if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});return}
+  if(a==="sangria"){openForm("Lançar sangria",[{k:"v",l:"Valor tirado da gaveta (R$)",t:"number",req:1,half:1},{k:"m",l:"Para quê",opts:["Depósito no banco","Pagar motoboy","Compra do dia","Troco para outra gaveta","Outro"],half:1}],{m:"Depósito no banco"},async d=>{const o=cxDados();o.sangrias.push({v:N(d.v),m:d.m,t:now()});cxSalvar(o);render()});return}
+  if(a==="troco"){openForm("Troco de abertura",[{k:"v",l:"Quanto tinha na gaveta ao abrir (R$)",t:"number",req:1}],{v:cxDados().abertura},async d=>{const o=cxDados();o.abertura=N(d.v);cxSalvar(o);render()});return}
+  if(a==="fecharCaixa"){const m=textoFechamento();(navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(()=>toast("Fechamento copiado. Cole no WhatsApp do dono.")).catch(()=>{openForm("Copie o fechamento",[{k:"m",l:"Texto",area:1}],{m},()=>{})});return}
+  if(a==="robo"){const st=roboEstado();st[b.dataset.v]=st[b.dataset.v]?0:1;try{localStorage.setItem("dn_robo",JSON.stringify(st))}catch(_){}render();toast(st[b.dataset.v]?"Mensagem ligada":"Mensagem desligada");return}
   if(a==="novoPedido")novoPedido();
   if(a==="novoMotoboy")openForm("Cadastrar motoboy",[{k:"nome",l:"Nome",req:1},{k:"tipo",l:"Tipo",opts:["Fixo da casa","Freela"],half:1},{k:"tel",l:"WhatsApp",t:"tel",half:1},{k:"diaria",l:"Diária (R$)",t:"number",half:1},{k:"porEntrega",l:"Por entrega (R$)",t:"number",half:1}],{tipo:"Freela",diaria:35,porEntrega:6},d=>add("motoboys",Object.assign(d,{un:unAtual()})));
   if(a==="ficha"){const p=prodDe(id);if(p)ficha(p)}
@@ -837,9 +985,9 @@ function drawGrain(){
   const cv=$("grain");if(!cv||$("login").hidden)return;const r=cv.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;
   const x=cv.getContext("2d");x.scale(dpr,dpr);x.clearRect(0,0,r.width,r.height);
   const M=Math.max(r.width,r.height)*1.7,q=46;x.save();x.translate(r.width*.7,r.height*.6);x.rotate(-.26);
-  for(let k=-24;k<24;k++){x.fillStyle="rgba(200,40,46,.34)";x.fillRect(-M/2,k*q*2,M,q);x.fillRect(k*q*2,-M/2,q,M)}
+  for(let k=-24;k<24;k++){x.fillStyle="rgba(217,43,30,.30)";x.fillRect(-M/2,k*q*2,M,q);x.fillRect(k*q*2,-M/2,q,M)}
   x.restore();
-  const g=x.createLinearGradient(0,r.height,r.width*.9,0);g.addColorStop(0,"rgba(34,19,14,1)");g.addColorStop(.5,"rgba(34,19,14,.84)");g.addColorStop(1,"rgba(34,19,14,.35)");x.fillStyle=g;x.fillRect(0,0,r.width,r.height);
+  const g=x.createLinearGradient(0,r.height,r.width*.9,0);g.addColorStop(0,"rgba(36,32,33,1)");g.addColorStop(.5,"rgba(36,32,33,.86)");g.addColorStop(1,"rgba(36,32,33,.4)");x.fillStyle=g;x.fillRect(0,0,r.width,r.height);
 }
 window.addEventListener("resize",drawGrain);
 

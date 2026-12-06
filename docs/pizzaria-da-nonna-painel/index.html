@@ -1,14 +1,14 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#2A1813">
+<meta name="theme-color" content="#242021">
 <meta name="color-scheme" content="only light">
 <meta name="supported-color-schemes" content="light">
 <title>Painel Pizzaria Da Nonna</title>
 <link rel="icon" href="img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="preload" href="fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/alfa-slab.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nunito-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bebas.woff2" as="font" type="font/woff2" crossorigin>
 <script>window.DN_MODO="demo";
 /* sem zoom no celular (pinça e toque duplo), sem travar a rolagem */
 document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});
@@ -203,21 +203,21 @@ dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
   .funnel .row{grid-template-columns:96px minmax(0,1fr) 40px}
 }
 @media (prefers-reduced-motion:no-preference){.bar>span{transition:width .4s ease}}
-@font-face{font-family:"Alfa Slab One";src:url(fonts/alfa-slab.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Barlow Condensed";src:url(fonts/barlow-cond-700.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"Barlow";src:url(fonts/barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Barlow";src:url(fonts/barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"Barlow";src:url(fonts/barlow-600.woff2) format("woff2");font-weight:600 700;font-display:swap}
-/* Pizzaria Da Nonna: marrom do forno a lenha (o círculo do logo), vermelho de tomate do letreiro, amarelo-queijo do vestido da Nonna e creme da massa */
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Bebas Neue";src:url(fonts/bebas.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Nunito Sans";src:url(fonts/nunito-400.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:"Nunito Sans";src:url(fonts/nunito-700.woff2) format("woff2");font-weight:600 700;font-display:swap}
+@font-face{font-family:"Nunito Sans";src:url(fonts/nunito-800.woff2) format("woff2");font-weight:800 900;font-display:swap}
+/* Pizzaria Da Nonna: a mesma identidade dos posts e do site (preto do letreiro, vermelho com contorno branco, amarelo neon "tá ON", laranja da faixa, creme da caixa) */
 :root{
-  --bg:#F7F0E4; --surface:#FFFCF6; --surface-2:#F0E5D3; --line:rgba(42,24,19,.13);
-  --ink:#24140F; --ink-soft:#4E3A31; --ink-faint:#6E5A50;
-  --graphite:#2A1813; --graphite-ink:#F6ECDC; --graphite-soft:rgba(246,236,220,.68);
-  --petrol:#2A1813; --abismo:#1C0F0B; --mostarda:#E3A33B; --mostarda-2:#F0B955; --mostarda-ink:#8A5A0E; --lingua:#C8282E; --cinza:#8C7F78; --manjericao:#3E7B3A;
-  --bronze:#2A1813; --bronze-ink:#2A1813; --bronze-soft:#F8E6C6;
-  --good:#2F7A3D; --good-bg:rgba(47,122,61,.12); --mid:#8A5A06; --mid-bg:rgba(227,163,59,.22); --bad:#B3242A; --bad-bg:rgba(200,40,46,.11);
-  --f-display:"Alfa Slab One",Rockwell,Georgia,serif; --f-rot:"Barlow Condensed","Barlow",system-ui,sans-serif; --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --r:16px; --shadow:0 1px 0 rgba(42,24,19,.04),0 12px 30px -22px rgba(42,24,19,.45);
+  --bg:#FBF3E6; --surface:#FFFDF8; --surface-2:#F5E8D3; --line:rgba(20,17,18,.14);
+  --ink:#141112; --ink-soft:#3F3739; --ink-faint:#6A5F61;
+  --graphite:#242021; --graphite-ink:#FBF3E6; --graphite-soft:rgba(251,243,230,.7);
+  --petrol:#242021; --abismo:#1A1617; --mostarda:#F5B800; --mostarda-2:#FFD23F; --mostarda-ink:#7A5A00; --lingua:#D92B1E; --laranja:#E8642C; --cinza:#8C8486; --amarelo:#FFD23F; --tinta:#141112;
+  --bronze:#D92B1E; --bronze-ink:#141112; --bronze-soft:#FFF1C2;
+  --good:#23783A; --good-bg:rgba(35,120,58,.12); --mid:#8A5A00; --mid-bg:rgba(255,210,63,.32); --bad:#C0231A; --bad-bg:rgba(217,43,30,.11);
+  --f-display:"Fraunces",Georgia,serif; --f-rot:"Bebas Neue",Impact,sans-serif; --f-body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:14px; --shadow:4px 4px 0 var(--tinta);
   color-scheme:only light}
 html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;background:var(--bg);color-scheme:only light}
 a,button,label,select,input,textarea,summary{touch-action:manipulation}
@@ -499,19 +499,174 @@ dialog .muted{font-size:.9rem}
 }
 .top h1{overflow-wrap:anywhere}
 @media (max-width:760px){h1{font-size:2rem}}
+
+/* ===== v2: identidade da marca ===== */
+body{font-family:var(--f-body)}
+.top .eyebrow{font-family:var(--f-rot);font-weight:400;font-size:1.05rem;letter-spacing:.06em;color:var(--lingua)}
+.top .eyebrow::before{background:var(--lingua)}
+h1,.top h1{font-family:var(--f-display);font-weight:900;font-variation-settings:"SOFT" 100,"opsz" 144;font-size:2.6rem;line-height:1.02;letter-spacing:-.01em;color:var(--lingua);-webkit-text-stroke:.07em #fff;paint-order:stroke fill;text-shadow:.06em .06em 0 var(--tinta);text-transform:none}
+h1 em{color:var(--tinta)}
+.panel-h h2,.panel>h2{font-family:var(--f-rot);font-weight:400;font-size:1.45rem;letter-spacing:.03em;text-transform:none;color:var(--tinta)}
+.panel,.kpi{border:2.5px solid var(--tinta);box-shadow:4px 4px 0 var(--tinta);border-radius:14px}
+.kpi .l{font-family:var(--f-rot);font-weight:400;font-size:1rem;letter-spacing:.05em;color:var(--ink-soft)}
+.kpi .v{font-family:var(--f-rot);font-weight:400;font-size:2.4rem;letter-spacing:.01em;line-height:1}
+.kpi.accent{background:var(--lingua);border-color:var(--tinta)}
+.kpi.accent .v{color:var(--amarelo)}
+.kpi.accent .l,.kpi.accent .h{color:rgba(255,255,255,.88)}
+.btn{font-family:var(--f-rot);font-weight:400;font-size:1.15rem;letter-spacing:.05em;border:2px solid var(--tinta);box-shadow:3px 3px 0 var(--tinta);border-radius:12px;background:#fff;color:var(--tinta);padding:7px 16px 5px;transition:transform .12s ease,box-shadow .12s ease}
+.btn:hover{background:#fff;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--tinta)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--tinta)}
+.btn.pri,.card .btn.pri{background:var(--lingua);border-color:var(--tinta);color:#fff}
+.btn.pri:hover{background:#E5372A;border-color:var(--tinta)}
+.btn.sm{font-size:1rem;min-height:32px;padding:5px 12px 3px;box-shadow:2px 2px 0 var(--tinta)}
+.btn.wa{background:#25A35A;color:#fff}
+.btn.danger{background:#fff;color:var(--bad)}
+.chips-filter button{font-family:var(--f-rot);font-size:1.05rem;letter-spacing:.04em;border:2px solid var(--tinta);background:#fff;color:var(--tinta)}
+.chips-filter button.on{background:var(--tinta);color:var(--amarelo);border-color:var(--tinta)}
+.banner{background:var(--bronze-soft);border:2px dashed rgba(20,17,18,.35)}
+.side{background:var(--graphite)}
+.nav .grp{font-family:var(--f-rot);font-weight:400;font-size:.95rem;letter-spacing:.08em;color:rgba(255,210,63,.55)}
+.nav a{font-family:var(--f-rot);font-weight:400;font-size:1.22rem;letter-spacing:.04em;opacity:.86}
+.nav a.on{background:var(--amarelo);color:var(--tinta)}
+.nav a.on::before{background:var(--lingua)}
+.nav a .badge{background:var(--laranja);color:#fff;font-family:var(--f-body);font-size:.72rem;font-weight:800}
+.nav a.on .badge{background:var(--lingua)}
+.ws{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
+.ws img{border:2px solid var(--amarelo)}
+.plan{background:rgba(255,210,63,.08);border-color:rgba(255,210,63,.2)}
+.plan b{color:var(--amarelo)}
+/* letreiro */
+.wm{display:flex;flex-direction:column;align-items:flex-start;line-height:.92;color:#fff}
+.wm .da{font-family:var(--f-display);font-weight:900;font-variation-settings:"SOFT" 100;font-size:1.05em;letter-spacing:0;text-transform:none;color:var(--lingua);-webkit-text-stroke:.09em #fff;paint-order:stroke fill;text-shadow:.07em .07em 0 #000}
+.wm .nn{font-family:var(--f-display);font-weight:900;font-variation-settings:"SOFT" 100,"opsz" 144;font-size:2.5em;letter-spacing:-.01em;color:var(--lingua);-webkit-text-stroke:.07em #fff;paint-order:stroke fill;text-shadow:.06em .06em 0 #000}
+.wm .sub{margin-top:10px;display:inline-block;font-family:var(--f-rot);font-weight:400;font-size:.9em;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--laranja);border:2px solid #000;border-radius:999px;padding:4px 12px 2px;box-shadow:2px 2px 0 #000}
+.side-top .wm{font-size:16px}
+.side-top .wm .sub{font-size:.8em}
+/* números com cara de neon */
+.big{font-family:var(--f-rot);font-weight:400;font-size:2.9rem;letter-spacing:.02em;line-height:.95;color:var(--amarelo);text-shadow:0 0 14px rgba(255,210,63,.35)}
+.fornop,.massa,.hero-n{background:var(--graphite);color:var(--graphite-ink);border:2.5px solid var(--tinta);box-shadow:4px 4px 0 var(--lingua)}
+.fornop.cheio{background:#3A1412}
+.fornop .eyebrow,.massa .eyebrow,.hero-n .eyebrow{font-family:var(--f-rot);font-weight:400;font-size:1.05rem;letter-spacing:.06em;color:#fff}
+.massa .panel-h h2{color:var(--amarelo)}
+.fornop .btn{background:var(--amarelo);color:var(--tinta);border-color:#000}
+.prazo{background:var(--tinta);color:#fff;border-radius:12px}
+.prazo span:first-child{font-family:var(--f-rot);font-weight:400;font-size:1.05rem;letter-spacing:.05em;color:#fff}
+.prazo b{font-family:var(--f-rot);font-weight:400;font-size:1.9rem;color:var(--amarelo)}
+.prazo .faint{color:rgba(255,255,255,.7)}
+.gnota-v .big{color:var(--lingua);text-shadow:none}
+.ideia .n{background:var(--lingua);border:2px solid var(--tinta)}
+/* login no preto, igual ao site */
+.login-art{background:var(--graphite)}
+.login-art .kicker{font-family:var(--f-rot);font-weight:400;font-size:1.05rem;letter-spacing:.08em;color:var(--amarelo)}
+.login-art h2{font-family:var(--f-rot);font-weight:400;font-size:clamp(3.2rem,6vw,5.4rem);line-height:.9;letter-spacing:.02em;color:#fff;text-transform:uppercase;max-width:none}
+.login-art h2 em{color:var(--amarelo);text-shadow:0 0 18px rgba(255,210,63,.55)}
+.login-art .wm{font-size:24px}
+.login-art li::before{background:var(--amarelo)}
+.mascote{position:absolute;right:-10px;bottom:70px;width:min(42%,300px);height:auto;opacity:.96;pointer-events:none;filter:drop-shadow(6px 6px 0 rgba(0,0,0,.4))}
+.faixa{position:absolute;left:-20px;right:-20px;bottom:18px;background:var(--amarelo);color:var(--tinta);border-block:3px solid #000;transform:rotate(-1.4deg);font-family:var(--f-rot);font-size:1.25rem;letter-spacing:.06em;white-space:nowrap;overflow:hidden;padding:7px 0 4px}
+.faixa span{display:inline-block;animation:faixa 40s linear infinite}
+@keyframes faixa{to{transform:translateX(-50%)}}
+.login-art{padding-bottom:96px}.login-art ul{max-width:56%}
+@media (prefers-reduced-motion:reduce){.faixa span{animation:none;padding-left:20px}}
+.login-card h1{font-size:2.8rem}
+.login-card .btn.pri{font-size:1.4rem;padding:12px}
+.chama{width:28px;height:28px;color:var(--amarelo);filter:drop-shadow(0 0 6px rgba(255,210,63,.7))}
+/* placa aberto/fechado */
+.placa{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-rot);font-size:1.15rem;letter-spacing:.06em;padding:4px 12px 2px;border:2px solid currentColor;border-radius:10px}
+.placa.on{color:#4BE07A;text-shadow:0 0 8px rgba(75,224,122,.6);box-shadow:0 0 10px rgba(75,224,122,.25)}
+.placa.off{color:#FF6B5E;text-shadow:0 0 8px rgba(255,107,94,.5)}
+.placa i{width:8px;height:8px;border-radius:50%;background:currentColor}
+/* faixa de abertura da visão geral */
+.hero-n{display:grid;grid-template-columns:1.3fr 1fr;gap:0;overflow:hidden;padding:0;border-radius:14px;margin-bottom:18px}
+.hero-n .txt{padding:22px 24px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.hero-n .neon{font-family:var(--f-rot);font-size:2.1rem;line-height:.95;letter-spacing:.02em;color:#fff}
+.hero-n .neon em{font-style:normal;color:var(--amarelo);text-shadow:0 0 14px rgba(255,210,63,.6)}
+.hero-n .ph{position:relative;min-height:190px;background:#000}
+.hero-n .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%)}
+.hero-n .stats{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--graphite-soft);font-size:.92rem}
+.hero-n .stats b{color:#fff}
+/* previsão da noite */
+.prev-leg{display:flex;gap:14px;font-size:.85rem;color:var(--ink-soft)}
+.prev-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--tinta)}
+/* tela do forno */
+.kds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.kcard{background:#fff;border:3px solid var(--tinta);border-radius:16px;box-shadow:5px 5px 0 var(--tinta);padding:14px;display:flex;flex-direction:column;gap:10px}
+.kcard.atraso{box-shadow:5px 5px 0 var(--lingua);border-color:var(--lingua)}
+.kcard .kh{display:flex;justify-content:space-between;align-items:center}
+.kcard .kh b{font-family:var(--f-rot);font-size:1.9rem;letter-spacing:.02em;line-height:1}
+.kpz{display:flex;gap:12px;align-items:center;padding:8px;border-radius:12px;background:var(--surface-2)}
+.kpz .disco{flex:none;width:54px;height:54px;border-radius:50%;border:3px solid var(--tinta);background:#F7C86A;position:relative;overflow:hidden}
+.kpz .disco.meio::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 50%,#E8642C 50%)}
+.kpz .disco.broto{width:40px;height:40px}
+.kpz .sab{font-family:var(--f-rot);font-size:1.45rem;line-height:1;letter-spacing:.02em}
+.kpz .tam{font-size:.82rem;color:var(--ink-soft);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.kpz .bd{display:inline-block;margin-top:3px;font-size:.78rem;font-weight:800;background:var(--amarelo);border:1.5px solid var(--tinta);border-radius:6px;padding:0 6px}
+.kcard .obs{font-weight:800}
+.kds-modo{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+body.tela-forno .side,body.tela-forno .topbar,body.tela-forno .banner,body.tela-forno .kpis{display:none}
+body.tela-forno .app{grid-template-columns:1fr}
+/* caixa */
+.cx-total{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px;border-radius:12px;background:var(--tinta);color:#fff}
+.cx-total b{font-family:var(--f-rot);font-size:2rem;color:var(--amarelo);letter-spacing:.02em}
+/* robô do WhatsApp */
+.robo{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.auto{display:flex;gap:14px;align-items:flex-start;padding:14px;border:2px solid var(--tinta);border-radius:14px;background:#fff}
+.auto .ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--amarelo);border:2px solid var(--tinta);font-size:1.2rem}
+.auto .tx{flex:1;min-width:0}
+.auto .tx b{display:block;font-family:var(--f-rot);font-weight:400;font-size:1.3rem;letter-spacing:.03em}
+.auto .msg{margin-top:6px;padding:8px 10px;border-radius:10px;background:#E7F7DC;font-size:.88rem;color:#1d2b1d;white-space:pre-line}
+.auto .res{margin-top:6px;font-size:.84rem;color:var(--ink-soft)}
+.sw{flex:none;position:relative;width:48px;height:28px;border-radius:999px;border:2px solid var(--tinta);background:#ddd;cursor:pointer;padding:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--tinta);transition:left .15s}
+.sw.on{background:#25A35A}.sw.on::after{left:22px}
+.fone{border:3px solid var(--tinta);border-radius:30px;box-shadow:5px 5px 0 var(--tinta);overflow:hidden;background:#ECE5DD;position:sticky;top:84px}
+.fone .fh{display:flex;gap:10px;align-items:center;padding:12px 14px;background:#075E54;color:#fff}
+.fone .fh img{width:34px;height:34px;border-radius:50%;background:#fff}
+.fone .fh small{display:block;opacity:.8;font-size:.75rem}
+.fone .fb{padding:14px 12px;display:flex;flex-direction:column;gap:8px;min-height:420px}
+.bal{max-width:85%;padding:7px 10px;border-radius:10px;font-size:.88rem;line-height:1.35;box-shadow:0 1px 0 rgba(0,0,0,.12);white-space:pre-line;color:#111}
+.bal.c{align-self:flex-end;background:#DCF8C6}
+.bal.r{align-self:flex-start;background:#fff}
+.bal small{display:block;text-align:right;font-size:.66rem;color:#667;margin-top:2px}
+/* posts reais */
+.igreal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.igreal a{display:block;position:relative;border:2.5px solid var(--tinta);border-radius:12px;overflow:hidden;box-shadow:3px 3px 0 var(--tinta);aspect-ratio:1}
+.igreal img{width:100%;height:100%;object-fit:cover;display:block}
+.igreal span{position:absolute;left:6px;bottom:6px;right:6px;font-family:var(--f-rot);font-size:1rem;letter-spacing:.03em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.pthumb{border:2px solid var(--tinta)}
+@media (max-width:900px){
+  .robo{grid-template-columns:1fr}
+  .fone{position:static}
+  .hero-n{grid-template-columns:1fr}
+  .hero-n .ph{min-height:150px;order:-1}
+  .hero-n .ph img{clip-path:none}
+  .mascote{width:150px;bottom:auto;top:16px;right:12px}
+  .faixa{display:none}
+}
+@media (max-width:760px){
+  h1,.top h1{font-size:2.1rem}
+  .kpi .v{font-size:2rem}
+  .login-art h2{font-size:3rem}
+  .login-art .wm{font-size:19px}
+}
+.auto .res b{display:inline;font-size:inherit}
+@media (max-width:600px){.auto{position:relative;flex-wrap:wrap;padding:12px}.auto .tx{flex-basis:calc(100% - 54px)}.auto .tx>b{padding-right:58px}.auto .sw{position:absolute;top:12px;right:12px}.auto .msg{margin-left:-54px}.auto .res{margin-left:-54px}
+.mascote{width:108px;top:20px;right:10px}}
 </style></head><body>
 <section class="login" id="login" hidden>
   <div class="login-art">
     <canvas id="grain" aria-hidden="true"></canvas>
-    <div class="lg"><div class="wm" aria-label="Pizzaria Da Nonna"><span class="da">Pizzaria</span><span class="nn">Da Nonna</span><span class="sub">Pizzas e marmitas · desde 2003</span></div></div>
-    <div class="login-copy"><span class="kicker">Centro · Diadema · forno a lenha</span><h2>Do forno <em>até a porta</em></h2></div>
+    <div class="lg"><div class="wm" aria-label="Pizzaria da Nonna"><span class="da">Pizzaria da</span><span class="nn">NONNA</span><span class="sub">Pizzas e marmitas · desde 2003</span></div></div>
+    <div class="login-copy"><span class="kicker">Centro de Diadema · forno a lenha · desde 2003</span><h2>Nosso painel <em>tá ON</em></h2></div>
     <ul><li>iFood, WhatsApp e telefone num quadro só, com meio a meio e broto</li><li>Prazo honesto para prometer, pela fila do forno</li><li>Massa do dia, ficha técnica e CMV de cada sabor</li><li>Clientes, fidelidade, cupons e a nota do Google</li></ul>
+    <img class="mascote" src="img/mascote.webp" alt="" width="330" height="262">
+    <div class="faixa" aria-hidden="true"><span>PIZZAS E MARMITAS · DIADEMA · DESDE 2003 · DELIVERY E RETIRADA · AV. SETE DE SETEMBRO, 462 · FORNO A LENHA · PIZZAS E MARMITAS · DIADEMA · DESDE 2003 · DELIVERY E RETIRADA · AV. SETE DE SETEMBRO, 462 · FORNO A LENHA · PIZZAS E MARMITAS · DIADEMA · DESDE 2003 · DELIVERY E RETIRADA · AV. SETE DE SETEMBRO, 462 · FORNO A LENHA · PIZZAS E MARMITAS · DIADEMA · DESDE 2003 · DELIVERY E RETIRADA · AV. SETE DE SETEMBRO, 462 · FORNO A LENHA · </span></div>
   </div>
   <div class="login-form"><div class="login-card" id="loginCard"></div></div>
 </section>
 <div class="app" id="app" hidden>
   <aside class="side" id="side">
-    <div class="side-top"><div class="wm" aria-label="Pizzaria Da Nonna"><span class="da">Pizzaria</span><span class="nn">Da Nonna</span><span class="sub">Diadema · desde 2003</span></div></div>
+    <div class="side-top"><div class="wm" aria-label="Pizzaria da Nonna"><span class="da">Pizzaria da</span><span class="nn">NONNA</span><span class="sub">Diadema · desde 2003</span></div></div>
     <div class="ws"><img src="img/nonna-logo.jpg" alt="" width="34" height="34"><div>Painel da casa<br><span>Av. Sete de Setembro, 462</span></div></div>
     <nav class="nav" id="nav" aria-label="Menu principal"></nav>
     <div class="side-foot"><div class="plan"><b>Plano Agência</b>Gestão de marketing por Hector Oliveira</div></div>
