@@ -1,0 +1,26 @@
+# Kiburguer Hamburgueria Artesanal
+
+> Hamburgueria artesanal. Slogan: "Sabor de verdade em cada mordida". Hambúrgueres com blend 100% carne bovina, Crispy Chicken de frango empanado e maionese verde caseira. Pedido montado no site e enviado pelo WhatsApp, com entrega ou retirada.
+
+## Cardápio (preços em reais)
+- X-Burger: 20,00. Blend 100% carne bovina e queijo.
+- X-Burger Maionese Verde: 23,00. Blend, queijo e maionese verde caseira.
+- X-Bacon: 26,00. Blend, bacon e queijo.
+- X-Salada: 26,00. Blend, queijo, alface, tomate e maionese verde.
+- X-Salada Bacon: 30,00. Blend, queijo, alface, tomate, bacon e maionese caseira.
+- Tasty Burger: 28,00. Blend, alface, tomate, cebola crua, picles, queijo e molho Tasty.
+- Big Burger: 33,00. Dois blends, alface, queijo, molho especial, cebola e picles.
+- X-Burger Duplo: 28,00. Dois blends e queijo.
+- Crispy Chicken: 20,00. Frango empanado crocante, alface, queijo e maionese verde.
+- X-Cebola: 25,00. Blend, cebola caramelizada e queijo.
+- Especial: 26,00. Blend, ketchup, mostarda, cebola crua, picles e queijo.
+
+## Combos, bebidas e extras
+- Combo 1: adicione 12,00 a qualquer sanduíche (batata frita e bebida mini).
+- Combo 2: adicione 15,00 a qualquer sanduíche (batata frita e refrigerante lata).
+- Bebidas do combo: Coca-Cola, Coca-Cola Zero, Guaraná, Guaraná Zero ou água.
+- Refrigerante: 7,00. Água: 5,00.
+- Molho extra (Tasty, Big Chefe ou Maionese Verde): 5,00.
+
+## Site
+- https://hctoliv.github.io/hctoliv/kiburguer/
