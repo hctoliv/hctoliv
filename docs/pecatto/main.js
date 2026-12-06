@@ -31,7 +31,7 @@
   const dock = d.querySelector('.dock');
   const onScroll = () => {
     const y = scrollY;
-    header.classList.toggle('is-solid', y > 40);
+    header.classList.toggle('is-solid', y > 30);
     if (dock) dock.classList.toggle('is-on', y > innerHeight * .6);
   };
 
@@ -81,41 +81,28 @@
     d.querySelectorAll('.reveal').forEach(el => el.classList.add('is-in'));
   }
 
-  /* ---------- trilho dos parmegianas (preso só no desktop) ---------- */
-  const rail = d.getElementById('rail');
-  const track = d.getElementById('track');
-  const desk = matchMedia('(min-width: 1024px)');
-  const bar = d.getElementById('railbar');
-  let railTop = 0, railRun = 0, pinned = false;
-  const measure = () => {
-    pinned = desk.matches && !reduce;
-    rail.classList.toggle('is-pinned', pinned);
-    track.style.transform = '';
-    if (!pinned) { rail.style.removeProperty('--rail-h'); return; }
-    railRun = Math.max(0, track.scrollWidth - innerWidth);
-    rail.style.setProperty('--rail-h', (innerHeight + railRun) + 'px');
-    railTop = rail.getBoundingClientRect().top + scrollY;
-  };
-  const moveRail = () => {
-    if (!pinned) return;
-    const p = Math.min(1, Math.max(0, (scrollY - railTop) / (railRun || 1)));
-    track.style.transform = `translate3d(${-p * railRun}px,0,0)`;
-    if (bar) bar.style.transform = `scaleX(${p})`;
-  };
+  /* ---------- vídeo do hero: largo no desktop, em pé no celular ---------- */
+  const hv = d.getElementById('herovideo');
+  if (hv) {
+    const tall = matchMedia('(max-aspect-ratio: 9/10)').matches;
+    if (!tall || reduce) hv.remove();
+    else {
+      [['webm', 'video/webm'], ['mp4', 'video/mp4']].forEach(([ext, type]) => {
+        const s = d.createElement('source'); s.src = hv.dataset[ext]; s.type = type; hv.appendChild(s);
+      });
+      hv.addEventListener('playing', () => hv.classList.add('is-on'), { once: true });
+      hv.preload = 'auto'; hv.load();
+      const p = hv.play(); if (p && p.catch) p.catch(() => {});
+    }
+  }
 
   let ticking = false;
   addEventListener('scroll', () => {
     if (ticking) return;
     ticking = true;
-    requestAnimationFrame(() => { onScroll(); moveRail(); ticking = false; });
+    requestAnimationFrame(() => { onScroll(); ticking = false; });
   }, { passive: true });
-  let rw = innerWidth;
-  addEventListener('resize', () => {
-    if (innerWidth === rw && !desk.matches) return; // barra do navegador no celular
-    rw = innerWidth; measure(); moveRail();
-  });
-  addEventListener('load', () => { measure(); moveRail(); });
-  measure(); onScroll();
+  onScroll();
 
   /* ---------- abas do cardápio ---------- */
   const tabs = [...d.querySelectorAll('[role=tab]')];
@@ -128,7 +115,6 @@
       p.hidden = !on;
       p.classList.toggle('is-in', on);
     });
-    tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
   };
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => select(t));
@@ -139,6 +125,10 @@
       n.focus(); select(n);
     });
   });
+
+  d.querySelectorAll('[data-open-tab]').forEach(a => a.addEventListener('click', () => {
+    const t = d.getElementById(a.dataset.openTab); if (t) select(t);
+  }));
 
   /* ---------- aberto agora (horário de São Paulo) ---------- */
   const HOURS = { 0: [705, 1320], 1: [705, 1320], 2: [705, 1320], 3: [705, 1320], 4: [705, 1320], 5: [705, 1380], 6: [705, 1380] };
@@ -156,10 +146,10 @@
     const st = d.querySelector('[data-status]');
     const op = d.querySelector('[data-open]');
     if (open) {
-      st.textContent = 'Aberto agora'; st.classList.add('is-open');
+      st.textContent = `Aberto agora, até as ${hh(c)}`; st.classList.add('is-open');
       op.textContent = `Aberto agora, até as ${hh(c)}.`;
     } else {
-      st.textContent = 'Bar e restaurante'; st.classList.remove('is-open');
+      st.textContent = 'Todos os dias, a partir das 11h45'; st.classList.remove('is-open');
       op.textContent = min < o ? `Abre hoje às ${hh(o)}.` : `Fechado agora. Abre amanhã às ${hh(HOURS[(day + 1) % 7][0])}.`;
     }
     d.querySelectorAll('.hours tr').forEach(tr => tr.classList.toggle('is-today', +tr.dataset.day === day));
