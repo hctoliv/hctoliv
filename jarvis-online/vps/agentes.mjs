@@ -16,8 +16,11 @@ const api = (path, body) => fetch(URL_BASE + path, {
 
 function rodar(prompt) {
   return new Promise((ok, falha) => {
-    // Só pesquisa na web. Nada de terminal nem arquivos.
-    const c = spawn(CLAUDE, ['-p', '--output-format', 'text', '--allowedTools', 'WebSearch,WebFetch'], { cwd: PASTA, stdio: ['pipe', 'pipe', 'pipe'] });
+    // Pesquisa na web e, se JARVIS_LER estiver definido, só LEITURA dessas pastas. Nada de terminal nem edição.
+    const ler = (process.env.JARVIS_LER || '').split(':').filter(Boolean);
+    const args = ['-p', '--output-format', 'text', '--allowedTools', ler.length ? 'WebSearch,WebFetch,Read,Glob,Grep' : 'WebSearch,WebFetch', '--disallowedTools', 'Bash,Edit,Write,MultiEdit,NotebookEdit'];
+    for (const d of ler) args.push('--add-dir', d);
+    const c = spawn(CLAUDE, args, { cwd: PASTA, stdio: ['pipe', 'pipe', 'pipe'] });
     let out = '', err = '';
     const t = setTimeout(() => { c.kill('SIGTERM'); falha(new Error('demorou demais')); }, 240000);
     c.stdout.on('data', d => (out += d));
