@@ -225,6 +225,32 @@ section.on>*:not(.hero){animation:up .5s cubic-bezier(.2,.7,.2,1) both}
 .cin textarea{min-width:0}
 @media(max-width:600px){#voz{display:none}.agbtn{padding:0 8px 0 10px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.agsub{color:var(--mute);margin:4px 0 0;font-size:14px;line-height:1.5}
+.treino{background:linear-gradient(135deg,rgba(124,196,255,.08),rgba(167,123,255,.08));border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:18px 0 0;white-space:pre-wrap;line-height:1.55;font-size:14px}
+.treino b{display:block;margin-bottom:6px;font-size:13px;color:var(--sky);letter-spacing:.04em;text-transform:uppercase}
+.agg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:20px}
+.agc{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px;animation:up .4s both;display:flex;flex-direction:column;gap:10px}
+.agc .hd{display:flex;align-items:center;gap:10px}.agc .hd h3{margin:0;font-size:17px;font-weight:600}.agc .hd small{color:var(--mute);font-size:13px}
+.agc .av{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--sky),var(--vio) 70%);flex:0 0 auto;box-shadow:0 0 18px -4px rgba(140,150,255,.7)}
+.agc .st{margin-left:auto;font-size:12px;color:var(--mute);text-align:right}
+.sk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sk li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.45}
+.sk li.sug{border-color:rgba(255,201,107,.45);background:rgba(255,201,107,.06)}
+.sk li.off{opacity:.45}
+.sk summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline}.sk summary::-webkit-details-marker{display:none}
+.sk summary b{font-weight:600}.sk summary small{color:var(--mute)}
+.sk p{margin:6px 0 0;color:var(--mute)}
+.sk .ac{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.mini{background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:34px;font-size:13px;cursor:pointer;color:var(--ink)}
+.mini.ok{background:var(--ok);color:#020205;border-color:var(--ok);font-weight:600}
+.mini:disabled{opacity:.5;cursor:default}
+.agc .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.agc .res{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;white-space:pre-wrap;line-height:1.5;max-height:260px;overflow:auto}
+.agc .res em{display:block;font-style:normal;color:var(--mute);font-size:12px;margin-bottom:4px}
+.agc form{display:flex;flex-direction:column;gap:6px}
+.agc form input,.agc form textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);font:inherit;font-size:13px}
+.agc form textarea{min-height:90px;resize:vertical}
+.agc .roda{display:inline-flex;gap:6px;align-items:center;color:var(--mute);font-size:13px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#020205;padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -244,6 +270,7 @@ section.on>*:not(.hero){animation:up .5s cubic-bezier(.2,.7,.2,1) both}
     <a href="#dinheiro" data-t="dinheiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/></svg><span>Dinheiro</span></a>
     <a href="#plano" data-t="plano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg><span>Plano e leads</span></a>
     <a href="#projetos" data-t="projetos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Projetos</span><i class="n" id="n-proj"></i></a>
+    <a href="#agentes" data-t="agentes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="M18 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg><span>Agentes</span><i class="n" id="n-ag"></i></a>
     <a href="#feitos" data-t="feitos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg><span>Feitos</span></a>
   </nav>
   <div class="side-foot"><span id="when"></span><button class="eye" id="sair">Sair</button></div>
@@ -316,6 +343,12 @@ section.on>*:not(.hero){animation:up .5s cubic-bezier(.2,.7,.2,1) both}
   <input class="search" id="busca" type="search" placeholder="Buscar projeto, cliente ou status…">
   <div class="chips" id="pf"></div>
   <div class="pj" id="pj"></div>
+</section>
+<section id="s-agentes">
+  <div class="top"><h1 class="pt">Agentes</h1><button class="go" id="treinar">Treinar agentes agora</button></div>
+  <p class="agsub" id="agsub">Carregando…</p>
+  <div class="treino" id="treino" hidden></div>
+  <div class="agg" id="agg"></div>
 </section>
 <section id="s-feitos">
   <h1 class="pt">Feitos</h1>
@@ -442,7 +475,7 @@ function rTopo(){
   else{$('#when').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});if(st.carregou)$('#resumo').textContent='O primeiro resumo chega amanhã cedo. Pode falar comigo.'}
 }
 function render(){rTopo();rHoje();rDin();rPlano();rProj();rFeitos();rKpi()}
-function rota(){scrollTo(0,0);const t=(location.hash||'#inicio').slice(1);const ok=['inicio','hoje','dinheiro','plano','projetos','feitos'].includes(t)?t:'inicio';
+function rota(){scrollTo(0,0);const t=(location.hash||'#inicio').slice(1);const ok=['inicio','hoje','dinheiro','plano','projetos','agentes','feitos'].includes(t)?t:'inicio';
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+ok));
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===ok))}
 window.addEventListener('hashchange',rota);rota();
@@ -490,14 +523,44 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-a]');
 document.addEventListener('gesturestart',e=>e.preventDefault());
 
 /* agentes */
-const AG=[
- {id:'jarvis',n:'Jarvis',d:'geral, organiza tudo',fin:true,p:'Você é o Jarvis, assistente pessoal do Hector. Ele faz sites e painéis SaaS para clientes, tem a empresa PréviaJá e a agência Conecta AI (automação n8n, agentes de IA). Ajude a decidir o que fazer agora, cobrar clientes, organizar a semana e lembrar pendências.',s:['O que eu faço agora?','Monta minha semana','Quem eu preciso cobrar hoje?']},
- {id:'social',n:'Social media',d:'posts, calendário, Instagram',p:'Você é o social media do Hector: estratégia de Instagram, TikTok e LinkedIn para ele (vender sites, painéis e automação) e para os clientes dele. Proponha pautas, roteiros de Reels, legendas e calendário. Texto direto, sem clichê de IA.',s:['3 ideias de Reels pra vender site','Calendário da semana','Legenda pro último site entregue']},
- {id:'video',n:'Editor de vídeo',d:'roteiro, cortes, CapCut',p:'Você é o editor de vídeo do Hector: roteiros curtos, decupagem, ganchos dos 3 primeiros segundos, cortes, legendas e passo a passo no CapCut. Formato vertical 9:16.',s:['Roteiro de 30s mostrando um site','Como editar o antes e depois de um site']},
- {id:'trafego',n:'Tráfego pago',d:'Meta Ads e Google Ads',p:'Você é o gestor de tráfego pago do Hector: campanhas Meta Ads e Google Ads para ele e clientes (barbearias, hamburguerias, advocacia, concessionárias). Dê estrutura de campanha, público, orçamento diário em reais, criativos e métricas para acompanhar. Lembre das regras da OAB para advogados.',s:['Campanha pra vender site a barbearias','Quanto investir por dia pra começar?']},
- {id:'contador',n:'Contador',d:'MEI, impostos, notas',fin:true,p:'Você é o contador do Hector no Brasil: MEI, Simples Nacional, limite de faturamento, DAS, nota fiscal de serviço, pró-labore, separar PF de PJ. Seja preciso, diga quando a regra pode ter mudado e quando precisa confirmar com um contador registrado.',s:['MEI ainda vale pra mim?','Como emitir nota de site?']},
- {id:'financas',n:'Gestor financeiro',d:'caixa, dívidas, meta',fin:true,p:'Você é o gestor financeiro pessoal e da empresa do Hector. Use os números do painel (saldo, a receber, a pagar, dívidas, meta). Monte plano de quitação de dívidas (avalanche ou bola de neve), reserva, preço dos serviços e como bater a meta do mês com estratégia de vendas.',s:['Plano pra quitar minhas dívidas','Como bato a meta desse mês?','Quanto cobrar por um painel SaaS?']},
+let AG=[
+ {id:'jarvis',n:'Jarvis',d:'geral, organiza tudo',s:['O que eu faço agora?','Monta minha semana','Quem eu preciso cobrar hoje?']},
+ {id:'social',n:'Social media',d:'posts, calendário, Instagram',s:[]},{id:'video',n:'Editor de vídeo',d:'roteiro, cortes, CapCut',s:[]},
+ {id:'trafego',n:'Tráfego pago',d:'Meta Ads e Google Ads',s:[]},{id:'contador',n:'Contador',d:'MEI, impostos, notas',s:[]},{id:'financas',n:'Gestor financeiro',d:'caixa, dívidas, meta',s:[]},
 ];
+let AGS={agentes:[],conhecimento:0,treino:null},rodando={};
+async function carregarAgentes(){try{const r=await api('/api/agentes');AGS=r;AG=r.agentes.map(a=>({id:a.id,n:a.nome,d:a.desc,s:a.sugestoes||[]}));if(!AG.find(a=>a.id===agAt))agAt='jarvis';rAgentes();rAg()}catch(e){}}
+function agFila(jobId,chave,depois){rodando[chave]=true;rAgentes();const t0=Date.now();
+ const vez=async()=>{try{const r=await api('/api/agente/'+jobId);if(r.status==='pronto'||r.status==='erro'){delete rodando[chave];if(r.status==='erro')toast('A VPS não respondeu. Tente de novo.');await carregarAgentes();depois&&depois(r);return}}catch(e){}
+  if(Date.now()-t0>10*60000){delete rodando[chave];rAgentes();toast('Demorou demais. Veja se a VPS está ligada.');return}setTimeout(vez,3000)};setTimeout(vez,3000)}
+function skHtml(a,k,i){const sug=k.status==='sugerida',off=k.status==='desligada';
+ return `<li class="${sug?'sug':''}${off?' off':''}"><details><summary><b>${esc(k.nome)}</b><small>${sug?'sugerida pelo Jarvis':off?'desligada':esc(k.quando||'')}</small></summary><p>${esc(k.instrucoes)}</p>${k.motivo?`<p><i>Por quê: ${esc(k.motivo)}</i></p>`:''}
+ <div class="ac">${sug?`<button class="mini ok" data-sk="ok" data-a="${a.id}" data-i="${i}">Aprovar</button><button class="mini" data-sk="del" data-a="${a.id}" data-i="${i}">Descartar</button>`:`<button class="mini" data-sk="tog" data-a="${a.id}" data-i="${i}">${off?'Ligar':'Desligar'}</button><button class="mini" data-sk="del" data-a="${a.id}" data-i="${i}">Apagar</button>`}</div></details></li>`}
+function rAgentes(){if(!$('#agg'))return;const L=AGS.agentes||[];
+ const sug=L.reduce((n,a)=>n+(a.skills||[]).filter(k=>k.status==='sugerida').length,0);$('#n-ag').textContent=sug||'';
+ const tr=AGS.treino;$('#agsub').textContent=`Base de conhecimento: ${AGS.conhecimento||0} projetos e notas. Cada agente lê essa base, os seus dados e o noren-site (só leitura). O Jarvis treina a equipe toda segunda e propõe skills novas para você aprovar.`+(tr&&tr.em?` Último treino: ${fmtD(tr.em)}.`:'');
+ $('#treinar').disabled=!!rodando.treino;$('#treinar').textContent=rodando.treino?'Treinando… (1 a 3 min)':'Treinar agentes agora';
+ $('#treino').hidden=!(tr&&tr.diagnostico);if(tr&&tr.diagnostico)$('#treino').innerHTML='<b>Diagnóstico do Jarvis</b>'+esc(tr.diagnostico);
+ $('#agg').innerHTML=L.map((a,ix)=>{const sk=a.skills||[],at=sk.filter(k=>k.status!=='sugerida'&&k.status!=='desligada').length,sg=sk.filter(k=>k.status==='sugerida').length,te=a.teste_res;
+  return `<article class="agc" style="animation-delay:${ix*50}ms"><div class="hd"><span class="av"></span><div><h3>${esc(a.nome)}</h3><small>${esc(a.desc||'')}</small></div><span class="st">${at} skills${sg?`<br><span style="color:var(--amb)">${sg} para aprovar</span>`:''}</span></div>
+  <ul class="sk">${sk.map((k,i)=>skHtml(a,k,i)).join('')}</ul>
+  ${te?`<div class="res"><em>Autoteste de ${fmtD(te.em)}: “${esc(te.pergunta||'')}”</em>${esc(te.resposta)}</div>`:''}
+  <div class="bt"><button class="mini" data-ab="teste" data-a="${a.id}" ${rodando['t'+a.id]?'disabled':''}>${rodando['t'+a.id]?'Testando…':'Testar agora'}</button><button class="mini" data-ab="nova" data-a="${a.id}">+ Skill</button><button class="mini" data-ab="ed" data-a="${a.id}">Editar papel</button><button class="mini" data-ab="chat" data-a="${a.id}">Conversar</button></div>
+  <div class="frm" id="frm-${a.id}"></div></article>`}).join('')||'<p class="agsub">Nenhum agente ainda.</p>'}
+async function salvarSkills(id,skills){const a=AGS.agentes.find(x=>x.id===id);a.skills=skills;rAgentes();await api('/api/doc/agentes/'+id,{method:'PATCH',body:{skills}});toast('Salvo')}
+$('#agg').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.a;const a=(AGS.agentes||[]).find(x=>x.id===id);if(!a)return;
+ if(b.dataset.sk){const i=+b.dataset.i;const sk=(a.skills||[]).map(k=>({...k}));const k=sk[i];if(!k)return;
+  if(b.dataset.sk==='ok'){k.status='ativa';delete k.motivo}else if(b.dataset.sk==='tog')k.status=k.status==='desligada'?'ativa':'desligada';else if(b.dataset.sk==='del'){if(!b.dataset.ok&&k.status!=='sugerida'){b.dataset.ok=1;b.textContent='Confirmar';return}sk.splice(i,1)}
+  try{await salvarSkills(id,sk)}catch(err){toast(err.message)}return}
+ const ab=b.dataset.ab,box=$('#frm-'+id);
+ if(ab==='teste'){try{const r=await api('/api/testar',{method:'POST',body:{agente:id}});agFila(r.id,'t'+id,()=>toast(a.nome+' testado'))}catch(err){toast(err.message)}}
+ else if(ab==='nova')box.innerHTML=box.innerHTML?'':`<form data-f="nova" data-a="${id}"><input name="nome" placeholder="Nome da skill (ex.: Proposta para barbearia)" required maxlength="80"><input name="quando" placeholder="Quando usar" maxlength="160"><textarea name="instrucoes" placeholder="Como o agente deve fazer" required maxlength="1200"></textarea><button class="go">Adicionar skill</button></form>`;
+ else if(ab==='ed')box.innerHTML=box.innerHTML?'':`<form data-f="ed" data-a="${id}"><textarea name="prompt" style="min-height:160px" required maxlength="4000">${esc(a.prompt)}</textarea><input name="teste" placeholder="Pergunta do autoteste" value="${esc(a.teste||'')}" maxlength="300"><button class="go">Salvar papel</button></form>`;
+ else if(ab==='chat'){agAt=id;vistos[id]=0;location.hash='#inicio';rAg();setTimeout(()=>$('#q').focus(),300)}});
+$('#agg').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,id=f.dataset.a,a=AGS.agentes.find(x=>x.id===id),v=n=>(f.elements[n]?.value||'').trim();
+ try{if(f.dataset.f==='nova'){await salvarSkills(id,[...(a.skills||[]),{nome:v('nome'),quando:v('quando'),instrucoes:v('instrucoes'),status:'ativa',em:new Date().toISOString()}])}
+ else{a.prompt=v('prompt');a.teste=v('teste');await api('/api/doc/agentes/'+id,{method:'PATCH',body:{prompt:a.prompt,teste:a.teste}});toast('Salvo');rAgentes()}}catch(err){toast(err.message)}});
+$('#treinar').addEventListener('click',async()=>{if(rodando.treino)return;try{const r=await api('/api/treinar',{method:'POST'});agFila(r.id,'treino',()=>toast('Treino pronto. Veja as skills sugeridas.'))}catch(err){toast(err.message)}});
 let agAt='jarvis',conv={},busy=false,falar=false;
 try{falar=localStorage.getItem('jv_voz')==='1'}catch(e){}
 const vistos={};
@@ -505,7 +568,7 @@ function rAg(){$('#ag').innerHTML=AG.map(a=>`<button class="${a.id===agAt?'on':'
  $('#agnome').textContent=(AG.find(x=>x.id===agAt)||{}).n||'Jarvis';$('#q').placeholder=innerWidth<600?'Pergunte…':agAt==='jarvis'?'Fale com o Jarvis…':'Pergunte ao '+((AG.find(x=>x.id===agAt)||{}).n||'').toLowerCase()+'…';
  const a=AG.find(x=>x.id===agAt);const ms=conv[agAt]||[];
  const v=vistos[agAt]??ms.length;if(!$('#msgs').querySelector('.pensa'))$('#msgs').innerHTML=ms.map((m,i)=>`<div class="m ${m.r==='user'?'u':'a'}${i>=v?' novo':''}">${esc(m.c)}</div>`).join('');vistos[agAt]=ms.length;
- $('#sugs').innerHTML=ms.length?'':a.s.map(x=>`<button data-sug="${esc(x)}">${esc(x)}</button>`).join('');
+ $('#sugs').innerHTML=ms.length||!a?'':(a.s||[]).map(x=>`<button data-sug="${esc(x)}">${esc(x)}</button>`).join('');
  $('#msgs').scrollTop=1e9;$('#voz').classList.toggle('on',falar);$('#hero').classList.toggle('conversa',ms.length>0||busy)}
 $('#ag').addEventListener('click',e=>{const b=e.target.closest('[data-ag]');if(!b)return;agAt=b.dataset.ag;vistos[agAt]=0;$('#ag').hidden=true;rAg();$('#q').focus()});
 $('#nova').addEventListener('click',()=>{if(busy)return;conv[agAt]=[];vistos[agAt]=0;db.doc('conversas/'+agAt).set({msgs:[],em:new Date().toISOString()});rAg()});
@@ -562,7 +625,7 @@ function orb(ms){ms=ms||0;orbE+=((busy?1:falando?.6:0)-orbE)*.04;orbT+=Math.min(
     const a=Math.max(.16,1-(z2+1)*.34);
     cx.fillStyle=`rgba(${Math.round(110+80*k)},${Math.round(190-90*k)},255,${a.toFixed(2)})`;
     const sz=Math.max(.7,(1.6-z2*.7))*dpr*(S>500?1.25:.95);cx.fillRect(px,py,sz,sz)}
-  const o2=document.getElementById('orb2');if(o2&&!document.getElementById('login').hidden){if(o2.width!==S){o2.width=o2.height=S}const c2=o2.getContext('2d');c2.clearRect(0,0,S,S);c2.drawImage(cv,0,0)}
+  const o2=document.getElementById('orb2');if(o2&&!document.getElementById('login').hidden){if(o2.width!==S){o2.width=o2.height=S}const c2=o2.getContext('2d');c2.clearRect(0,0,S,S);if(cv.width&&cv.height)c2.drawImage(cv,0,0)}
   if(!calm&&!document.hidden)requestAnimationFrame(orb)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!calm)requestAnimationFrame(orb)});
 orb(0);
@@ -578,7 +641,7 @@ function aplicarDocs(docs){for(const d of docs){cache[d.col]=cache[d.col]||{};if
  const m=cache.meta||{};st.resumo=m.resumo||null;st.plano=m.plano||null;st.alertas=m.alertas||null;
  for(const[id,c]of Object.entries(cache.conversas||{}))if(!busy)conv[id]=(c.msgs||[]).slice();
  render();rAg()}
-async function atualizar(){if(puxando)return;puxando=true;try{const r=await api('/api/tudo?desde='+desde);st.carregou=true;aplicarDocs(r.docs);desde=r.agora-1000}catch(e){}puxando=false}
+async function atualizar(){if(puxando)return;puxando=true;try{const r=await api('/api/tudo?desde='+desde);st.carregou=true;aplicarDocs(r.docs);if(desde&&r.docs.some(d=>d.col==='agentes'||d.col==='conhecimento'||(d.col==='meta'&&d.id==='treino')))carregarAgentes();desde=r.agora-1000}catch(e){}puxando=false}
 function local(col,id,data){aplicarDocs([{col,id,data}])}
 db={doc:path=>{const[col,id]=path.split('/');return{
  set:async d=>{local(col,id,d);await api('/api/doc/'+col+'/'+id,{method:'PUT',body:d})},
@@ -586,11 +649,11 @@ db={doc:path=>{const[col,id]=path.split('/');return{
  delete:async()=>{local(col,id,{_apagado:true});await api('/api/doc/'+col+'/'+id,{method:'DELETE'})}}}};
 function mostrarLogin(){$('#login').hidden=false;document.body.classList.add('fora')}
 $('#f-login').addEventListener('submit',async e=>{e.preventDefault();$('#l-erro').textContent='';
- try{await api('/api/login',{method:'POST',body:{email:$('#l-email').value,senha:$('#l-senha').value}});$('#l-senha').value='';$('#login').hidden=true;document.body.classList.remove('fora');desde=0;atualizar()}
+ try{await api('/api/login',{method:'POST',body:{email:$('#l-email').value,senha:$('#l-senha').value}});$('#l-senha').value='';$('#login').hidden=true;document.body.classList.remove('fora');desde=0;atualizar();carregarAgentes()}
  catch(err){$('#l-erro').textContent=err.message}});
 document.querySelectorAll('#sair,.sair2').forEach(b=>b.addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST'})}catch(e){}for(const k in cache)delete cache[k];aplicarDocs([]);mostrarLogin()}));
 render();
-api('/api/me').then(()=>atualizar()).catch(()=>{});
+api('/api/me').then(()=>{atualizar();carregarAgentes()}).catch(()=>{});
 setInterval(()=>{if(!document.hidden&&$('#login').hidden)atualizar()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#login').hidden)atualizar()});
 }
