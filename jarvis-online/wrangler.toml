@@ -1,0 +1,24 @@
+name = "jarvis-hector"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "jarvis-hector"
+database_id = "COLOQUE_O_ID_DO_D1_AQUI"
+
+[triggers]
+# 6h30 em Brasília (UTC-3)
+crons = ["30 9 * * *"]
+
+# Segredos (wrangler secret put NOME):
+#   JARVIS_EMAIL      e-mail do login
+#   JARVIS_SENHA      senha do login
+#   SESSION_SECRET    texto aleatório longo para assinar a sessão
+#   SYNC_TOKEN        token da VPS (agentes) e da atualização diária
+#   LEADS_TOKEN       token do webhook do n8n

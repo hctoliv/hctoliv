@@ -1,0 +1,14 @@
+[Unit]
+Description=Jarvis do Hector - agentes (Claude Code da VPS)
+After=network-online.target
+
+[Service]
+EnvironmentFile=/etc/jarvis-agentes.env
+ExecStart=/usr/bin/node /opt/projetos/jarvis-agentes/agentes.mjs
+Restart=always
+RestartSec=10
+# Use o mesmo usuário em que o Claude Code está logado
+User=root
+
+[Install]
+WantedBy=multi-user.target
