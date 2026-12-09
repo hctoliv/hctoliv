@@ -40,8 +40,8 @@ h1.pt{font-size:clamp(30px,4vw,40px);margin:0 0 8px}
 .hero{min-height:calc(100vh - 40px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 0 20px;gap:10px;position:relative;isolation:isolate}
 .hero::before{content:"";position:absolute;left:10%;right:10%;top:4%;height:62%;background:radial-gradient(closest-side,rgba(124,140,255,.17),transparent);pointer-events:none;z-index:-1}
 .ola{margin:0;color:var(--mute);font-size:17px}
-#orb{width:min(46vh,440px,82vw);aspect-ratio:1;display:block;transition:width .5s ease}
-.hero.conversa #orb{width:min(20vh,170px)}
+#orb{width:min(64vh,640px,94vw);aspect-ratio:1;display:block;transition:width .5s ease}
+.hero.conversa #orb{width:min(28vh,250px)}
 .hero .ola,.hero .resumo{transition:opacity .4s,max-height .5s,margin .4s;max-height:200px;overflow:hidden}
 .hero.conversa .ola,.hero.conversa .resumo{opacity:0;max-height:0;margin:-5px 0}
 .hero.conversa{justify-content:flex-start;padding-top:12px}
@@ -221,7 +221,7 @@ section.on>*:not(.hero){animation:up .5s cubic-bezier(.2,.7,.2,1) both}
 .novas li{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0 12px 18px}
 .novas li::before{left:0;top:1.35em}
 @media(max-width:899px){.kpi{border-left:0;border-top:1px solid var(--line)}.kpi:nth-child(-n+2){border-top:0}.kpi:nth-child(2n){border-left:1px solid var(--line)}.ag{left:0;right:0;min-width:0}}
-.nova{display:none;align-self:center;background:none;border:0;color:var(--mute);font-size:13px;cursor:pointer;padding:6px 10px;margin-bottom:6px;border-radius:10px}.nova:hover{color:var(--ink);background:var(--bg3)}.hero.conversa .nova{display:block}
+.nova{display:none;align-self:center;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--line);color:#d5dbf5;font-size:14px;font-weight:600;cursor:pointer;padding:8px 16px;min-height:40px;margin-bottom:8px;border-radius:20px;transition:background .2s,border-color .2s}.nova svg{width:16px;height:16px}.nova:hover{color:var(--ink);border-color:rgba(255,111,168,.5);background:rgba(255,111,168,.08)}.nova.conf{border-color:var(--pink);color:var(--pink)}.hero.conversa .nova{display:inline-flex}
 .cin textarea{min-width:0}
 @media(max-width:600px){#voz{display:none}.agbtn{padding:0 8px 0 10px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
@@ -281,7 +281,7 @@ section.on>*:not(.hero){animation:up .5s cubic-bezier(.2,.7,.2,1) both}
     <p class="ola" id="ola">Olá, Hector</p>
     <canvas id="orb" aria-hidden="true"></canvas>
     <p class="resumo" id="resumo">Conectando…</p>
-    <div class="chat"><div class="msgs" id="msgs" aria-live="polite"></div><div class="sugs" id="sugs"></div><div class="ag" id="ag" hidden></div><button type="button" class="nova" id="nova">Nova conversa</button>
+    <div class="chat"><div class="msgs" id="msgs" aria-live="polite"></div><div class="sugs" id="sugs"></div><div class="ag" id="ag" hidden></div><button type="button" class="nova" id="nova"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Limpar conversa</span></button>
     <form class="cin" id="f-chat"><button type="button" class="agbtn" id="agbtn" aria-haspopup="true"><span id="agnome">Jarvis</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="mic" id="mic" aria-label="Falar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea id="q" rows="1" placeholder="Fale com o Jarvis…"></textarea><button type="button" class="mic" id="voz" aria-label="Ler respostas em voz alta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button><button class="go send" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>
   </div>
   <div class="kpis" id="kpis"></div>
@@ -571,7 +571,7 @@ function rAg(){$('#ag').innerHTML=AG.map(a=>`<button class="${a.id===agAt?'on':'
  $('#sugs').innerHTML=ms.length||!a?'':(a.s||[]).map(x=>`<button data-sug="${esc(x)}">${esc(x)}</button>`).join('');
  $('#msgs').scrollTop=1e9;$('#voz').classList.toggle('on',falar);$('#hero').classList.toggle('conversa',ms.length>0||busy)}
 $('#ag').addEventListener('click',e=>{const b=e.target.closest('[data-ag]');if(!b)return;agAt=b.dataset.ag;vistos[agAt]=0;$('#ag').hidden=true;rAg();$('#q').focus()});
-$('#nova').addEventListener('click',()=>{if(busy)return;conv[agAt]=[];vistos[agAt]=0;db.doc('conversas/'+agAt).set({msgs:[],em:new Date().toISOString()});rAg()});
+$('#nova').addEventListener('click',()=>{if(busy)return;const nb=$('#nova');if(!nb.classList.contains('conf')){nb.classList.add('conf');nb.querySelector('span').textContent='Toque de novo para limpar';clearTimeout(nb.t);nb.t=setTimeout(()=>{nb.classList.remove('conf');nb.querySelector('span').textContent='Limpar conversa'},3500);return}nb.classList.remove('conf');nb.querySelector('span').textContent='Limpar conversa';toast('Conversa limpa');conv[agAt]=[];vistos[agAt]=0;db.doc('conversas/'+agAt).set({msgs:[],em:new Date().toISOString()});rAg()});
 $('#agbtn').addEventListener('click',e=>{e.stopPropagation();$('#ag').hidden=!$('#ag').hidden});
 document.addEventListener('click',e=>{if(!e.target.closest('#ag,#agbtn'))$('#ag').hidden=true});
 $('#q').addEventListener('focus',()=>{$('#hero').classList.add('foco');$('#ag').hidden=true});
