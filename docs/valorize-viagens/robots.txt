@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://valorizeviagens.com.br/sitemap.xml
