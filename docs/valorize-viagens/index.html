@@ -24,7 +24,7 @@
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="img/hero-m.webp" media="(max-width: 760px)">
 <link rel="preload" as="image" href="img/hero.webp" media="(min-width: 761px)">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=7">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -132,35 +132,44 @@
     <source media="(max-width: 760px)" srcset="img/hero-m.webp">
     <img src="img/hero.webp" alt="Pôr do sol visto da janela de um avião" width="2000" height="1125" fetchpriority="high">
   </picture>
+  <div class="hero__tinta"></div>
   <div class="hero__veu"></div>
+  <svg class="hero__rota" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path id="rota" d="M 560 960 C 760 760, 920 700, 1060 470 S 1330 110, 1500 40" fill="none"/>
+    <g class="hero__aviao">
+      <path d="M-11 -2.5 L3 -2.5 L9 -12 L12 -12 L8 -2.5 L13 -2.5 L16 -6 L18 -6 L16 0 L18 6 L16 6 L13 2.5 L8 2.5 L12 12 L9 12 L3 2.5 L-11 2.5 Q-14 0 -11 -2.5 Z"/>
+      <animateMotion dur="16s" repeatCount="indefinite" rotate="auto"><mpath href="#rota"/></animateMotion>
+    </g>
+  </svg>
+
   <div class="hero__conteudo">
-    <p class="selo">Viagens e eventos corporativos · São Bernardo do Campo, SP</p>
-    <h1 class="hero__titulo">Sua equipe viaja.<br><em>A gente cuida do resto.</em></h1>
-    <p class="hero__sub">Aéreo, hotel, translado, seguro e eventos com um consultor fixo que conhece a sua empresa. Suporte 24 horas e plataforma de gestão sem mensalidade.</p>
-    <div class="hero__acoes">
+    <p class="selo hero__in d0">Viagens e eventos corporativos · São Bernardo do Campo, SP</p>
+    <h1 class="hero__titulo"><span class="hero__in d1">Sua equipe viaja.</span> <em class="hero__in d2">A gente cuida do resto.</em></h1>
+    <p class="hero__sub hero__in d3">Aéreo, hotel, translado, seguro e eventos com um consultor fixo que conhece a sua empresa.</p>
+    <div class="hero__acoes hero__in d4">
       <a class="btn btn--wa" href="#" data-wa="Olá! Vim pelo site e quero uma cotação de viagem corporativa.">Cotação pelo WhatsApp</a>
       <a class="btn btn--ghost" href="#cotacao">Montar meu pedido</a>
     </div>
+    <ul class="hero__selos hero__in d5">
+      <li><strong>24h</strong><span>suporte todo dia</span></li>
+      <li><strong>R$ 0</strong><span>de mensalidade</span></li>
+      <li><strong>1</strong><span>consultor fixo por empresa</span></li>
+    </ul>
   </div>
 
-  <div class="painel" aria-label="Serviços da Valorize em formato de painel de embarque">
-    <div class="painel__topo"><span>Painel Valorize</span><span class="painel__hora" data-hora>--:--</span></div>
-    <ul class="painel__linhas">
-      <li><span class="painel__cod">VLZ 01</span><span class="flap" data-flap="AÉREO NACIONAL">AÉREO NACIONAL</span><span class="painel__st">Ok</span></li>
-      <li><span class="painel__cod">VLZ 02</span><span class="flap" data-flap="AÉREO INTERNACIONAL">AÉREO INTERNACIONAL</span><span class="painel__st">Ok</span></li>
-      <li><span class="painel__cod">VLZ 03</span><span class="flap" data-flap="HOTEL E TRANSLADO">HOTEL E TRANSLADO</span><span class="painel__st">Ok</span></li>
-      <li><span class="painel__cod">VLZ 04</span><span class="flap" data-flap="EVENTO CORPORATIVO">EVENTO CORPORATIVO</span><span class="painel__st">Ok</span></li>
-    </ul>
+  <div class="painel hero__in d4" aria-label="Painel de partidas com exemplos de serviços da Valorize">
+    <div class="painel__topo"><span class="painel__nome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 21h2l4.5-7.5h4a1.5 1.5 0 0 0 0-3h-4L12.5 3h-2l2 7.5H7.5L6 8.5H4l1 3.5-1 3.5h2l1.5-2h5l-2 7.5Z"/></svg>Partidas Valorize</span><span class="painel__hora" data-hora>--:--</span></div>
+    <div class="painel__cols" aria-hidden="true"><span>Hora</span><span>Destino</span><span>Status</span></div>
+    <ul class="painel__linhas" data-painel></ul>
+    <p class="painel__rod">Sua viagem acompanhada do embarque ao retorno.</p>
   </div>
 </section>
 
 <section class="numeros" aria-label="Valorize em números">
   <div class="numeros__grade">
     <div class="num"><strong><span data-count="5000">5.000</span>+</strong><small>viajantes por ano</small></div>
-    <div class="num"><strong><span data-count="97">97</span>%</strong><small>dos clientes continuam com a gente</small></div>
+    <div class="num"><strong><span data-count="97">97</span>%</strong><small>de clientes que renovam</small></div>
     <div class="num"><strong><span data-count="100">100</span>+</strong><small>eventos por ano</small></div>
-    <div class="num"><strong>24h</strong><small>de suporte, todos os dias</small></div>
-    <div class="num"><strong>R$ 0</strong><small>de mensalidade na plataforma</small></div>
   </div>
 </section>
 
@@ -402,6 +411,6 @@
   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.6c-.1-.2-.3-.3-.7-.4Z"/></svg>
 </a>
 
-<script src="main.js?v=2" defer></script>
+<script src="main.js?v=5" defer></script>
 </body>
 </html>

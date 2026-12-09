@@ -52,43 +52,54 @@
   $$('#menu a').forEach(function (a) { a.addEventListener('click', fechar); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) fechar(); });
 
-  /* painel de embarque: letras que viram */
-  var CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁÉÍÓÚÇ ';
-  var frases = [
-    ['AÉREO NACIONAL', 'GRU → BRASÍLIA', 'CGH → RIO', 'VCP → RECIFE'],
-    ['AÉREO INTERNACIONAL', 'GRU → LISBOA', 'GRU → NOVA YORK', 'GRU → SANTIAGO'],
-    ['HOTEL E TRANSLADO', 'CARRO NA PORTA', 'HOTEL CONFIRMADO', 'SEGURO ATIVO'],
-    ['EVENTO CORPORATIVO', 'CONVENÇÃO', 'INCENTIVO', 'CONGRESSO']
+  /* painel de partidas: letras que viram */
+  var CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  var VOOS = [
+    ['07:40', 'BRASÍLIA', 'Aéreo + hotel', 'ok'], ['08:15', 'LISBOA', 'Aéreo internacional', 'emb'],
+    ['09:30', 'RECIFE', 'Convenção de vendas', 'emi'], ['10:05', 'SANTIAGO', 'Viagem de incentivo', 'ok'],
+    ['11:20', 'RIO DE JANEIRO', 'Translado executivo', 'ok'], ['12:45', 'NOVA YORK', 'Visto e seguro', 'emi'],
+    ['14:10', 'CURITIBA', 'Encontro de liderança', 'emb'], ['15:30', 'MIAMI', 'Aéreo + seguro', 'ok']
   ];
-  var flaps = $$('.flap');
+  var ST = { ok: ['Confirmado', 'st--ok'], emb: ['Embarque', 'st--emb'], emi: ['Emitido', 'st--emi'] };
+  var lista = $('[data-painel]');
   function pintar(el, txt) {
     el.innerHTML = '';
     for (var i = 0; i < txt.length; i++) { var s = document.createElement('i'); s.textContent = txt[i] === ' ' ? ' ' : txt[i]; el.appendChild(s); }
   }
   function virar(el, alvo) {
-    var tam = Math.max(alvo.length, el.children.length);
-    var passo = 0, max = 10;
+    if (calmo) { pintar(el, alvo); return; }
+    var passo = 0, max = 12;
     var id = setInterval(function () {
       passo++;
       var out = '';
-      for (var i = 0; i < tam; i++) {
-        var c = alvo[i] || ' ';
-        out += (passo >= max - Math.min(i, max - 1) * 0.5 || c === ' ' || c === '→') ? c : CH[(Math.random() * CH.length) | 0];
+      for (var i = 0; i < alvo.length; i++) {
+        var c = alvo[i];
+        out += (c === ' ' || passo >= max - Math.min(i, 8)) ? c : CH[(Math.random() * CH.length) | 0];
       }
-      pintar(el, out.replace(/\s+$/, ''));
+      pintar(el, out);
       if (passo >= max) { clearInterval(id); pintar(el, alvo); }
-    }, 55);
+    }, 50);
   }
-  flaps.forEach(function (f) { pintar(f, f.getAttribute('data-flap')); });
-  if (!calmo && flaps.length) {
-    var rodada = 0;
-    setInterval(function () {
+  function linha(li, v) {
+    $('.painel__h', li).textContent = v[0];
+    virar($('.flap', li), v[1]);
+    $('.painel__serv', li).textContent = v[2];
+    var st = $('.st', li); st.className = 'st ' + ST[v[3]][1]; st.textContent = ST[v[3]][0];
+  }
+  if (lista) {
+    var linhas = [];
+    for (var k = 0; k < 4; k++) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="painel__h"></span><span class="painel__dest"><span class="flap"></span><span class="painel__serv"></span></span><span class="st"></span>';
+      lista.appendChild(li); linhas.push(li);
+      linha(li, VOOS[k]);
+    }
+    var base = 0;
+    if (!calmo) setInterval(function () {
       if (document.hidden) return;
-      rodada++;
-      flaps.forEach(function (f, i) {
-        setTimeout(function () { virar(f, frases[i][rodada % frases[i].length]); }, i * 180);
-      });
-    }, 3800);
+      base = (base + 4) % VOOS.length;
+      linhas.forEach(function (li, i) { setTimeout(function () { linha(li, VOOS[(base + i) % VOOS.length]); }, i * 220); });
+    }, 5200);
   }
   var hora = $('[data-hora]');
   function relogio() {
