@@ -19,7 +19,7 @@
   });
 
   /* topo sólido + barra de atalhos */
-  var topo = $('#topo'), barra = $('.barra'), hero = $('.hero');
+  var topo = $('#topo'), barra = $('.barra'), hero = $('.busca');
   var ticking = false;
   function onScroll() {
     ticking = false;
@@ -146,36 +146,87 @@
     }
   }
 
-  /* cotação → WhatsApp */
+  /* cotação no topo (categorias como na Decolar) → WhatsApp */
+  var CATS = {
+    passagens: { titulo: 'Passagens aéreas corporativas', nome: 'Passagens aéreas', campos: [
+      ['origem', 'Saindo de', 'text', 'Cidade'], ['destino', 'Indo para', 'text', 'Cidade'],
+      ['ida', 'Ida', 'date'], ['volta', 'Volta', 'date'], ['pessoas', 'Viajantes', 'number', '1']] },
+    hoteis: { titulo: 'Hotéis para sua equipe', nome: 'Hospedagem', campos: [
+      ['destino', 'Cidade', 'text', 'Onde vão ficar', 1], ['ida', 'Entrada', 'date'], ['volta', 'Saída', 'date'], ['pessoas', 'Hóspedes', 'number', '1']] },
+    eventos: { titulo: 'Eventos corporativos', nome: 'Evento corporativo', campos: [
+      ['tipo', 'Tipo de evento', 'select', ['Convenção de vendas', 'Encontro de liderança', 'Congresso', 'Outro']],
+      ['destino', 'Cidade', 'text', 'Onde vai ser'], ['ida', 'Data', 'date'], ['pessoas', 'Participantes', 'number', '50']] },
+    incentivo: { titulo: 'Viagens de incentivo', nome: 'Viagem de incentivo', campos: [
+      ['destino', 'Destino desejado', 'text', 'Brasil ou exterior', 1], ['ida', 'A partir de', 'date'], ['pessoas', 'Participantes', 'number', '20']] },
+    translados: { titulo: 'Carros e translados', nome: 'Carro ou translado', campos: [
+      ['origem', 'Buscar em', 'text', 'Endereço ou aeroporto'], ['destino', 'Levar até', 'text', 'Endereço ou hotel'],
+      ['ida', 'Data', 'date'], ['pessoas', 'Pessoas', 'number', '1']] },
+    seguro: { titulo: 'Seguro viagem', nome: 'Seguro viagem', campos: [
+      ['destino', 'Destino', 'text', 'País ou região', 1], ['ida', 'Ida', 'date'], ['volta', 'Volta', 'date'], ['pessoas', 'Viajantes', 'number', '1']] },
+    vistos: { titulo: 'Vistos e documentação', nome: 'Assessoria de visto', campos: [
+      ['destino', 'País', 'text', 'Para onde vão', 1], ['ida', 'Data da viagem', 'date'], ['pessoas', 'Pessoas', 'number', '1']] }
+  };
   var form = $('#form-cotacao');
   if (form) {
-    var aviso = $('.bilhete__aviso', form);
+    var box = $('[data-campos]', form), tit = $('[data-titulo]', form), aviso = $('.busca__aviso', form);
     var hoje = new Date(); hoje.setMinutes(hoje.getMinutes() - hoje.getTimezoneOffset());
     var hojeTxt = hoje.toISOString().slice(0, 10);
-    form.ida.min = hojeTxt; form.volta.min = hojeTxt;
-    form.ida.addEventListener('change', function () { form.volta.min = form.ida.value || hojeTxt; });
+    var atual = 'passagens';
+    function montar(cat) {
+      atual = cat;
+      var c = CATS[cat];
+      tit.textContent = c.titulo;
+      box.innerHTML = '';
+      c.campos.forEach(function (f) {
+        var lab = document.createElement('label');
+        lab.className = 'bc' + (f[4] ? ' bc--larga' : '');
+        var sp = document.createElement('span'); sp.textContent = f[1]; lab.appendChild(sp);
+        var el;
+        if (f[2] === 'select') {
+          el = document.createElement('select');
+          f[3].forEach(function (o) { var op = document.createElement('option'); op.textContent = o; el.appendChild(op); });
+        } else {
+          el = document.createElement('input'); el.type = f[2];
+          if (f[3] && f[2] !== 'date') el.placeholder = f[3];
+          if (f[2] === 'date') el.min = hojeTxt;
+          if (f[2] === 'number') { el.min = 1; el.max = 5000; el.inputMode = 'numeric'; }
+          if (f[2] === 'text') el.autocomplete = 'off';
+        }
+        el.name = f[0];
+        lab.appendChild(el);
+        box.appendChild(lab);
+      });
+      var ida = form.elements.ida, volta = form.elements.volta;
+      if (ida && volta) ida.addEventListener('change', function () { volta.min = ida.value || hojeTxt; });
+      aviso.textContent = '';
+    }
+    $$('.cat').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('.cat').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+        montar(b.getAttribute('data-cat'));
+      });
+    });
+    montar('passagens');
     function br(d) { if (!d) return ''; var p = d.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
     function limpa(v) { return String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 120); }
+    function val(n) { var e = form.elements[n]; return e ? e.value : ''; }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       aviso.textContent = '';
-      form.nome.classList.remove('erro');
-      var nome = limpa(form.nome.value);
-      if (!nome) { aviso.textContent = 'Coloque seu nome para o consultor saber com quem falar.'; form.nome.classList.add('erro'); form.nome.focus(); return; }
-      if (form.ida.value && form.volta.value && form.volta.value < form.ida.value) { aviso.textContent = 'A volta está antes da ida. Confira as datas.'; form.volta.focus(); return; }
-      var tipo = form.querySelector('input[name=tipo]:checked').value;
-      var itens = $$('input[name=itens]:checked', form).map(function (i) { return i.value; });
-      var l = ['Olá! Vim pelo site da Valorize e quero uma cotação.', '', '*' + tipo + '*'];
-      var o = limpa(form.origem.value), d = limpa(form.destino.value);
-      if (o || d) l.push('Trecho: ' + (o || '?') + ' → ' + (d || '?'));
-      if (form.ida.value) l.push('Ida: ' + br(form.ida.value));
-      if (form.volta.value) l.push('Volta: ' + br(form.volta.value));
-      var p = parseInt(form.pessoas.value, 10);
+      $$('.bc', form).forEach(function (x) { x.classList.remove('erro'); });
+      var d = form.elements.destino;
+      if (d && !limpa(d.value)) { aviso.textContent = 'Diga o destino para o consultor montar a cotação.'; d.parentNode.classList.add('erro'); d.focus(); return; }
+      if (val('ida') && val('volta') && val('volta') < val('ida')) { aviso.textContent = 'A volta está antes da ida. Confira as datas.'; return; }
+      var c = CATS[atual];
+      var l = ['Olá! Vim pelo site da Valorize e quero uma cotação.', '', '*' + c.nome + '*'];
+      if (val('tipo')) l.push('Tipo: ' + limpa(val('tipo')));
+      var o = limpa(val('origem')), dd = limpa(val('destino'));
+      if (o) l.push((atual === 'translados' ? 'Buscar em: ' : 'Saindo de: ') + o);
+      if (dd) l.push((atual === 'translados' ? 'Levar até: ' : 'Destino: ') + dd);
+      if (val('ida')) l.push((form.elements.volta ? 'Ida: ' : 'Data: ') + br(val('ida')));
+      if (val('volta')) l.push('Volta: ' + br(val('volta')));
+      var p = parseInt(val('pessoas'), 10);
       if (p > 0) l.push('Pessoas: ' + p);
-      if (itens.length) l.push('Incluir: ' + itens.join(', '));
-      l.push('', 'Nome: ' + nome);
-      var emp = limpa(form.empresa.value);
-      if (emp) l.push('Empresa: ' + emp);
       window.open(linkWa(l.join('\n')), '_blank', 'noopener');
     });
   }
