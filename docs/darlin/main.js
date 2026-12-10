@@ -11,7 +11,7 @@
   document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
 
   /* ---------- WhatsApp com mensagem pronta ---------- */
-  var msg = encodeURIComponent('Oi, Dalin! Vim pelo seu site e quero um orçamento de publi para a minha marca.');
+  var msg = encodeURIComponent('Quero fechar uma publicidade com o Darlin!');
   document.querySelectorAll('.js-wa').forEach(function (a) { a.href = 'https://wa.me/5521960153446?text=' + msg; });
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
