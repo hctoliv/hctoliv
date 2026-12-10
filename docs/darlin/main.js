@@ -249,7 +249,7 @@
 
   /* final */
   gsap.from('.final__title', { scale: .5, rotate: -8, ease: 'back.out(1.6)', duration: 1, scrollTrigger: { trigger: '.final', start: 'top 70%' } });
-  gsap.from('.final__btns .btn', { scale: .6, opacity: 0, stagger: .1, duration: .6, ease: 'back.out(2)', scrollTrigger: { trigger: '.final__btns', start: 'top 90%' } });
+  gsap.from('.final__btns', { y: 40, opacity: 0, duration: .7, ease: 'back.out(1.8)', scrollTrigger: { trigger: '.final__btns', start: 'top 92%' } });
 
   window.addEventListener('load', function () { ST.refresh(); });
 })();
