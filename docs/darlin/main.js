@@ -206,7 +206,6 @@
     gsap.to(o, { v: +c.dataset.to, duration: 2.4, ease: 'power2.out', scrollTrigger: { trigger: '.r-total', start: 'top 90%' },
       onUpdate: function () { c.textContent = br(o.v); }, onComplete: function () { c.textContent = br(+c.dataset.to); rain(8); } });
   }
-  gsap.from('.bank__aud', { y: 40, opacity: 0, duration: .8, scrollTrigger: { trigger: '.bank__aud', start: 'top 88%' } });
 
   /* nicho */
   gsap.from('.niche__chips button', { y: 30, opacity: 0, stagger: .06, duration: .6, ease: 'back.out(2)', scrollTrigger: { trigger: '.niche__chips', start: 'top 88%' } });

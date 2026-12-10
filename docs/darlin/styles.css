@@ -280,3 +280,5 @@ mark::before{content:"";position:absolute;left:0;right:0;bottom:.08em;height:.42
 .foot__made{margin-top:14px!important;font-family:var(--mono);font-size:13px;letter-spacing:.04em}
 .foot__made a{color:var(--gold);font-weight:700;border-bottom:1px solid currentColor}
 .foot__made a:hover{color:var(--pink)}
+a.ptag__price{text-decoration:none;transition:transform .2s}
+a.ptag__price:hover{transform:translateY(-2px)}
