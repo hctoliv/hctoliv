@@ -118,16 +118,15 @@
   });
   tela(0);
 
-  // ---------- Janela do hero: frames do reel em sequência ----------
-  var slides = document.querySelectorAll('#heroSlides img');
-  var si = 0;
-  if (slides.length) {
-    slides[0].classList.add('on');
-    if (!reduz) setInterval(function () {
-      slides[si].classList.remove('on');
-      si = (si + 1) % slides.length;
-      slides[si].classList.add('on');
-    }, 2200);
+  // ---------- Cartão do hero: visor sobe do T ao 17 e para um pouco ----------
+  var cartaoNum = document.getElementById('cartaoNum');
+  if (cartaoNum && !reduz) {
+    var andarC = 17;
+    (function passo() {
+      andarC = andarC >= 17 ? 0 : andarC + 1;
+      cartaoNum.textContent = andarC === 0 ? 'T' : andarC;
+      setTimeout(passo, andarC === 17 ? 5000 : 160);
+    })();
   }
 
   // ---------- Andar atual ----------
@@ -220,6 +219,10 @@
     gsap.from('.chip', { y: 18, opacity: 0, duration: .5, stagger: .06, scrollTrigger: { trigger: '.chips', start: 'top 85%' } });
     gsap.from('.resposta', { y: 40, opacity: 0, duration: .9, scrollTrigger: { trigger: '.resposta', start: 'top 88%' } });
     gsap.from('.botao', { scale: .6, opacity: 0, duration: .5, stagger: .06, ease: 'back.out(2)', scrollTrigger: { trigger: '.botoeira', start: 'top 85%' } });
+    document.querySelectorAll('.historia-marca .traco2').forEach(function (p) {
+      var L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+      gsap.to(p, { strokeDashoffset: 0, duration: 2, ease: 'power2.inOut', scrollTrigger: { trigger: '.historia-marca', start: 'top 75%' } });
+    });
     gsap.from('.historia-foto', { clipPath: 'inset(100% 0 0 0)', duration: 1.3, ease: 'power3.inOut', scrollTrigger: { trigger: '.historia-foto', start: 'top 80%' } });
     gsap.from('.num-grande', { opacity: 0, letterSpacing: '.3em', duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: '.num-grande', start: 'top 85%' } });
 

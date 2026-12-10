@@ -100,16 +100,11 @@
         <a class="btn btn-linha" href="#onde-doi">O que você está sentindo?</a>
       </div>
     </div>
-    <figure class="hero-janela">
-      <!-- Quando chegar o MP4 do reel "o caminho", trocar os frames por <video autoplay muted loop playsinline> -->
-      <div class="slides" id="heroSlides">
-        <img src="img/caminho-predio.webp" alt="Torre do Trilogy Offices, na Av. Pereira Barreto" width="334" height="564">
-        <img src="img/caminho-1479.webp" alt="Entrada do número 1479 da Av. Pereira Barreto" width="744" height="1200">
-        <img src="img/caminho-recepcao.webp" alt="Placa da recepção do Trilogy Offices" width="338" height="590">
-        <img src="img/caminho-1711.webp" alt="Placa da sala 1711" width="264" height="590">
-        <img src="img/consultorio-dra.webp" alt="Dentista da Moriá no consultório" width="270" height="590">
-      </div>
-      <figcaption><span class="rec"></span> o caminho até a sala 1711</figcaption>
+    <figure class="hero-janela cartao" aria-label="Moriá Odontologia, 17º andar, sala 1711">
+      <svg class="cartao-logo" viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M6 50C16 45 23 27 33 25S48 42 58 42 70 32 77 33 87 44 94 51"/><path d="M8 72C18 63 30 58 40 62S62 76 74 74 87 66 92 64"/></svg>
+      <div class="cartao-visor" aria-hidden="true"><span class="visor-seta">▲</span><span id="cartaoNum">17</span></div>
+      <p class="cartao-sala">sala 1711</p>
+      <figcaption>Trilogy Offices · Av. Pereira Barreto, 1479</figcaption>
     </figure>
     <a class="desce" href="#onde-doi" aria-label="Rolar para a próxima seção"><span></span></a>
   </section>
@@ -166,31 +161,31 @@
     <div class="trilho" id="trilho">
       <article class="parada">
         <span class="parada-andar">T</span>
-        <img src="img/caminho-predio.webp" alt="Totem do Trilogy Offices na calçada" width="334" height="564" loading="lazy">
+        <div class="placa placa-escura" aria-hidden="true"><span class="placa-txt">Av. Pereira<br>Barreto</span></div>
         <h3>Trilogy Offices</h3>
         <p>Av. Pereira Barreto, 1479, em São Bernardo do Campo. A torre de vidro com o totem na frente.</p>
       </article>
       <article class="parada">
         <span class="parada-andar">T</span>
-        <img src="img/caminho-1479.webp" alt="Fachada com o número 1479" width="744" height="1200" loading="lazy">
+        <div class="placa" aria-hidden="true"><span class="placa-num">1479</span></div>
         <h3>Número 1479</h3>
         <p>A entrada fica ao lado do café, debaixo do número grande.</p>
       </article>
       <article class="parada">
         <span class="parada-andar">T</span>
-        <img src="img/caminho-recepcao.webp" alt="Placa indicando a recepção do prédio" width="338" height="590" loading="lazy">
+        <div class="placa placa-oliva" aria-hidden="true"><span class="placa-txt"><b>←</b> Recepção</span></div>
         <h3>Recepção</h3>
         <p>Siga as placas até a recepção do prédio e suba pelo elevador.</p>
       </article>
       <article class="parada">
         <span class="parada-andar">17</span>
-        <img src="img/caminho-1711.webp" alt="Placa da sala 1711" width="264" height="590" loading="lazy">
+        <div class="placa placa-escura" aria-hidden="true"><span class="placa-num ambar">▲ 17</span></div>
         <h3>17º andar, sala 1711</h3>
         <p>Saindo do elevador, procure a placa 1711.</p>
       </article>
       <article class="parada parada-fim">
         <span class="parada-andar">17</span>
-        <img src="img/consultorio-dra.webp" alt="Consultório da Moriá Odontologia" width="270" height="590" loading="lazy">
+        <div class="placa placa-creme" aria-hidden="true"><img src="img/logo.svg" alt="" width="120" height="120"><span class="placa-txt pequeno">1711</span></div>
         <h3>Chegou.</h3>
         <p>A equipe da Moriá te espera.</p>
       </article>
@@ -199,8 +194,9 @@
 
   <!-- 5. História -->
   <section class="historia" id="historia" aria-labelledby="historia-titulo">
-    <figure class="historia-foto">
-      <img src="img/consultorio-dra.webp" alt="Dentista fundadora da Moriá no consultório" width="270" height="590" loading="lazy">
+    <figure class="historia-foto historia-marca" aria-hidden="true">
+      <svg viewBox="0 0 100 100" fill="none"><path class="traco2" d="M6 50C16 45 23 27 33 25S48 42 58 42 70 32 77 33 87 44 94 51"/><path class="traco2" d="M8 72C18 63 30 58 40 62S62 76 74 74 87 66 92 64"/></svg>
+      <span>Moriá</span>
     </figure>
     <div class="historia-texto">
       <p class="sobretitulo">A Moriá</p>
