@@ -28,6 +28,17 @@
     new IntersectionObserver(function (en) { vis.f = en[0].isIntersecting; upd(); }, { threshold: .2 }).observe(fin);
   }
 
+  /* ---------- reels rodando: garante o play no iPhone e pausa fora da tela ---------- */
+  document.querySelectorAll('.phone__video').forEach(function (v) {
+    v.muted = true;
+    var tryPlay = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+    tryPlay();
+    document.addEventListener('touchstart', tryPlay, { once: true, passive: true });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { en[0].isIntersecting ? tryPlay() : v.pause(); }, { threshold: .05 }).observe(v);
+    }
+  });
+
   /* ---------- nichos (dados reais dos reels) ---------- */
   var niches = [
     { img: 'img/publi-pizza.webp', brand: 'Dom Pizza Quadrada', views: '2,2 mi', link: 'https://www.instagram.com/reel/Dgqj9FhO6Wn/', alt: 'Publi da Dom Pizza Quadrada',

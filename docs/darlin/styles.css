@@ -274,3 +274,6 @@ mark::before{content:"";position:absolute;left:0;right:0;bottom:.08em;height:.42
   .hero__rays,.seal svg,.ticker__track{animation:none}
   .loader{display:none}
 }
+.phone__video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;border-radius:22px;background:#000}
+.phone__bar--sm{left:10px;right:auto;bottom:10px;padding:4px;background:none}
+.phone__live{}
