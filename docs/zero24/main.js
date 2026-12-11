@@ -141,7 +141,7 @@
 
   /* ---------- parallax suave dos blobs do hero ---------- */
   if (!reduced) {
-    var blobs = $$('.glow');
+    var blobs = $$('.blob');
     var hero = $('.hero');
     if (hero && blobs.length) {
       hero.addEventListener('pointermove', function (e) {
@@ -247,35 +247,6 @@
     $$('input, textarea, select', form).forEach(function (el) {
       el.addEventListener('input', function () { el.style.borderColor = ''; });
     });
-  }
-
-  /* ---------- lightbox dos projetos ---------- */
-  var lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap'), lbClose = $('#lbClose');
-  var lastFocus = null;
-  function openLb(src, cap, alt) {
-    lastFocus = document.activeElement;
-    lbImg.src = src; lbImg.alt = alt || ''; lbCap.textContent = cap || '';
-    lb.hidden = false;
-    document.body.classList.add('is-locked');
-    requestAnimationFrame(function () { lb.classList.add('is-open'); });
-    lbClose.focus();
-  }
-  function closeLb() {
-    lb.classList.remove('is-open');
-    document.body.classList.remove('is-locked');
-    setTimeout(function () { lb.hidden = true; lbImg.src = 'data:,'; }, reduced ? 0 : 350);
-    if (lastFocus) lastFocus.focus();
-  }
-  if (lb) {
-    $$('.obra__zoom').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var img = $('img', b);
-        openLb(b.getAttribute('data-full'), b.getAttribute('data-cap'), img ? img.alt : '');
-      });
-    });
-    lbClose.addEventListener('click', closeLb);
-    lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
   }
 
   /* ---------- sem zoom no celular (inclusive iPhone) ---------- */
