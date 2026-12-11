@@ -99,7 +99,7 @@
       '<p class="ementa__data">Reel de ' + r.d + '</p>' +
       '<p class="ementa__titulo">' + (r.t ? '“' + r.t + '”' : 'Reel do presidente') + '</p>' +
       '<p class="ementa__meta">' + meta + '</p>' +
-      '<a href="https://www.instagram.com/' + IG + '/reel/' + r.u + '/" target="_blank" rel="noopener">Ver o reel no Instagram</a>';
+      '<a href="https://www.instagram.com/' + r.ig + '/reel/' + r.u + '/" target="_blank" rel="noopener">Ver o reel no Instagram</a>';
   }
   reels.forEach(function (r, i) {
     var li = document.createElement('li');
@@ -263,7 +263,17 @@
     { u: 'Dgu2idszzr3', tag: '252 comentários' },
     { u: 'DgsRlV3TPf2', tag: 'Collab' },
     { u: 'DgdeGSWhi4I', tag: 'SAC do sindicato' }
-  ].map(function (c) { var r = reels.filter(function (x) { return x.u === c.u; })[0]; r.tag = c.tag; return r; });
+  ].map(function (c) { var r = reels.filter(function (x) { return x.u === c.u; })[0]; r.tag = c.tag; r.ig = IG; return r; });
+  var citratoReels = [
+    { u: 'DcMUUuqJJCC', v: 2200, c: 45591, e: 219000, d: '18/08', t: 'A placa da porta: primeiro corte a R$ 10', tag: 'Recorde: 2,2 mi' },
+    { u: 'DcD05Ejxtmz', v: 689, c: 19773, e: 61400, d: '15/08', t: 'Propaganda enganosa', tag: '61 mil envios' },
+    { u: 'DYx00F5p_TU', v: 417, c: 58737, e: 5665, d: '25/05', t: 'Se os homens fizessem conteúdo igual às mulheres', tag: 'Collab @nt.zo' },
+    { u: 'DZTSWN7pqgM', v: 209, c: 16171, e: 652, d: '07/06', t: 'É só fazer o corte, mano', tag: 'Collab @nt.zo' },
+    { u: 'DUHGH_9iapE', v: 203, c: 9790, e: 523, d: '29/01', t: 'Não é possível', tag: 'Na cadeira' },
+    { u: 'DZQsWKEJJLj', v: 201, c: 19464, e: 2246, d: '06/06', t: 'Pov: você mostrou o corte pro seu barbeiro', tag: 'Collab @nt.zo' }
+  ].map(function (r) { r.ig = 'citratobarbearia'; return r; });
+  celReels = citratoReels.concat(celReels);
+  function fmtViews(v) { return v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + ' mi' : Math.round(v) + ' mil'; }
   var listaCel = document.getElementById('celulares');
   var palco = document.getElementById('palco');
   var pontos = document.getElementById('pontos');
@@ -274,11 +284,11 @@
       '<div class="tela tela--video" style="--bg:' + cores[k % cores.length] + '">' +
       '<video src="video/' + r.u + '.mp4" poster="video/' + r.u + '.jpg" muted loop playsinline preload="none"></video>' +
       '<div class="tela__sombra"></div>' +
-      '<div class="tela__topo"><span>@' + IG + '</span><span class="tela__tag">' + r.tag + '</span></div>' +
+      '<div class="tela__topo"><span>@' + r.ig + '</span><span class="tela__tag">' + r.tag + '</span></div>' +
       '<button type="button" class="tela__som" aria-label="Ligar o som">🔇</button>' +
-      '<div class="tela__base"><div class="tela__likes"><span>' + Math.round(r.v) + ' mil<small>views</small></span><span>♥ ' + fmtMil(r.c) + '<small>curtidas</small></span><span>' + fmtMil(r.e) + '<small>envios</small></span></div>' +
+      '<div class="tela__base"><div class="tela__likes"><span>' + fmtViews(r.v) + '<small>views</small></span><span>♥ ' + fmtMil(r.c) + '<small>curtidas</small></span><span>' + fmtMil(r.e) + '<small>envios</small></span></div>' +
       '<p class="tela__leg">' + r.t + '</p></div></div>' +
-      '<p class="cel__leg">Reel de ' + r.d + ' · <a href="https://www.instagram.com/' + IG + '/reel/' + r.u + '/" target="_blank" rel="noopener">ver no Instagram</a></p>';
+      '<p class="cel__leg">' + (r.ig === IG ? 'Presidente' : 'Citrato') + ' · ' + r.d + ' · <a href="https://www.instagram.com/' + r.ig + '/reel/' + r.u + '/" target="_blank" rel="noopener">ver no Instagram</a></p>';
     var v = li.querySelector('video'), som = li.querySelector('.tela__som');
     li.querySelector('.tela').addEventListener('click', function () {
       var ligar = v.muted;
