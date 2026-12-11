@@ -293,3 +293,4 @@ h2 i{color:var(--oliva)}
   .tela>*:not(.tela-foto){max-width:56%}
   .hero-visor{top:9%}
 }
+@media (min-width:701px){ .tela p:not(.tela-num){max-width:56%} }
