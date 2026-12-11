@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Moriá Odontologia | Dentista em São Bernardo do Campo</title>
-<meta name="description" content="Clínica odontológica no 17º andar do Trilogy Offices, Av. Pereira Barreto 1479, São Bernardo do Campo. Dor de dente, canal, clareamento e estética do sorriso. Agende sua avaliação pelo WhatsApp.">
+<meta name="description" content="Clínica odontológica no 17º andar do Trilogy Offices, Av. Pereira Barreto 1479, São Bernardo do Campo. Atendimento 24 horas: urgência, canal, clareamento, implantes e próteses. Agende sua avaliação pelo WhatsApp.">
 <!-- Prévia: tirar o noindex quando for para o domínio da clínica -->
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#2b2f22">
+<meta name="theme-color" content="#25301f">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; frame-src https://www.google.com https://maps.google.com; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://hctoliv.github.io/hctoliv/moria-odontologia/">
@@ -41,11 +41,16 @@
     "addressCountry": "BR"
   },
   "sameAs": ["https://www.instagram.com/moriaodontologia_/"],
+  "openingHoursSpecification": {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "00:00", "closes": "23:59"},
+  "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.9", "reviewCount": "20"},
   "availableService": [
     {"@type": "MedicalProcedure", "name": "Avaliação odontológica"},
     {"@type": "MedicalProcedure", "name": "Tratamento de canal"},
     {"@type": "MedicalProcedure", "name": "Clareamento dental"},
-    {"@type": "MedicalProcedure", "name": "Estética do sorriso"}
+    {"@type": "MedicalProcedure", "name": "Estética do sorriso"},
+    {"@type": "MedicalProcedure", "name": "Implantes dentários"},
+    {"@type": "MedicalProcedure", "name": "Dentaduras e pontes"},
+    {"@type": "MedicalProcedure", "name": "Urgência odontológica 24 horas"}
   ]
 }
 </script>
@@ -92,22 +97,33 @@
       <path class="traco" d="M8 72C18 63 30 58 40 62S62 76 74 74 87 66 92 64"/>
     </svg>
     <div class="hero-texto">
-      <p class="sobretitulo">Clínica odontológica · São Bernardo do Campo</p>
+      <p class="sobretitulo">Clínica odontológica 24 horas · São Bernardo do Campo</p>
       <h1 id="hero-titulo"><span class="linha"><span>Onde a dor</span></span> <span class="linha"><span>encontra <i>alívio.</i></span></span></h1>
-      <p class="hero-sub">Estamos no 17º andar do Trilogy Offices, na Av. Pereira Barreto. Você manda uma mensagem, a gente encontra um horário.</p>
+      <p class="hero-sub">Atendimento 24 horas no 17º andar do Trilogy Offices, na Av. Pereira Barreto. Você manda uma mensagem, a gente encontra um horário.</p>
       <div class="hero-acoes">
         <a class="btn btn-zap" href="https://wa.me/551143375900?text=Ol%C3%A1!%20Vi%20o%20site%20e%20quero%20agendar%20uma%20avalia%C3%A7%C3%A3o." target="_blank" rel="noopener">Agendar avaliação no WhatsApp</a>
         <a class="btn btn-linha" href="#onde-doi">O que você está sentindo?</a>
       </div>
     </div>
-    <figure class="hero-janela cartao" aria-label="Moriá Odontologia, 17º andar, sala 1711">
-      <svg class="cartao-logo" viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M6 50C16 45 23 27 33 25S48 42 58 42 70 32 77 33 87 44 94 51"/><path d="M8 72C18 63 30 58 40 62S62 76 74 74 87 66 92 64"/></svg>
-      <div class="cartao-visor" aria-hidden="true"><span class="visor-seta">▲</span><span id="cartaoNum">17</span></div>
-      <p class="cartao-sala">sala 1711</p>
-      <figcaption>Trilogy Offices · Av. Pereira Barreto, 1479</figcaption>
+    <figure class="hero-janela">
+      <div class="slides" id="heroSlides">
+        <img src="img/consultorio-luz.webp" alt="Consultório da Moriá com a cadeira odontológica e a luz quente na parede verde" width="1050" height="1400" fetchpriority="high">
+        <img src="img/recepcao-moria.webp" alt="Recepção da Moriá com o letreiro iluminado" width="1050" height="1400">
+        <img src="img/consultorio-janela.webp" alt="Consultório da Moriá com janelas para a cidade" width="1050" height="1400">
+      </div>
+      <div class="hero-visor" aria-hidden="true"><span class="visor-seta">▲</span><span id="cartaoNum">17</span></div>
+      <figcaption><span class="rec"></span> Aberto 24 horas · sala 1711</figcaption>
     </figure>
     <a class="desce" href="#onde-doi" aria-label="Rolar para a próxima seção"><span></span></a>
   </section>
+
+  <!-- Faixa: 24h e Google -->
+  <div class="faixa" aria-label="Destaques">
+    <div class="faixa-trilho">
+      <span>Aberto 24 horas</span><span>★ 4,9 no Google · 20 avaliações</span><span>Urgência odontológica</span><span>Canal, clareamento, implantes e próteses</span><span>17º andar · sala 1711</span>
+      <span aria-hidden="true">Aberto 24 horas</span><span aria-hidden="true">★ 4,9 no Google · 20 avaliações</span><span aria-hidden="true">Urgência odontológica</span><span aria-hidden="true">Canal, clareamento, implantes e próteses</span><span aria-hidden="true">17º andar · sala 1711</span>
+    </div>
+  </div>
 
   <!-- 2. Onde dói -->
   <section class="onde" id="onde-doi" aria-labelledby="onde-titulo">
@@ -179,13 +195,13 @@
       </article>
       <article class="parada">
         <span class="parada-andar">17</span>
-        <div class="placa placa-escura" aria-hidden="true"><span class="placa-num ambar">▲ 17</span></div>
+        <img src="img/recepcao-moria.webp" alt="Recepção da Moriá na sala 1711, com o letreiro iluminado" width="1050" height="1400" loading="lazy">
         <h3>17º andar, sala 1711</h3>
-        <p>Saindo do elevador, procure a placa 1711.</p>
+        <p>Saindo do elevador, procure a placa 1711. A recepção tem o letreiro da Moriá aceso.</p>
       </article>
       <article class="parada parada-fim">
         <span class="parada-andar">17</span>
-        <div class="placa placa-creme" aria-hidden="true"><img src="img/logo.svg" alt="" width="120" height="120"><span class="placa-txt pequeno">1711</span></div>
+        <img src="img/consultorio-luz.webp" alt="Consultório da Moriá" width="1050" height="1400" loading="lazy">
         <h3>Chegou.</h3>
         <p>A equipe da Moriá te espera.</p>
       </article>
@@ -194,17 +210,47 @@
 
   <!-- 5. História -->
   <section class="historia" id="historia" aria-labelledby="historia-titulo">
-    <figure class="historia-foto historia-marca" aria-hidden="true">
-      <svg viewBox="0 0 100 100" fill="none"><path class="traco2" d="M6 50C16 45 23 27 33 25S48 42 58 42 70 32 77 33 87 44 94 51"/><path class="traco2" d="M8 72C18 63 30 58 40 62S62 76 74 74 87 66 92 64"/></svg>
-      <span>Moriá</span>
+    <figure class="historia-foto">
+      <img src="img/dra-stefanie.webp" alt="Dra. Stefanie abraçada a uma pequena paciente em frente à parede verde da Moriá" width="1050" height="1400" loading="lazy">
     </figure>
     <div class="historia-texto">
       <p class="sobretitulo">A Moriá</p>
       <h2 id="historia-titulo">Um sonho que <i>ganhou endereço.</i></h2>
       <p class="historia-p">“Toda trajetória tem um começo. E a minha começou com um propósito: cuidar de pessoas e transformar vidas por meio da odontologia.”</p>
       <p class="historia-p">“Foi desse propósito que nasceu a Moriá Odontologia: um lugar onde a dor encontra alívio, o medo dá espaço à confiança e cada sorriso recebe o cuidado que merece.”</p>
-      <p class="assinatura">Dra. Stefanie Moreira <span>[CONFIRMAR nome completo e CRO-SP]</span></p>
+      <p class="assinatura">Dra. Stefanie Moreira <span>Cirurgiã-dentista · CRO-SP [CONFIRMAR]</span></p>
     </div>
+  </section>
+
+  <!-- O espaço -->
+  <section class="espaco" aria-labelledby="espaco-titulo">
+    <div class="sec-cab">
+      <p class="sobretitulo">O consultório</p>
+      <h2 id="espaco-titulo">Parede verde, luz quente, <i>vista da cidade.</i></h2>
+    </div>
+    <div class="galeria">
+      <figure class="g-alta"><img src="img/consultorio-janela.webp" alt="Cadeira odontológica de frente para as janelas do 17º andar" width="1050" height="1400" loading="lazy"></figure>
+      <figure><img src="img/parede-moria.webp" alt="Letreiro da Moriá iluminado na parede verde" width="787" height="1400" loading="lazy"></figure>
+      <figure><img src="img/estojo-moria.webp" alt="Estojo com a marca Moriá" width="1050" height="1400" loading="lazy"></figure>
+      <figure><img src="img/clareamento-moldeira.webp" alt="Moldeiras e gel de clareamento no estojo da Moriá" width="1050" height="1400" loading="lazy"></figure>
+    </div>
+  </section>
+
+  <!-- Avaliações -->
+  <section class="avaliacoes" aria-labelledby="aval-titulo">
+    <div class="sec-cab claro">
+      <p class="sobretitulo">Quem já veio</p>
+      <h2 id="aval-titulo"><span class="nota">4,9</span> no <i>Google.</i></h2>
+      <p>20 avaliações. Algumas delas:</p>
+    </div>
+    <div class="cards-aval">
+      <blockquote><p>“Fiz um tratamento de canal com zero dor, preço acessível e possibilidade de parcelamento, podem confiar sem medo.”</p><cite>Anderson F.</cite></blockquote>
+      <blockquote><p>“Minha filha foi atendida em emergência, e saiu de lá muito contente!”</p><cite>Thai M.</cite></blockquote>
+      <blockquote><p>“Fiz minha primeira sessão de clareamento e estou amando, com certeza indico o seu trabalho de olhos fechados.”</p><cite>Leticia G.</cite></blockquote>
+      <blockquote><p>“Precisei de um atendimento após quebrar minha prótese. Atendimento ótimo, muita qualidade e simpatia.”</p><cite>Hamilton A.</cite></blockquote>
+      <blockquote><p>“Atendimento excelente, desde o contato pelo WhatsApp quanto presencialmente. Espaço aconchegante e muito bonito!”</p><cite>Caroline B.</cite></blockquote>
+    </div>
+    <a class="btn btn-linha claro" href="https://www.google.com/maps/search/?api=1&amp;query=Mori%C3%A1%20Odontologia%20S%C3%A3o%20Bernardo%20do%20Campo" target="_blank" rel="noopener">Ver todas no Google</a>
   </section>
 
   <!-- 6. Tratamentos: painel do elevador -->
@@ -212,18 +258,21 @@
     <div class="sec-cab claro">
       <p class="sobretitulo">Tratamentos</p>
       <h2 id="trat-titulo">Aperte o <i>botão.</i></h2>
-      <p>Atendemos todas as especialidades. Escolha uma para saber mais.</p>
+      <p>Todas as especialidades, 24 horas. Escolha uma para saber mais.</p>
     </div>
     <div class="painel">
       <div class="botoeira" role="tablist" aria-label="Tratamentos">
         <button class="botao aceso" role="tab" aria-selected="true" data-t="0"><span>1</span>Avaliação</button>
-        <button class="botao" role="tab" aria-selected="false" data-t="1"><span>2</span>Dor de dente</button>
+        <button class="botao" role="tab" aria-selected="false" data-t="1"><span>2</span>Urgência 24h</button>
         <button class="botao" role="tab" aria-selected="false" data-t="2"><span>3</span>Canal</button>
         <button class="botao" role="tab" aria-selected="false" data-t="3"><span>4</span>Clareamento</button>
-        <button class="botao" role="tab" aria-selected="false" data-t="4"><span>5</span>Estética do sorriso</button>
-        <button class="botao" role="tab" aria-selected="false" data-t="5"><span>6</span>Outras</button>
+        <button class="botao" role="tab" aria-selected="false" data-t="4"><span>5</span>Implantes</button>
+        <button class="botao" role="tab" aria-selected="false" data-t="5"><span>6</span>Próteses</button>
+        <button class="botao" role="tab" aria-selected="false" data-t="6"><span>7</span>Estética do sorriso</button>
+        <button class="botao" role="tab" aria-selected="false" data-t="7"><span>8</span>Outras</button>
       </div>
       <div class="tela" role="tabpanel" aria-live="polite">
+        <img class="tela-foto" id="telaFoto" src="img/consultorio-janela.webp" alt="" width="1050" height="1400" loading="lazy">
         <p class="tela-num" id="telaNum">01</p>
         <h3 id="telaTit">Avaliação</h3>
         <p id="telaTxt">O começo de qualquer tratamento. A dentista examina, conversa com você e explica o que precisa ser feito e em que ordem.</p>
@@ -243,7 +292,7 @@
       </address>
       <dl class="dados">
         <div><dt>WhatsApp</dt><dd><a href="https://wa.me/551143375900" target="_blank" rel="noopener">(11) 4337-5900</a></dd></div>
-        <div><dt>Horário</dt><dd>[CONFIRMAR dias e horários]</dd></div>
+        <div><dt>Horário</dt><dd>Aberto 24 horas</dd></div>
         <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/moriaodontologia_/" target="_blank" rel="noopener">@moriaodontologia_</a></dd></div>
       </dl>
       <div class="hero-acoes">
@@ -262,7 +311,7 @@
   <img src="img/logo.svg" alt="" width="56" height="56">
   <p class="rodape-nome">Moriá Odontologia</p>
   <p>Onde a dor encontra alívio.</p>
-  <p class="rodape-rt">Responsável técnica: [CONFIRMAR nome] · CRO-SP [CONFIRMAR]</p>
+  <p class="rodape-rt">Responsável técnica: Dra. Stefanie Moreira · CRO-SP [CONFIRMAR]</p>
   <p class="rodape-made">Made by: <a href="https://www.instagram.com/oliveirvv/" target="_blank" rel="noopener">@oliveirvv</a></p>
 </footer>
 

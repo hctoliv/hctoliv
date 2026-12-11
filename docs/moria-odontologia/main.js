@@ -88,23 +88,27 @@
 
   // ---------- Tratamentos (painel do elevador) ----------
   var trat = [
-    ['Avaliação', 'O começo de qualquer tratamento. A dentista examina, conversa com você e explica o que precisa ser feito e em que ordem.', 'Olá! Quero agendar uma avaliação.'],
-    ['Dor de dente', 'Dor é o motivo da Moriá existir: "onde a dor encontra alívio". Mande mensagem contando o que sente e desde quando.', 'Olá! Estou com dor de dente e queria um horário.'],
-    ['Canal', 'Quando a polpa do dente está inflamada ou infeccionada, o canal trata o dente e tira a dor. A dentista explica cada etapa antes.', 'Olá! Preciso de uma avaliação para tratamento de canal.'],
-    ['Clareamento', 'Dentes mais claros com acompanhamento da dentista, depois de avaliar se o clareamento é indicado para você.', 'Olá! Quero saber sobre clareamento dental.'],
-    ['Estética do sorriso', 'Ajustes de cor, forma e proporção dos dentes, planejados com você a partir do que te incomoda no sorriso.', 'Olá! Quero saber sobre estética do sorriso.'],
-    ['Outras especialidades', 'A Moriá atende todas as especialidades. Conte o que você precisa e a equipe responde se e como pode te atender.', 'Olá! Queria saber se vocês fazem um tratamento.']
+    ['Avaliação', 'O começo de qualquer tratamento. A dentista examina, conversa com você e explica o que precisa ser feito e em que ordem.', 'Olá! Quero agendar uma avaliação.', 'consultorio-janela'],
+    ['Urgência 24 horas', 'Dente quebrado, prótese que soltou, dor forte de madrugada: a Moriá atende 24 horas. Mande mensagem contando o que aconteceu.', 'Olá! Estou com uma urgência odontológica. Podem me atender agora?', 'recepcao-moria'],
+    ['Canal', 'Quando a polpa do dente está inflamada ou infeccionada, o canal trata o dente e tira a dor. A dentista explica cada etapa antes.', 'Olá! Preciso de uma avaliação para tratamento de canal.', 'canal-limas'],
+    ['Clareamento', 'Dentes mais claros com acompanhamento da dentista, depois de avaliar se o clareamento é indicado para você.', 'Olá! Quero saber sobre clareamento dental.', 'clareamento-moldeira'],
+    ['Implantes', 'Para repor dentes perdidos. A avaliação mostra se o implante é indicado no seu caso e como fica o planejamento.', 'Olá! Quero saber sobre implante dentário.', 'consultorio-luz'],
+    ['Dentaduras e pontes', 'Próteses para devolver mastigação e sorriso. Também atendemos conserto e ajuste de prótese.', 'Olá! Quero saber sobre dentadura ou ponte.', 'estojo-moria'],
+    ['Estética do sorriso', 'Ajustes de cor, forma e proporção dos dentes, planejados com você a partir do que te incomoda no sorriso.', 'Olá! Quero saber sobre estética do sorriso.', 'parede-moria'],
+    ['Outras especialidades', 'A Moriá atende todas as especialidades. Conte o que você precisa e a equipe responde como pode te atender.', 'Olá! Queria saber se vocês fazem um tratamento.', 'consultorio-janela']
   ];
   var botoes = document.querySelectorAll('.botao');
   var telaNum = document.getElementById('telaNum');
   var telaTit = document.getElementById('telaTit');
   var telaTxt = document.getElementById('telaTxt');
   var telaBtn = document.getElementById('telaBtn');
+  var telaFoto = document.getElementById('telaFoto');
   function tela(i) {
     telaNum.textContent = '0' + (i + 1);
     telaTit.textContent = trat[i][0];
     telaTxt.textContent = trat[i][1];
     telaBtn.href = link(trat[i][2]);
+    if (telaFoto) telaFoto.src = 'img/' + trat[i][3] + '.webp';
     botoes.forEach(function (b, j) {
       b.classList.toggle('aceso', j === i);
       b.setAttribute('aria-selected', j === i ? 'true' : 'false');
@@ -118,7 +122,19 @@
   });
   tela(0);
 
-  // ---------- Cartão do hero: visor sobe do T ao 17 e para um pouco ----------
+  // ---------- Fotos do hero em sequência ----------
+  var slides = document.querySelectorAll('#heroSlides img');
+  var si = 0;
+  if (slides.length) {
+    slides[0].classList.add('on');
+    if (!reduz) setInterval(function () {
+      slides[si].classList.remove('on');
+      si = (si + 1) % slides.length;
+      slides[si].classList.add('on');
+    }, 4200);
+  }
+
+  // ---------- Visor do hero: sobe do T ao 17 e para um pouco ----------
   var cartaoNum = document.getElementById('cartaoNum');
   if (cartaoNum && !reduz) {
     var andarC = 17;
@@ -219,10 +235,11 @@
     gsap.from('.chip', { y: 18, opacity: 0, duration: .5, stagger: .06, scrollTrigger: { trigger: '.chips', start: 'top 85%' } });
     gsap.from('.resposta', { y: 40, opacity: 0, duration: .9, scrollTrigger: { trigger: '.resposta', start: 'top 88%' } });
     gsap.from('.botao', { scale: .6, opacity: 0, duration: .5, stagger: .06, ease: 'back.out(2)', scrollTrigger: { trigger: '.botoeira', start: 'top 85%' } });
-    document.querySelectorAll('.historia-marca .traco2').forEach(function (p) {
-      var L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
-      gsap.to(p, { strokeDashoffset: 0, duration: 2, ease: 'power2.inOut', scrollTrigger: { trigger: '.historia-marca', start: 'top 75%' } });
+    gsap.utils.toArray('.galeria figure').forEach(function (f, i) {
+      gsap.from(f, { y: 60, opacity: 0, duration: 1, delay: (i % 2) * .12, ease: 'power3.out', scrollTrigger: { trigger: f, start: 'top 90%' } });
+      gsap.fromTo(f.querySelector('img'), { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: f, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
+    gsap.from('.cards-aval blockquote', { y: 40, opacity: 0, duration: .8, stagger: .1, ease: 'power3.out', scrollTrigger: { trigger: '.cards-aval', start: 'top 85%' } });
     gsap.from('.historia-foto', { clipPath: 'inset(100% 0 0 0)', duration: 1.3, ease: 'power3.inOut', scrollTrigger: { trigger: '.historia-foto', start: 'top 80%' } });
     gsap.from('.num-grande', { opacity: 0, letterSpacing: '.3em', duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: '.num-grande', start: 'top 85%' } });
 
