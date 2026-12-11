@@ -57,29 +57,29 @@
 
   /* ---------- reels (Instagram, 11/12/2026), do mais antigo ao mais novo ---------- */
   // v = views em mil; c = curtidas; m = comentários; e = envios
-  var reels = [
-    { d: 'nov', u: 'DgOBXgByEbI', v: 19.8 },
-    { d: 'nov', u: 'DgP9gCaxwjA', v: 32.8 },
-    { d: 'nov', u: 'DgQnSVXyDVx', v: 15.9 },
-    { d: '01/12', u: 'Dgc07WmhgMU', v: 21.4 },
-    { d: '02/12', u: 'DgdeGSWhi4I', v: 59, c: 2692, m: 58, e: 1710, t: 'SAC do sindicato: sigam as regras', vid: 1 },
-    { d: '02/12', u: 'DgfZxAkv_XU', v: 30.6 },
-    { d: '03/12', u: 'DggB0Ypz6Xc', v: 142, c: 4954, m: 163, e: 3145, t: 'SAC: respeita a instituição brotheragem', vid: 1 },
-    { d: '04/12', u: 'Dgh_lTEz49L', v: 17 },
-    { d: '04/12', u: 'Dgio3tATlrY', v: 20.7 },
-    { d: '05/12', u: 'DgkjSnrT9Ft', v: 36.3 },
-    { d: '05/12', u: 'DglM5sVzv5W', v: 64.3, c: 3499, m: 48, e: 3670, t: 'Aí tu decide se é bom ou não' },
-    { d: '06/12', u: 'DgnH0uHTb23', v: 29.7, c: 1500, m: 72, t: 'Que mês...' },
-    { d: '06/12', u: 'Dgn4DOtTJGC', v: 19.8, c: 536, m: 30, t: 'Mas eu errei? (collab com @conan502026)' },
-    { d: '06/12', u: 'Dgn_Lx5zIWP', v: 114, c: 3366, m: 121, e: 3005, t: 'E aí, mano?' },
-    { d: '07/12', u: 'Dgps96YTIBG', v: 17.4, c: 440, m: 15, t: 'Segundo o sindicato' },
-    { d: '07/12', u: 'DgqXAa8TZtM', v: 258, c: 10000, m: 396, e: 51400, t: 'SAC do sindicato: ainda tô indeciso', vid: 1 },
-    { d: '08/12', u: 'DgsRlV3TPf2', v: 34.4, c: 1157, m: 75, e: 285, t: 'Collab com Matheus Nachtergaele', vid: 1 },
-    { d: '08/12', u: 'Dgs6zktTAMH', v: 336, c: 21900, m: 169, e: 7745, t: 'Treino com @conan502026: o final quebrou o presidente', vid: 1 },
-    { d: '09/12', u: 'Dgu2idszzr3', v: 78.5, c: 3333, m: 252, e: 4652, t: 'Qual esporte é o mais suspeito?', vid: 1 },
-    { d: '09/12', u: 'Dgvf9L0ybUA', v: 22.4, c: 1300, m: 42, t: 'Quem seria o Scar na vida real' },
-    { d: '10/12', u: 'DgxbPaeRISX', v: 20.1, c: 924, m: 28, t: 'Consulta da caixinha' }
-  ];
+  var D = window.DADOS;
+  function br(n) { return Math.round(n).toLocaleString('pt-BR'); }
+  function curto(n) { return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',').replace(',0', '') + ' mi' : n >= 1e3 ? Math.round(n / 1e3) + ' mil' : br(n); }
+  var reels = D.ultimos.map(function (x, k) { return { u: x[0], v: x[1] / 1000, d: 'nº ' + (k + 1) }; });
+  // números da Citrato espalhados pela página
+  var ult = D.ultimos.map(function (x) { return x[1]; });
+  var somaUlt = ult.reduce(function (a, b) { return a + b; }, 0);
+  var ordUlt = ult.slice().sort(function (a, b) { return a - b; });
+  var calc = {
+    seguidores: br(D.seguidores), 'seguidores-mil': (D.seguidores / 1000).toFixed(1).replace('.', ','),
+    'views-total': (D.views_total / 1e6).toFixed(1).replace('.', ','), reels: br(D.reels),
+    'acima-100k': D.acima_100k, recorde: curto(D.recorde[1]), 'recorde-num': (D.recorde[1] / 1e6).toFixed(1).replace('.', ','),
+    'mediana-ult': curto(ordUlt[Math.floor(ordUlt.length / 2)]),
+    atualizado: D.atualizado.split('-').reverse().join('/')
+  };
+  [].forEach.call(document.querySelectorAll('[data-dado]'), function (el) { var k = el.dataset.dado; if (calc[k] != null) el.textContent = calc[k]; });
+  function poeConta(id, valor) { var el = document.getElementById(id); if (el) { el.dataset.count = valor; el.textContent = valor; } }
+  poeConta('n-soma', Math.round(somaUlt / 1000));
+  poeConta('n-media', Math.round(somaUlt / ult.length / 1000));
+  poeConta('n-maior', Math.round(ordUlt[ordUlt.length - 1] / 1000));
+  poeConta('n-50', ult.filter(function (v) { return v >= 50000; }).length);
+  poeConta('n-seg', D.seguidores);
+
   var maior = Math.max.apply(null, reels.map(function (r) { return r.v; }));
   var barras = document.getElementById('barras');
   var ementa = document.getElementById('ementa');
@@ -96,10 +96,10 @@
     if (r.m) meta += '<span><b>' + r.m + '</b> comentários</span>';
     if (r.e) meta += '<span><b>' + fmtMil(r.e) + '</b> envios</span>';
     ementa.innerHTML =
-      '<p class="ementa__data">Reel de ' + r.d + '</p>' +
-      '<p class="ementa__titulo">' + (r.t ? '“' + r.t + '”' : 'Reel do presidente') + '</p>' +
+      '<p class="ementa__data">Reel ' + r.d + ' (do mais recente para o mais antigo)</p>' +
+      '<p class="ementa__titulo">' + curto(r.v * 1000) + ' views</p>' +
       '<p class="ementa__meta">' + meta + '</p>' +
-      '<a href="https://www.instagram.com/' + DM + '/" target="_blank" rel="noopener">Seguir a @citratobarbearia</a>';
+      '<a href="https://www.instagram.com/' + DM + '/reel/' + r.u + '/" target="_blank" rel="noopener">Ver o reel no Instagram</a>';
   }
   reels.forEach(function (r, i) {
     var li = document.createElement('li');
@@ -107,7 +107,7 @@
     var h = Math.max(5, Math.sqrt(r.v / maior) * 88);
     li.style.setProperty('--dl', (i * 45) + 'ms');
     li.innerHTML =
-      '<button type="button" aria-label="Reel de ' + r.d + ': ' + fmtV(r.v) + ' views">' +
+      '<button type="button" aria-label="Reel ' + r.d + ': ' + fmtV(r.v) + ' views">' +
       '<span class="barra__val">' + (r.v >= 50 ? Math.round(r.v) + 'k' : '') + '</span>' +
       '<span class="barra__col" style="--h:' + h.toFixed(1) + '%"></span></button>';
     li.querySelector('button').addEventListener('click', function () { mostraEmenta(i); });
@@ -256,14 +256,6 @@
 
   /* ---------- plenário: celulares com os reels ---------- */
   var cores = ['#1a5a42', '#a8222a', '#b8892c', '#173f8a', '#5b2a86', '#0f6b62'];
-  var celReels = [
-    { u: 'Dgs6zktTAMH', tag: 'Recorde' },
-    { u: 'DgqXAa8TZtM', tag: '51 mil envios' },
-    { u: 'DggB0Ypz6Xc', tag: 'SAC do sindicato' },
-    { u: 'Dgu2idszzr3', tag: '252 comentários' },
-    { u: 'DgsRlV3TPf2', tag: 'Collab' },
-    { u: 'DgdeGSWhi4I', tag: 'SAC do sindicato' }
-  ].map(function (c) { var r = reels.filter(function (x) { return x.u === c.u; })[0]; r.tag = c.tag; r.ig = IG; return r; });
   var citratoReels = [
     { u: 'DcMUUuqJJCC', v: 2200, c: 45591, e: 219000, d: '18/08', t: 'A placa da porta: primeiro corte a R$ 10', tag: 'Recorde: 2,2 mi' },
     { u: 'DcD05Ejxtmz', v: 689, c: 19773, e: 61400, d: '15/08', t: 'Propaganda enganosa', tag: '61 mil envios' },
@@ -271,8 +263,9 @@
     { u: 'DZTSWN7pqgM', v: 209, c: 16171, e: 652, d: '07/06', t: 'É só fazer o corte, mano', tag: 'Collab @nt.zo' },
     { u: 'DUHGH_9iapE', v: 203, c: 9790, e: 523, d: '29/01', t: 'Não é possível', tag: 'Na cadeira' },
     { u: 'DZQsWKEJJLj', v: 201, c: 19464, e: 2246, d: '06/06', t: 'Pov: você mostrou o corte pro seu barbeiro', tag: 'Collab @nt.zo' }
-  ].map(function (r) { r.ig = 'citratobarbearia'; return r; });
-  celReels = citratoReels.concat(celReels);
+  ].map(function (r) { r.ig = DM; if (D.views[r.u]) r.v = D.views[r.u] / 1000; return r; });
+  citratoReels[0].tag = 'Recorde: ' + curto(citratoReels[0].v * 1000);
+  var celReels = citratoReels;
   function fmtViews(v) { return v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + ' mi' : Math.round(v) + ' mil'; }
   var listaCel = document.getElementById('celulares');
   var palco = document.getElementById('palco');
@@ -288,7 +281,7 @@
       '<button type="button" class="tela__som" aria-label="Ligar o som">🔇</button>' +
       '<div class="tela__base"><div class="tela__likes"><span>' + fmtViews(r.v) + '<small>views</small></span><span>♥ ' + fmtMil(r.c) + '<small>curtidas</small></span><span>' + fmtMil(r.e) + '<small>envios</small></span></div>' +
       '<p class="tela__leg">' + r.t + '</p></div></div>' +
-      '<p class="cel__leg">' + (r.ig === IG ? 'Presidente' : 'Citrato') + ' · ' + r.d + ' · ' + (r.ig === IG ? '<a href="https://www.instagram.com/' + DM + '/" target="_blank" rel="noopener">seguir a Citrato</a>' : '<a href="https://www.instagram.com/' + DM + '/reel/' + r.u + '/" target="_blank" rel="noopener">ver no Instagram</a>') + '</p>';
+      '<p class="cel__leg">Citrato · ' + r.d + ' · <a href="https://www.instagram.com/' + DM + '/reel/' + r.u + '/" target="_blank" rel="noopener">ver no Instagram</a></p>';
     var v = li.querySelector('video'), som = li.querySelector('.tela__som');
     li.querySelector('.tela').addEventListener('click', function () {
       var ligar = v.muted;
