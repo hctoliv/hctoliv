@@ -7,7 +7,7 @@
   });
 
   var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var IG = 'presidenterodrigo';
+  var IG = 'presidenterodrigo', DM = 'citratobarbearia';
 
   /* ---------- data do Diário Oficial ---------- */
   var meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -198,12 +198,12 @@
   document.getElementById('btn-protocolar').addEventListener('click', function () {
     var txt = textoMensagem();
     // abre a aba já no clique (iPhone bloqueia janela aberta depois de promessa)
-    var janela = window.open('https://ig.me/m/' + IG, '_blank', 'noopener');
+    var janela = window.open('https://ig.me/m/' + DM, '_blank', 'noopener');
     copia(txt).then(function (ok) {
       carimba(carimboOficio, oficio); soltaPapel();
-      avisa(ok ? 'Texto copiado. Cole no Direct e envie.' : 'Abra o Direct e mande o texto do ofício.');
+      avisa(ok ? 'Texto copiado. Cole no Direct da Citrato e envie.' : 'Abra o Direct da Citrato e mande o texto do ofício.');
     });
-    if (!janela) setTimeout(function () { location.href = 'https://ig.me/m/' + IG; }, 900);
+    if (!janela) setTimeout(function () { location.href = 'https://ig.me/m/' + DM; }, 900);
   });
   document.getElementById('btn-copiar').addEventListener('click', function () {
     copia(textoMensagem()).then(function (ok) {
@@ -288,7 +288,7 @@
       '<button type="button" class="tela__som" aria-label="Ligar o som">🔇</button>' +
       '<div class="tela__base"><div class="tela__likes"><span>' + fmtViews(r.v) + '<small>views</small></span><span>♥ ' + fmtMil(r.c) + '<small>curtidas</small></span><span>' + fmtMil(r.e) + '<small>envios</small></span></div>' +
       '<p class="tela__leg">' + r.t + '</p></div></div>' +
-      '<p class="cel__leg">' + (r.ig === IG ? 'Presidente' : 'Citrato') + ' · ' + r.d + ' · <a href="https://www.instagram.com/' + r.ig + '/reel/' + r.u + '/" target="_blank" rel="noopener">ver no Instagram</a></p>';
+      '<p class="cel__leg">' + (r.ig === IG ? 'Presidente' : 'Citrato') + ' · ' + r.d + ' · ' + (r.ig === IG ? '<a href="https://www.instagram.com/' + DM + '/" target="_blank" rel="noopener">seguir a Citrato</a>' : '<a href="https://www.instagram.com/' + DM + '/reel/' + r.u + '/" target="_blank" rel="noopener">ver no Instagram</a>') + '</p>';
     var v = li.querySelector('video'), som = li.querySelector('.tela__som');
     li.querySelector('.tela').addEventListener('click', function () {
       var ligar = v.muted;
