@@ -35,8 +35,8 @@
   --line-soft:rgba(201,164,92,.11);
   --line-dark:rgba(16,16,18,.12);
 
-  --display:'Cormorant Garamond','Times New Roman',serif;
-  --sans:'Manrope','Helvetica Neue',Arial,sans-serif;
+  --display:'Poppins','Helvetica Neue',Arial,sans-serif;
+  --sans:'Poppins','Helvetica Neue',Arial,sans-serif;
   --goldgrad:linear-gradient(100deg,var(--gold-lo) 0%,var(--gold) 28%,var(--gold-hi) 52%,var(--gold) 74%,var(--gold-lo) 100%);
 
   --ease:cubic-bezier(.22,1,.36,1);
@@ -830,4 +830,22 @@ h1,h2,h3,h4{font-weight:500;letter-spacing:-.01em}
 @media (max-width:620px){
   .eyebrow{letter-spacing:.2em;font-size:11px}
   .hero__photo{opacity:.7;object-position:30% 50%}
+}
+
+/* Poppins em tudo (pedido do Hector): ajuste de peso e tamanho para a sans */
+h1,h2,h3,h4{font-weight:600;letter-spacing:-.025em}
+.d1{font-size:clamp(42px,7vw,100px);line-height:1;letter-spacing:-.035em}
+.d2{font-size:clamp(32px,4.8vw,68px);line-height:1.05;letter-spacing:-.03em}
+.d3{font-size:clamp(22px,2.4vw,34px);font-weight:500}
+.svc__name{font-size:clamp(22px,3.4vw,46px);font-weight:500;letter-spacing:-.025em}
+.marquee__item{font-weight:400;font-size:clamp(16px,1.6vw,22px)}
+.marca{font-weight:500;font-size:clamp(22px,2.8vw,38px);letter-spacing:-.02em}
+.obra b{font-size:clamp(19px,1.7vw,24px);font-weight:600;letter-spacing:-.02em}
+.stat b{font-size:clamp(36px,3.6vw,54px);font-weight:600;letter-spacing:-.04em}
+.card__num{font-size:56px;font-weight:600}
+.menu>a{font-weight:500;font-size:clamp(28px,7vw,46px)}
+body{font-weight:400;font-size:16.5px}
+@media (max-width:620px){
+  .d1{font-size:clamp(38px,11vw,52px)}
+  .marca{font-size:24px}
 }
