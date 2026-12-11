@@ -665,3 +665,21 @@ h1,h2,h3,h4{letter-spacing:-.02em}
 /* o atributo height da img vencia o aspect-ratio e esticava a foto */
 .casa img,.svc__in img{height:auto}
 .scrollcue{right:calc(var(--gutter) + 72px)}
+
+/* ========== PERGUNTAS FREQUENTES ========== */
+.faq{background:var(--bg-2)}
+.faq__grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,6vw,96px);align-items:start}
+.faq__head{position:sticky;top:calc(var(--header-h) + 32px)}
+.faq__head .lede{margin:18px 0 28px;color:var(--ink-soft)}
+.faq__list{border-top:1px solid var(--line)}
+.faq__item{border-bottom:1px solid var(--line)}
+.faq__item summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 0;font-weight:500;font-size:clamp(17px,1.5vw,20px);line-height:1.35;color:var(--ink)}
+.faq__item summary::-webkit-details-marker{display:none}
+.faq__plus{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:transform .4s var(--ease),background .3s,border-color .3s}
+.faq__plus svg{width:16px;height:16px;stroke:var(--c);stroke-width:2;fill:none}
+.faq__item[open] .faq__plus{transform:rotate(45deg);background:var(--m);border-color:var(--m)}
+.faq__item[open] .faq__plus svg{stroke:var(--k)}
+.faq__item[open] .faq__q{color:var(--c)}
+.faq__item p{margin:0 0 24px;color:var(--ink-soft);max-width:62ch}
+.faq__item summary:hover .faq__q{color:var(--c)}
+@media (max-width:900px){.faq__grid{grid-template-columns:1fr}.faq__head{position:static}}
