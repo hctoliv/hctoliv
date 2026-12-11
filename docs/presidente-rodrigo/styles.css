@@ -622,6 +622,30 @@ h1,h2,h3,.numero__valor,.carimbo,.adesivo,.comissao__num,.rodape__nome{font-weig
 .citrato-num small{font-family:var(--display);font-weight:800;font-size:1.2rem;color:var(--gold)}
 .citrato-num span{display:block;margin-top:4px;font-family:var(--type);font-size:.78rem;color:rgba(246,248,255,.8)}
 @media (min-width:900px){.citrato-num{grid-template-columns:repeat(4,1fr)}.citrato-num b{font-size:3rem}}
+
+/* em cartaz: pôster O Sindicalista */
+.cartaz{position:relative;background:radial-gradient(900px 500px at 30% 40%,rgba(31,123,255,.28),transparent 70%),var(--ink);color:var(--paper);padding:80px 20px 70px;overflow:hidden}
+.cartaz__in{max-width:1100px;margin:0 auto;display:grid;gap:44px;align-items:center}
+.cartaz__moldura{position:relative;width:min(82vw,420px);margin:0 auto;padding:14px;border-radius:18px;background:linear-gradient(160deg,#1a2238,#05070d);box-shadow:0 0 0 2px var(--gold),0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(245,192,46,.18);rotate:-2deg;transition:rotate .5s ease,scale .5s ease}
+.cartaz__moldura:hover{rotate:0deg;scale:1.02}
+.cartaz__moldura img{display:block;width:100%;height:auto;border-radius:8px}
+.cartaz__luzes{position:absolute;inset:4px;border-radius:14px;pointer-events:none;
+  background:
+   radial-gradient(circle,#ffe58a 0 3px,transparent 4px) 0 0/26px 26px repeat-x,
+   radial-gradient(circle,#ffe58a 0 3px,transparent 4px) 0 100%/26px 26px repeat-x,
+   radial-gradient(circle,#ffe58a 0 3px,transparent 4px) 0 0/26px 26px repeat-y,
+   radial-gradient(circle,#ffe58a 0 3px,transparent 4px) 100% 0/26px 26px repeat-y;
+  filter:drop-shadow(0 0 4px #f5c02e);animation:luzes 1.2s steps(2) infinite}
+@keyframes luzes{50%{opacity:.35}}
+.cartaz__fita{position:absolute;right:-14px;bottom:42px;background:var(--gold);color:var(--ink);font-family:var(--display);font-weight:900;font-size:1.15rem;letter-spacing:.06em;text-transform:uppercase;padding:8px 16px;rotate:6deg;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.cartaz__txt h2{font-family:var(--display);font-weight:900;font-size:clamp(3.2rem,11vw,6.4rem);line-height:.9;text-transform:uppercase;margin:6px 0 14px;color:var(--paper)}
+.cartaz__txt .kicker{color:var(--gold)}
+.cartaz__lead{font-size:1.05rem;line-height:1.6;color:rgba(246,248,255,.82);max-width:30em;margin:0 0 20px}
+.cartaz__ficha{list-style:none;margin:0 0 26px;padding:0;border-top:1px dashed rgba(245,192,46,.45)}
+.cartaz__ficha li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed rgba(245,192,46,.45);font-family:var(--type);font-size:.85rem}
+.cartaz__ficha span{color:rgba(246,248,255,.6);text-transform:uppercase;letter-spacing:.08em}
+.cartaz__ficha b{font-weight:500;text-align:right}
+@media (min-width:900px){.cartaz{padding:110px 40px}.cartaz__in{grid-template-columns:auto 1fr;gap:80px}.cartaz__moldura{margin:0}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rev,.barra__col{transform:none!important;opacity:1!important}
