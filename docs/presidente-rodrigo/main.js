@@ -99,7 +99,7 @@
       '<p class="ementa__data">Reel de ' + r.d + '</p>' +
       '<p class="ementa__titulo">' + (r.t ? '“' + r.t + '”' : 'Reel do presidente') + '</p>' +
       '<p class="ementa__meta">' + meta + '</p>' +
-      '<a href="https://www.instagram.com/' + r.ig + '/reel/' + r.u + '/" target="_blank" rel="noopener">Ver o reel no Instagram</a>';
+      '<a href="https://www.instagram.com/' + DM + '/" target="_blank" rel="noopener">Seguir a @citratobarbearia</a>';
   }
   reels.forEach(function (r, i) {
     var li = document.createElement('li');
