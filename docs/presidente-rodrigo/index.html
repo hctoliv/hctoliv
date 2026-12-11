@@ -8,13 +8,13 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d3b2c">
 <meta property="og:title" content="Presidente Rodrigo · Sua marca na pauta do sindicato">
-<meta property="og:description" content="Um reel por dia, 36,2 mil curtidas nos últimos 10. Publis pelo Direct.">
+<meta property="og:description" content="1,39 milhão de views nos últimos 21 reels. Publis pelo Direct.">
 <meta property="og:image" content="img/og.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=2">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Rodrigo Araújo","alternateName":"Presidente Rodrigo","sameAs":["https://www.instagram.com/presidenterodrigo/"],"description":"Criador de humor no Instagram, presidente do quadro Sindicato Internacional do Abate."}
 </script>
@@ -54,7 +54,16 @@
 <main id="inicio">
 
   <!-- DIÁRIO OFICIAL -->
-  <section class="hero">
+  <section class="hero" id="hero">
+    <div class="hero__fundo" aria-hidden="true">
+      <svg class="selo-giro" viewBox="0 0 400 400">
+        <defs><path id="circ" d="M200,200 m-170,0 a170,170 0 1,1 340,0 a170,170 0 1,1 -340,0"/></defs>
+        <text><textPath href="#circ">SINDICATO INTERNACIONAL DO ABATE ★ FUNDADO NA CAIXINHA ★ PUBLIS ABERTAS ★ </textPath></text>
+        <use href="#brasao" x="130" y="118" width="140" height="164"/>
+      </svg>
+      <span class="luz luz--1"></span><span class="luz luz--2"></span>
+    </div>
+
     <div class="hero__folha">
       <div class="masthead">
         <span>Diário Oficial do Sindicato</span>
@@ -65,20 +74,27 @@
       <div class="hero__grid">
         <div class="hero__texto">
           <p class="selo-linha"><span class="ponto"></span> Publis abertas · contato pelo Direct</p>
-          <h1 class="hero__titulo">
-            <span class="linha"><span>O presidente</span></span>
-            <span class="linha"><span>recebe a</span></span>
-            <span class="linha"><span class="destaque">sua marca.</span></span>
+          <h1 class="hero__titulo" aria-label="O presidente recebe a sua marca.">
+            <span class="linha" data-split>O presidente</span>
+            <span class="linha" data-split>recebe a</span>
+            <span class="linha linha--marca"><span class="marca-fundo" aria-hidden="true"></span><span data-split class="destaque">sua marca.</span></span>
           </h1>
-          <p class="hero__lead">Rodrigo Araújo, o <strong>@presidenterodrigo</strong>, posta um reel por dia respondendo a caixinha dos filiados sobre treino, relacionamento e vida de homem. Humor sem rodeio, com comentário lotado.</p>
+          <p class="hero__lead">Rodrigo Araújo, o <strong>@presidenterodrigo</strong>, posta quase um reel por dia respondendo a caixinha dos filiados sobre treino, relacionamento e vida de homem. Humor sem rodeio, com comentário lotado.</p>
           <div class="hero__acoes">
             <a class="btn btn--carimbo" href="#requerimento">Protocolar publi</a>
-            <a class="btn btn--linha" href="#ata">Ler a ata</a>
+            <a class="btn btn--linha" href="#plenario">Ver os reels</a>
           </div>
         </div>
 
-        <div class="carteira-wrap">
-          <article class="carteira" aria-label="Carteira funcional do presidente">
+        <div class="mesa" id="mesa">
+          <div class="mesa__papel mesa__papel--oficio" data-prof="0.6" aria-hidden="true">
+            <p class="mp__cab">Ofício nº 0001/2026</p>
+            <p>Ao Excelentíssimo Presidente,</p>
+            <p>Solicitamos espaço na pauta de amanhã para apresentar nossa marca aos filiados.</p>
+            <span class="mp__ass">Sua marca</span>
+          </div>
+          <article class="carteira" data-prof="1.2" aria-label="Carteira funcional do presidente">
+            <span class="carteira__brilho" aria-hidden="true"></span>
             <div class="carteira__topo">
               <svg class="carteira__brasao"><use href="#brasao"/></svg>
               <div>
@@ -87,15 +103,12 @@
               </div>
             </div>
             <div class="carteira__corpo">
-              <div class="carteira__foto" aria-hidden="true">
-                <span>3x4</span>
-                <svg viewBox="0 0 60 70"><circle cx="30" cy="24" r="14"/><path d="M4 70 C6 48 18 42 30 42 C42 42 54 48 56 70Z"/></svg>
-              </div>
+              <div class="carteira__foto"><img src="img/presidente-3x4.jpg" alt="Rodrigo Araújo" width="300" height="400"></div>
               <dl class="carteira__dados">
                 <div><dt>Nome</dt><dd>Rodrigo Araújo</dd></div>
                 <div><dt>Cargo</dt><dd>Presidente</dd></div>
                 <div><dt>Matrícula</dt><dd>@presidenterodrigo</dd></div>
-                <div><dt>Filiados</dt><dd><span data-count="9196">9.196</span></dd></div>
+                <div><dt>Filiados</dt><dd><span data-count="9210">9.210</span></dd></div>
               </dl>
             </div>
             <div class="carteira__rodape">
@@ -104,21 +117,44 @@
             </div>
             <span class="carimbo carimbo--hero" aria-hidden="true">Em exercício</span>
           </article>
+          <div class="mesa__cel" data-prof="1.8">
+            <div class="tela tela--mini"><video src="video/Dgs6zktTAMH.mp4" poster="video/Dgs6zktTAMH.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Reel do presidente no treino"></video><span class="tela__ao-vivo">● No ar</span></div>
+          </div>
+          <span class="adesivo adesivo--1" data-prof="2">336 mil<small>views num reel</small></span>
+          <span class="adesivo adesivo--2" data-prof="1.6">51 mil<small>envios num vídeo</small></span>
+          <span class="adesivo adesivo--3" data-prof="2.4">Voto: sim</span>
+          <span class="clipe" data-prof="1.2" aria-hidden="true"></span>
         </div>
       </div>
+      <a class="rolar" href="#plenario" aria-label="Descer"><span></span></a>
     </div>
+  </section>
 
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker__trilho">
-        <span>Urgente</span><span>Presidente responde a caixinha todo dia</span>
-        <span>Urgente</span><span>21,9 mil curtidas num reel só</span>
-        <span>Urgente</span><span>252 comentários discutindo qual esporte é o mais suspeito</span>
-        <span>Urgente</span><span>Publis abertas pelo Direct</span>
-        <span>Urgente</span><span>Presidente responde a caixinha todo dia</span>
-        <span>Urgente</span><span>21,9 mil curtidas num reel só</span>
-        <span>Urgente</span><span>252 comentários discutindo qual esporte é o mais suspeito</span>
-        <span>Urgente</span><span>Publis abertas pelo Direct</span>
-      </div>
+  <div class="fitas" aria-hidden="true">
+    <div class="fita fita--a"><div class="fita__trilho">
+      <span>Urgente</span><b>Presidente responde a caixinha todo dia</b><span>Urgente</span><b>336 mil views num reel só</b><span>Urgente</span><b>51,4 mil envios no direct num vídeo</b><span>Urgente</span><b>Publis abertas pelo Direct</b>
+      <span>Urgente</span><b>Presidente responde a caixinha todo dia</b><span>Urgente</span><b>336 mil views num reel só</b><span>Urgente</span><b>51,4 mil envios no direct num vídeo</b><span>Urgente</span><b>Publis abertas pelo Direct</b>
+    </div></div>
+    <div class="fita fita--b"><div class="fita__trilho">
+      <i>Publi aprovada</i><i>★</i><i>Voto sim</i><i>★</i><i>Pauta aberta</i><i>★</i><i>Publi aprovada</i><i>★</i><i>Voto sim</i><i>★</i><i>Pauta aberta</i><i>★</i>
+      <i>Publi aprovada</i><i>★</i><i>Voto sim</i><i>★</i><i>Pauta aberta</i><i>★</i><i>Publi aprovada</i><i>★</i><i>Voto sim</i><i>★</i><i>Pauta aberta</i><i>★</i>
+    </div></div>
+  </div>
+
+  <!-- PLENÁRIO -->
+  <section class="plenario" id="plenario">
+    <div class="secao-cab secao-cab--claro">
+      <p class="kicker" data-type>Sessão plenária</p>
+      <h2>Os reels que lotaram o plenário</h2>
+      <p class="secao-cab__sub">Os vídeos de verdade, do jeito que rodaram. Arraste para o lado e toque para ligar o som.</p>
+    </div>
+    <div class="palco" id="palco">
+      <ol class="celulares" id="celulares"></ol>
+    </div>
+    <div class="palco__nav">
+      <button type="button" class="seta" id="seta-ant" aria-label="Reel anterior">←</button>
+      <div class="pontos" id="pontos"></div>
+      <button type="button" class="seta" id="seta-prox" aria-label="Próximo reel">→</button>
     </div>
   </section>
 
@@ -129,45 +165,45 @@
         <svg class="doc__brasao"><use href="#brasao"/></svg>
         <div>
           <p class="doc__org">Sindicato Internacional do Abate · Secretaria de Números</p>
-          <h2 class="doc__titulo">Ata da assembleia: os últimos 10 reels</h2>
-          <p class="doc__sub">Período de 1 a 10 de dezembro de 2026. Dados públicos do perfil, contados em 11/12/2026.</p>
+          <h2 class="doc__titulo">Ata da assembleia: os últimos 21 reels</h2>
+          <p class="doc__sub">Os 21 reels mais recentes do perfil, de novembro a 10 de dezembro de 2026. Números do Instagram em 11/12/2026.</p>
         </div>
       </header>
 
       <div class="numeros">
         <div class="numero">
-          <p class="numero__valor"><span data-count="36200" data-fmt="mil">36,2</span><small>mil</small></p>
-          <p class="numero__rotulo">curtidas somadas em 10 reels</p>
+          <p class="numero__valor"><span data-count="1390" data-fmt="mi">1,39</span><small>mi</small></p>
+          <p class="numero__rotulo">views somadas em 21 reels</p>
         </div>
         <div class="numero">
-          <p class="numero__valor"><span data-count="3620" data-fmt="mil">3,6</span><small>mil</small></p>
-          <p class="numero__rotulo">curtidas em média por reel</p>
+          <p class="numero__valor"><span data-count="66">66</span><small>mil</small></p>
+          <p class="numero__rotulo">views em média por reel</p>
         </div>
         <div class="numero">
-          <p class="numero__valor"><span data-count="776">776</span></p>
-          <p class="numero__rotulo">comentários no período</p>
+          <p class="numero__valor"><span data-count="336">336</span><small>mil</small></p>
+          <p class="numero__rotulo">views no maior reel</p>
         </div>
         <div class="numero">
-          <p class="numero__valor"><span data-count="10">10</span><small>/10</small></p>
-          <p class="numero__rotulo">reels em 10 dias. Um por dia.</p>
+          <p class="numero__valor"><span data-count="7">7</span><small>/21</small></p>
+          <p class="numero__rotulo">reels passaram de 50 mil views</p>
         </div>
       </div>
 
       <div class="parecer">
-        <p class="parecer__tag">Parecer da secretaria</p>
-        <p>Com <strong>9.196 seguidores</strong>, o presidente tira em média <strong>3,6 mil curtidas por reel</strong>. A conta não fecha só com quem já segue: o vídeo roda pra fora do perfil. A mediana fica em 1,4 mil, e o reel de 8 de dezembro passou de 21,9 mil.</p>
+        <p class="parecer__tag">Parecer da secretaria</p><svg class="risco" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 14 C60 4 120 18 180 8 S270 6 298 12"/></svg>
+        <p>Com <strong>9.210 seguidores</strong>, a mediana dos reels é de <strong>30,6 mil views</strong>, mais de três vezes o tamanho do perfil. O vídeo roda pra fora da bolha. E o público não só assiste, manda pros amigos: um único reel teve <strong>51,4 mil envios</strong>.</p>
       </div>
 
       <div class="grafico">
         <div class="grafico__cab">
-          <h3>Curtidas por reel</h3>
+          <h3>Views por reel</h3>
           <p>Toque numa barra para ler a ementa.</p>
         </div>
-        <ol class="barras" id="barras"></ol>
+        <div class="barras-wrap"><ol class="barras" id="barras"></ol><p class="caneta caneta--topo" aria-hidden="true">esse aqui explodiu ↓</p></div>
         <div class="ementa" id="ementa" aria-live="polite"></div>
       </div>
 
-      <p class="doc__nota">Alcance, views e público (idade, cidade) saem dos insights do Instagram. O presidente manda os prints no Direct para quem pedir.</p>
+      <p class="doc__nota">Views, curtidas e envios como aparecem no Instagram. Público (idade, cidade, gênero) o presidente manda em print no Direct.</p>
       <span class="carimbo carimbo--doc" aria-hidden="true">Conferido</span>
     </div>
   </section>
@@ -175,7 +211,7 @@
   <!-- PAUTA -->
   <section class="pauta" id="pauta">
     <div class="secao-cab">
-      <p class="kicker">Pauta permanente</p>
+      <p class="kicker" data-type>Pauta permanente</p>
       <h2>O que o sindicato discute todo dia</h2>
     </div>
     <div class="comissoes">
@@ -192,7 +228,7 @@
       <article class="comissao">
         <span class="comissao__num">03</span>
         <h3>Assembleias em collab</h3>
-        <p>Vídeos em parceria com outros perfis, como @conan502026. O reel de 21,9 mil curtidas saiu de uma dessas.</p>
+        <p>Vídeos em parceria com outros perfis. O de 336 mil views foi com @conan502026, e o Matheus Nachtergaele entrou na brincadeira e comentou.</p>
       </article>
       <article class="comissao">
         <span class="comissao__num">04</span>
@@ -206,7 +242,7 @@
   <!-- MARCA NA PAUTA -->
   <section class="nicho" id="nicho">
     <div class="secao-cab secao-cab--claro">
-      <p class="kicker">Projeto de lei</p>
+      <p class="kicker" data-type>Projeto de lei</p>
       <h2>Como a sua marca entra na pauta</h2>
       <p class="secao-cab__sub">Escolha o ramo da marca e veja a ideia de publi no formato do sindicato.</p>
     </div>
@@ -223,7 +259,7 @@
   <!-- FORMATOS -->
   <section class="formatos" id="formatos">
     <div class="secao-cab">
-      <p class="kicker">Tabela de tarifas</p>
+      <p class="kicker" data-type>Tabela de tarifas</p>
       <h2>Formatos de publi</h2>
     </div>
     <div class="tarifas">
@@ -257,7 +293,7 @@
   <!-- REQUERIMENTO -->
   <section class="requerimento" id="requerimento">
     <div class="secao-cab secao-cab--claro">
-      <p class="kicker">Protocolo</p>
+      <p class="kicker" data-type>Protocolo</p>
       <h2>Requerimento de publi</h2>
       <p class="secao-cab__sub">Preencha, o ofício sai pronto. Você copia e manda no Direct do presidente.</p>
     </div>
@@ -308,7 +344,11 @@
 </main>
 
 <footer class="rodape">
-  <svg class="rodape__brasao"><use href="#brasao"/></svg>
+  <svg class="selo-giro selo-giro--rodape" viewBox="0 0 400 400" aria-hidden="true">
+    <defs><path id="circ2" d="M200,200 m-170,0 a170,170 0 1,1 340,0 a170,170 0 1,1 -340,0"/></defs>
+    <text><textPath href="#circ2">PRESIDENTE RODRIGO ★ SINDICATO INTERNACIONAL DO ABATE ★ PUBLIS PELO DIRECT ★ </textPath></text>
+    <use href="#brasao" x="130" y="118" width="140" height="164"/>
+  </svg>
   <p class="rodape__nome">Presidente Rodrigo</p>
   <p><a href="https://www.instagram.com/presidenterodrigo/" target="_blank" rel="noopener">@presidenterodrigo no Instagram</a></p>
   <p class="rodape__aviso">O Sindicato Internacional do Abate é um quadro de humor do perfil. Não é entidade sindical.</p>
@@ -316,7 +356,8 @@
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
+<div class="confete" id="confete" aria-hidden="true"></div>
 
-<script src="main.js?v=1"></script>
+<script src="main.js?v=2"></script>
 </body>
 </html>
