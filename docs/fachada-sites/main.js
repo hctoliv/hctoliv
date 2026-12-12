@@ -5,7 +5,7 @@ const WA = "5511900000000"; // [PREENCHER] WhatsApp da agência
 const MSGS = {
   topo: "Oi! Vi o site da Fachada e quero saber do site por assinatura.",
   teste: "Oi! Quero começar meus 7 dias grátis de site.",
-  plano: "Oi! Quero o plano de R$ 250/mês com 7 dias grátis.",
+  plano: "Oi! Quero o plano de R$ 200/mês com 7 dias grátis.",
   proximo: "Oi! Quero que o meu negócio seja o próximo site de vocês.",
   nicho: "Oi! Queria saber o que entra no site para o meu tipo de negócio.",
   direto: "Oi! Quero um site para o meu negócio.",
@@ -56,7 +56,7 @@ const obsPreco = new IntersectionObserver(([e]) => {
   const ini = performance.now();
   const passo = (t) => {
     const p = Math.min(1, (t - ini) / 900);
-    preco.textContent = Math.round(250 * (1 - Math.pow(1 - p, 3)));
+    preco.textContent = Math.round(200 * (1 - Math.pow(1 - p, 3)));
     if (p < 1) requestAnimationFrame(passo);
   };
   requestAnimationFrame(passo);
