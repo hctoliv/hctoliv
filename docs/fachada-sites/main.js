@@ -29,16 +29,20 @@ document.querySelectorAll(".js-zap").forEach((a) => {
 
 /* aviso do topo */
 const aviso = document.getElementById("aviso");
-document.getElementById("avisoX").addEventListener("click", () => aviso.classList.add("fechado"));
+const avisoX = document.getElementById("avisoX");
+if (aviso && avisoX) avisoX.addEventListener("click", () => aviso.classList.add("fechado"));
 
 /* topo e WhatsApp flutuante */
 const topo = document.getElementById("topo");
 const flutua = document.querySelector(".zap-flutua");
 let formVisivel = false;
+const contatoEl = document.getElementById("contato");
 const obsForm = new IntersectionObserver(([e]) => { formVisivel = e.isIntersecting; aoRolar(); }, { threshold: 0.1 });
-obsForm.observe(document.getElementById("contato"));
+if (contatoEl) obsForm.observe(contatoEl);
+const barra = document.getElementById("progresso");
 function aoRolar() {
   const y = window.scrollY;
+  if (barra) { const tot = document.documentElement.scrollHeight - window.innerHeight; barra.style.transform = `scaleX(${tot > 0 ? Math.min(1, y / tot) : 0})`; }
   topo.classList.toggle("rolou", y > 40);
   flutua.classList.toggle("mostra", y > window.innerHeight * 0.7 && !formVisivel);
 }
@@ -46,7 +50,7 @@ window.addEventListener("scroll", aoRolar, { passive: true });
 aoRolar();
 
 /* revelar ao rolar */
-const alvos = document.querySelectorAll(".sec-topo, .item, .nicho, .etapa, .plano, .passo, .b-card, .cta-card, .faq, .form");
+const alvos = document.querySelectorAll(".sec-topo, .item, .nicho, .etapa, .plano, .busca, .calc, .garantia, .prova-faixa a, .passo, .b-card, .cta-card, .faq, .form");
 const obsRevela = new IntersectionObserver((itens) => {
   itens.forEach((it) => { if (it.isIntersecting) { it.target.classList.add("visto"); obsRevela.unobserve(it.target); } });
 }, { threshold: 0.1, rootMargin: "0px 0px -5% 0px" });
@@ -54,6 +58,7 @@ alvos.forEach((el, i) => { el.classList.add("sobe"); el.style.transitionDelay = 
 
 /* preço contando */
 const preco = document.getElementById("preco");
+if (preco) {
 const obsPreco = new IntersectionObserver(([e]) => {
   if (!e.isIntersecting) return;
   obsPreco.disconnect();
@@ -66,9 +71,39 @@ const obsPreco = new IntersectionObserver(([e]) => {
   requestAnimationFrame(passo);
 }, { threshold: 0.5 });
 obsPreco.observe(preco);
+}
+
+/* busca simulada: troca o tipo de negócio */
+const termo = document.getElementById("buscaTermo");
+document.querySelectorAll(".chip[data-n]").forEach((c) => c.addEventListener("click", () => {
+  document.querySelectorAll(".chip[data-n]").forEach((x) => x.classList.toggle("on", x === c));
+  if (termo) termo.textContent = `${c.dataset.n} no tatuapé`;
+}));
+
+/* calculadora */
+const iT = document.getElementById("iTicket"), iS = document.getElementById("iSemana");
+if (iT && iS) {
+  const brl = (v) => "R$ " + Math.round(v).toLocaleString("pt-BR");
+  const calcula = () => {
+    const t = Number(iT.value), sem = Number(iS.value);
+    document.getElementById("oTicket").textContent = brl(t);
+    document.getElementById("oSemana").textContent = sem;
+    document.getElementById("oMes").textContent = brl(t * sem * 4.3);
+    const n = Math.ceil(200 / t);
+    document.getElementById("oPaga").textContent = n === 1 ? "1 cliente" : `${n} clientes`;
+  };
+  iT.addEventListener("input", calcula); iS.addEventListener("input", calcula); calcula();
+}
+
+/* filtro da página de prévias */
+document.querySelectorAll(".chip[data-f]").forEach((c) => c.addEventListener("click", () => {
+  document.querySelectorAll(".chip[data-f]").forEach((x) => x.classList.toggle("on", x === c));
+  document.querySelectorAll(".item[data-tipo]").forEach((it) => it.classList.toggle("oculto", c.dataset.f !== "todos" && !it.dataset.tipo.includes(c.dataset.f)));
+}));
 
 /* formulário vira mensagem no WhatsApp */
-document.getElementById("form").addEventListener("submit", (e) => {
+const formEl = document.getElementById("form");
+if (formEl) formEl.addEventListener("submit", (e) => {
   e.preventDefault();
   const f = new FormData(e.target);
   const nome = (f.get("nome") || "").trim();
@@ -88,7 +123,7 @@ document.getElementById("ano").textContent = new Date().getFullYear();
 /* tinta animada do topo (WebGL). Sem WebGL, fica o degradê do CSS. */
 const cv = document.getElementById("tinta");
 const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const gl = cv.getContext("webgl", { antialias: false, premultipliedAlpha: false });
+const gl = cv && cv.getContext("webgl", { antialias: false, premultipliedAlpha: false });
 if (gl) {
   const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   const fs = `precision mediump float;
