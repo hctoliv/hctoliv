@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Click Engenharia | Reformas de alto padrão e engenharia civil no Rio de Janeiro</title>
+<title>Click Engenharia | Reformas, obras e manutenção predial no Rio de Janeiro</title>
 <meta name="description" content="Engenharia civil no Rio de Janeiro e Niterói: reformas de alto padrão, obras, manutenção predial, autovistoria e laudos com ART. Orçamento item a item, cronograma e relatório diário da obra.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1c120c">
@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">
 {
@@ -62,375 +62,294 @@
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
-<div class="loader" id="loader" aria-hidden="true">
-  <svg class="loader-mark" viewBox="0 0 64 64"><use href="#mark"/></svg>
-  <span class="loader-txt mono">carregando a obra<span class="loader-dots"></span></span>
-</div>
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="mark" viewBox="0 0 64 64">
-      <path class="gear" fill="currentColor" d="M35.2 49.3A20 20 0 1 1 49.7 33.5L42.3 32.2A12.5 12.5 0 1 0 33.2 42.1ZM30.8 49.4L28.8 56.2L22.2 55.0L22.6 48.0ZM16.8 44.3L10.6 47.7L6.8 42.2L12.0 37.5ZM10.6 30.8L3.8 28.8L5.0 22.2L12.0 22.6ZM15.7 16.8L12.3 10.6L17.8 6.8L22.5 12.0ZM29.2 10.6L31.2 3.8L37.8 5.0L37.4 12.0ZM43.2 15.7L49.4 12.3L53.2 17.8L48.0 22.5Z"/>
-      <path class="cursor" fill="currentColor" d="M33 31L33 57L39.5 51L44 61L48.5 59L44 49.5L53 49.5Z"/>
+      <path fill="currentColor" d="M35.2 49.3A20 20 0 1 1 49.7 33.5L42.3 32.2A12.5 12.5 0 1 0 33.2 42.1ZM30.8 49.4L28.8 56.2L22.2 55.0L22.6 48.0ZM16.8 44.3L10.6 47.7L6.8 42.2L12.0 37.5ZM10.6 30.8L3.8 28.8L5.0 22.2L12.0 22.6ZM15.7 16.8L12.3 10.6L17.8 6.8L22.5 12.0ZM29.2 10.6L31.2 3.8L37.8 5.0L37.4 12.0ZM43.2 15.7L49.4 12.3L53.2 17.8L48.0 22.5Z"/>
+      <path fill="currentColor" d="M33 31L33 57L39.5 51L44 61L48.5 59L44 49.5L53 49.5Z"/>
     </symbol>
+    <symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="seta" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
 
-<header class="topo" id="topo">
-  <a href="#inicio" class="marca" aria-label="Click Engenharia, voltar ao início">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg>
-    <span><b>CLICK</b><small>ENGENHARIA</small></span>
-  </a>
-  <nav class="menu" id="menu" aria-label="Seções">
-    <a href="#raio-x">Método</a>
-    <a href="#obras">Obras</a>
-    <a href="#servicos">Serviços</a>
-    <a href="#painel">Relatório</a>
-    <a href="#condominios">Condomínios</a>
-    <a href="#visita">Contato</a>
-  </nav>
-  <a class="btn btn-ouro btn-sm topo-cta" href="#visita">Pedir visita</a>
-  <button class="burguer" id="burguer" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+<div class="barra-topo">
+  <a href="https://wa.me/5521976476288" target="_blank" rel="noopener">(21) 97647-6288</a>
+  <nav aria-label="Redes"><a href="https://www.instagram.com/engenharia.click/" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/5521976476288" target="_blank" rel="noopener">WhatsApp</a></nav>
+</div>
+
+<header class="cabecalho" id="cabecalho">
+  <div class="pilula">
+    <a href="#inicio" class="marca" aria-label="Click Engenharia, voltar ao início">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg>
+      <span><b>CLICK</b><small>ENGENHARIA</small></span>
+    </a>
+    <nav class="nav" aria-label="Seções">
+      <a href="#obras">Obras</a>
+      <a href="#entregas">O que você recebe</a>
+      <a href="#processo">Como funciona</a>
+      <a href="#condominios">Condomínios</a>
+      <a href="#duvidas">Dúvidas</a>
+      <a href="#contato">Contato</a>
+    </nav>
+    <a class="btn btn-ouro btn-p cab-cta" href="https://wa.me/5521976476288?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20pedir%20uma%20visita%20t%C3%A9cnica." target="_blank" rel="noopener">Pedir visita pelo WhatsApp</a>
+    <button class="btn-menu" id="btn-menu" aria-expanded="false" aria-controls="gaveta">Menu</button>
+  </div>
 </header>
+
+<div class="gaveta" id="gaveta" hidden>
+  <nav aria-label="Menu">
+    <a href="#obras">Obras</a>
+    <a href="#entregas">O que você recebe</a>
+    <a href="#processo">Como funciona</a>
+    <a href="#condominios">Condomínios</a>
+    <a href="#duvidas">Dúvidas</a>
+    <a href="#contato">Contato</a>
+  </nav>
+  <a class="btn btn-ouro" href="https://wa.me/5521976476288?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20pedir%20uma%20visita%20t%C3%A9cnica." target="_blank" rel="noopener">Pedir visita pelo WhatsApp</a>
+</div>
 
 <main id="conteudo">
 
-<!-- HERO -->
 <section class="hero" id="inicio">
-  <svg class="planta" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <g class="planta-linhas">
-      <path d="M80 80H720V520H80Z"/>
-      <path d="M80 300H360M360 80V230M360 270V520M360 300H500M560 300H720M500 300V520"/>
-      <path d="M360 230a40 40 0 0 1 40 40M500 360a40 40 0 0 1 40-40"/>
-      <path d="M120 120h180v120h-180z" class="fina"/>
-      <path d="M560 360h120v120h-120z" class="fina"/>
-      <path d="M600 120c40 0 60 30 60 60s-20 60-60 60-60-30-60-60 20-60 60-60z" class="fina"/>
-      <path d="M80 40H720M80 32v16M720 32v16M40 80V520M32 80h16M32 520h16" class="cota"/>
-    </g>
-    <text x="400" y="28" class="cota-txt">8,40 m</text>
-    <text x="18" y="305" class="cota-txt" transform="rotate(-90 18 305)">5,80 m</text>
-    <text x="200" y="420" class="amb-txt">SALA</text>
-    <text x="420" y="420" class="amb-txt">BANHO</text>
-    <text x="600" y="270" class="amb-txt">COZINHA</text>
-    <text x="180" y="190" class="amb-txt">QUARTO</text>
-  </svg>
-  <div class="hero-grid">
-    <div class="hero-txt">
-      <p class="eyebrow mono"><span class="pulso"></span> Engenharia civil · Rio de Janeiro e Niterói</p>
-      <h1><span class="lin"><span>Sua obra <em>à vista</em>,</span></span><span class="lin"><span>do primeiro tijolo</span></span><span class="lin"><span>à chave na mão.</span></span></h1>
-      <p class="lead">Reformas de alto padrão, obras, manutenção predial e laudos. Orçamento item a item antes de começar e um relatório de cada dia de obra no seu WhatsApp.</p>
-      <div class="hero-ctas">
-        <a class="btn btn-ouro" href="#visita">Pedir visita técnica</a>
-        <a class="btn btn-linha" href="#obras">Ver obras reais</a>
-      </div>
-      <ul class="selos">
-        <li><b>5,0</b><span>no Google<br>(9 avaliações)</span></li>
-        <li><b>ART</b><span>em toda<br>reforma</span></li>
-        <li><b>RDO</b><span>relatório<br>diário</span></li>
-      </ul>
-    </div>
-    <div class="hero-foto">
-      <figure class="moldura">
-        <img src="img/equipe-uniforme.webp" alt="Profissional da Click Engenharia de uniforme marrom carregando um saco de material na obra" width="860" height="840" fetchpriority="high">
-      </figure>
-      <div class="rdo-card" aria-label="Exemplo de relatório diário de obra">
-        <p class="mono rdo-tit">RDO · hoje <span class="ao-vivo">ao vivo</span></p>
-        <div class="rdo-nums">
-          <div><b data-conta="7">0</b><span>pessoas na obra</span></div>
-          <div><b data-conta="7">0</b><span>frentes andando</span></div>
-          <div><b class="verde">0h</b><span>parado por chuva</span></div>
-          <div><b class="ferrugem" data-conta="8">0</b><span>pendências abertas</span></div>
-        </div>
-      </div>
+  <img class="hero-bg" src="img/obra-cobertura.webp" alt="" width="1316" height="807" fetchpriority="high">
+  <div class="hero-conteudo">
+    <p class="sobre">Engenharia civil · Rio de Janeiro e Niterói</p>
+    <h1>Reformas e obras com engenheiro perto, do orçamento à entrega</h1>
+    <p class="hero-sub">Reformas residenciais de alto padrão, obras, manutenção predial e laudos com ART. Orçamento item a item antes de começar e relatório de cada dia de obra.</p>
+    <div class="ctas">
+      <a class="btn btn-ouro" href="https://wa.me/5521976476288?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20pedir%20uma%20visita%20t%C3%A9cnica." target="_blank" rel="noopener">Pedir visita pelo WhatsApp</a>
+      <a class="btn btn-vidro" href="#obras">Ver obras realizadas</a>
     </div>
   </div>
-  <a class="rolar mono" href="#raio-x">role para abrir a parede ↓</a>
+  <p class="hero-nota">Fotos reais de obras da Click</p>
 </section>
+<p class="faixa-local">Reformas, obras e manutenção predial no Rio de Janeiro e em Niterói</p>
 
-<!-- FAIXA -->
-<div class="faixa" aria-hidden="true">
-  <div class="faixa-trilho">
-    <span>Reformas de alto padrão</span><i>✦</i><span>Obras</span><i>✦</i><span>Manutenção predial</span><i>✦</i><span>Autovistoria</span><i>✦</i><span>Impermeabilização</span><i>✦</i><span>Laudos e ART</span><i>✦</i><span>NBR 16280</span><i>✦</i>
-    <span>Reformas de alto padrão</span><i>✦</i><span>Obras</span><i>✦</i><span>Manutenção predial</span><i>✦</i><span>Autovistoria</span><i>✦</i><span>Impermeabilização</span><i>✦</i><span>Laudos e ART</span><i>✦</i><span>NBR 16280</span><i>✦</i>
+<section class="numeros" aria-labelledby="num-tit">
+  <div class="cab">
+    <p class="sobre">Experiência em obra</p>
+    <h2 id="num-tit">Números da Click Engenharia</h2>
+    <p class="sub">Obras entregues, gestão feita pela própria equipe e avaliação máxima de quem já reformou com a Click.</p>
   </div>
-</div>
-
-<!-- RAIO-X -->
-<section class="raiox" id="raio-x" aria-labelledby="raiox-tit">
-  <div class="raiox-sticky">
-    <div class="raiox-txt">
-      <p class="eyebrow mono">Raio-x de uma reforma</p>
-      <h2 id="raiox-tit">O que fica escondido também precisa ser bem feito.</h2>
-      <ol class="camadas" id="camadas">
-        <li class="ativa"><span class="mono">01</span><div><figure class="camada-foto"><img src="img/planta-banheiro.webp" alt="Planta do banheiro colada na parede da obra, ao lado do azulejo antigo" loading="lazy"></figure><b>Projeto na parede</b><p>A planta fica colada na obra. Cada ponto de água, luz e esgoto tem lugar marcado antes da primeira marretada.</p></div></li>
-        <li><span class="mono">02</span><div><figure class="camada-foto"><img src="img/alvenaria.webp" alt="Profissional assentando tijolos sobre a verga de uma janela" loading="lazy"></figure><b>Alvenaria no prumo</b><p>Vergas, vãos e paredes conferidos com nível e trena. Equipe fixa, sem rodízio de mão de obra.</p></div></li>
-        <li><span class="mono">03</span><div><figure class="camada-foto"><img src="img/teste-hidraulico.webp" alt="Parede aberta com tubulação hidráulica exposta para teste antes de fechar" loading="lazy"></figure><b>Teste antes de fechar</b><p>A hidráulica é testada sob pressão antes do revestimento. Um teste simples evita vazamento, infiltração no vizinho e quebra de piso novo.</p></div></li>
-        <li><span class="mono">04</span><div><figure class="camada-foto"><img src="img/botafogo-sala.webp" alt="Sala de estar e jantar pronta após pintura" loading="lazy"></figure><b>Acabamento entregue</b><p>Pintura com preparo, revestimento alinhado e vistoria final com você. Pendência zerada e chave na mão.</p></div></li>
-      </ol>
-    </div>
-    <div class="raiox-visor" aria-hidden="true">
-      <div class="visor-camada" style="--i:0"><img src="img/planta-banheiro.webp" alt="" loading="lazy"></div>
-      <div class="visor-camada" style="--i:1"><img src="img/alvenaria.webp" alt="" loading="lazy"></div>
-      <div class="visor-camada" style="--i:2"><img src="img/teste-hidraulico.webp" alt="" loading="lazy"></div>
-      <div class="visor-camada" style="--i:3"><img src="img/botafogo-sala.webp" alt="" loading="lazy"></div>
-      <div class="visor-hud mono"><span id="hud-etapa">ETAPA 01/04</span><span id="hud-pct">0%</span></div>
-      <div class="visor-barra"><i id="visor-barra"></i></div>
-      <span class="mira" aria-hidden="true"></span>
-    </div>
+  <div class="num-grid">
+    <div class="num"><b>+<span data-n="30">30</span></b><span>obras entregues</span></div>
+    <div class="num"><b>+<span data-n="5">5</span></b><span>anos de experiência</span></div>
+    <div class="num"><b><span data-n="100">100</span><small>%</small></b><span>gestão própria</span></div>
+    <div class="num"><b>5,0</b><span>nota no Google</span></div>
   </div>
 </section>
 
-<!-- OBRAS -->
 <section class="obras" id="obras" aria-labelledby="obras-tit">
   <div class="cab">
-    <p class="eyebrow mono">Obras reais · fotos da própria Click</p>
-    <h2 id="obras-tit">Uma sala vazia. Três ambientes de trabalho.</h2>
-    <p class="sub">Centro de Niterói. Divisórias em drywall, iluminação, marcenaria e ripado de madeira para uma equipe trabalhar com foco e organização.</p>
+    <p class="sobre">Obras realizadas</p>
+    <h2 id="obras-tit">Reformas e obras de diferentes tamanhos</h2>
+    <p class="sub">Trabalhos reais da Click, com as fotos tiradas na própria obra.</p>
   </div>
-  <div class="caso">
-    <div class="caso-visor" id="caso-visor">
-      <img class="caso-img ativa" data-etapa="antes" src="img/niteroi-antes.webp" alt="Antes: sala comercial vazia com mesas antigas no Centro de Niterói" loading="lazy" width="936" height="1040">
-      <img class="caso-img" data-etapa="durante" src="img/niteroi-durante.webp" alt="Durante: estrutura de drywall montada para dividir os ambientes" loading="lazy" width="936" height="1040">
-      <img class="caso-img" data-etapa="depois" src="img/niteroi-depois.webp" alt="Depois: escritório pronto com estante de madeira e metal, iluminação nova e ripado" loading="lazy" width="1016" height="1040">
-      <span class="caso-selo mono" id="caso-selo">ANTES</span>
+  <div class="carrossel">
+    <div class="trilho" id="trilho" tabindex="0" aria-label="Obras realizadas">
+      <article class="obra">
+        <div class="obra-foto"><img src="img/niteroi-depois.webp" alt="Escritório pronto no Centro de Niterói, com estante de madeira e ripado" loading="lazy" width="1016" height="1040"><button class="obra-btn" data-abrir="niteroi">Ver antes e depois</button></div>
+        <div class="obra-txt">
+          <p class="rotulo">Obra realizada</p>
+          <h3>Sala comercial</h3><p class="tipo">Comercial · Centro de Niterói</p>
+          <p class="desc">Uma sala vazia virou três ambientes de trabalho, com divisórias em drywall, iluminação nova e marcenaria.</p>
+          <ul class="ficha"><li><b>3</b><span>ambientes</span></li><li><b>Drywall</b><span>divisórias</span></li><li><b>LED</b><span>iluminação</span></li></ul>
+          <p class="resultado"><b>Resultado:</b> espaço organizado para a equipe trabalhar com foco e conforto.</p>
+        </div>
+      </article>
+      <article class="obra">
+        <div class="obra-foto"><img src="img/botafogo-sala.webp" alt="Sala de estar e jantar pintada em Botafogo" loading="lazy" width="760" height="977"><button class="obra-btn" data-abrir="botafogo">Ver fotos</button></div>
+        <div class="obra-txt">
+          <p class="rotulo">Obra realizada</p>
+          <h3>Pintura residencial</h3><p class="tipo">Residencial · Botafogo</p>
+          <p class="desc">Pintura de sala e quartos com preparo de parede, proteção dos móveis e acabamento limpo.</p>
+          <ul class="ficha"><li><b>Sala</b><span>e jantar</span></li><li><b>Quarto</b><span>cor nova</span></li><li><b>Preparo</b><span>de parede</span></li></ul>
+          <p class="resultado"><b>Resultado:</b> casa com cara nova sem obra pesada.</p>
+        </div>
+      </article>
+      <article class="obra">
+        <div class="obra-foto"><img src="img/concretagem-terraco.webp" alt="Laje de terraço preparada para concretagem" loading="lazy" width="900" height="470"><button class="obra-btn" data-abrir="concretagem">Ver fotos</button></div>
+        <div class="obra-txt">
+          <p class="rotulo">Bastidores</p>
+          <h3>Concretagem de laje</h3><p class="tipo">Residencial · Rio de Janeiro</p>
+          <p class="desc">Material subindo pela escada do prédio, laje preparada e concretagem acompanhada pela equipe técnica.</p>
+          <ul class="ficha"><li><b>Laje</b><span>terraço</span></li><li><b>Equipe</b><span>própria</span></li><li><b>RDO</b><span>do dia</span></li></ul>
+          <p class="resultado"><b>Resultado:</b> etapa estrutural registrada no relatório da obra.</p>
+        </div>
+      </article>
+      <article class="obra">
+        <div class="obra-foto"><img src="img/teste-hidraulico.webp" alt="Parede aberta com tubulação hidráulica exposta para teste" loading="lazy" width="960" height="671"><button class="obra-btn" data-abrir="hidraulica">Ver fotos</button></div>
+        <div class="obra-txt">
+          <p class="rotulo">Bastidores</p>
+          <h3>Banheiro do casal</h3><p class="tipo">Residencial · Rio de Janeiro</p>
+          <p class="desc">Planta colada na parede, instalações novas e teste hidráulico antes de fechar e revestir.</p>
+          <ul class="ficha"><li><b>Planta</b><span>na obra</span></li><li><b>Teste</b><span>hidráulico</span></li><li><b>Zero</b><span>retrabalho</span></li></ul>
+          <p class="resultado"><b>Resultado:</b> nada de quebrar o revestimento novo por causa de vazamento.</p>
+        </div>
+      </article>
+      <article class="obra">
+        <div class="obra-foto"><img src="img/alvenaria.webp" alt="Profissional assentando tijolos sobre a verga de uma janela" loading="lazy" width="960" height="560"><button class="obra-btn" data-abrir="alvenaria">Ver fotos</button></div>
+        <div class="obra-txt">
+          <p class="rotulo">Bastidores</p>
+          <h3>Alvenaria e vãos</h3><p class="tipo">Obra · Rio de Janeiro</p>
+          <p class="desc">Paredes, vergas e aberturas conferidas com nível e trena, com a equipe fixa da Click.</p>
+          <ul class="ficha"><li><b>Prumo</b><span>e nível</span></li><li><b>Equipe</b><span>fixa</span></li><li><b>Etapa</b><span>no cronograma</span></li></ul>
+          <p class="resultado"><b>Resultado:</b> base certa para o acabamento sair alinhado.</p>
+        </div>
+      </article>
     </div>
-    <div class="caso-ctrl">
-      <div class="linha-tempo" role="tablist" aria-label="Etapas da obra">
-        <button role="tab" aria-selected="true" data-ir="antes"><span class="mono">01</span>Antes</button>
-        <button role="tab" aria-selected="false" data-ir="durante"><span class="mono">02</span>Durante</button>
-        <button role="tab" aria-selected="false" data-ir="depois"><span class="mono">03</span>Depois</button>
-        <i class="lt-progresso" id="lt-progresso"></i>
+    <div class="setas">
+      <button class="seta" data-dir="-1" aria-label="Obra anterior"><svg aria-hidden="true" style="transform:rotate(180deg)"><use href="#seta"/></svg></button>
+      <button class="seta" data-dir="1" aria-label="Próxima obra"><svg aria-hidden="true"><use href="#seta"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<section class="entregas" id="entregas" aria-labelledby="ent-tit">
+  <div class="ent-grid">
+    <figure class="ent-foto">
+      <img src="img/planta-banheiro.webp" alt="Planta do banheiro colada na parede da obra" loading="lazy" width="957" height="594">
+      <figcaption><b>ART em toda reforma</b><span>Responsabilidade técnica registrada e plano de reforma pela NBR 16280.</span></figcaption>
+    </figure>
+    <div>
+      <p class="sobre">O que você recebe</p>
+      <h2 id="ent-tit">Uma obra que você acompanha sem precisar ir até ela</h2>
+      <p class="sub">Antes de começar, durante e na entrega. Tudo por escrito e no seu WhatsApp.</p>
+      <div class="ent-cards">
+        <article><span class="ic">01</span><h3>Proposta técnica</h3><p>Escopo item a item, prazo e valor antes de começar. Sem letra miúda.</p></article>
+        <article><span class="ic">02</span><h3>Cronograma</h3><p>No início, e atualizado conforme a obra anda. Previsto e feito lado a lado.</p></article>
+        <article><span class="ic">03</span><h3>RDO diário</h3><p>Quem estava na obra, o que andou e o que ficou pendente naquele dia.</p></article>
+        <article><span class="ic">04</span><h3>Relatório de progresso</h3><p>O retrato da obra por ambiente e por pacote de serviço.</p></article>
       </div>
-      <ul class="ficha mono">
-        <li><span>Local</span><b>Centro de Niterói, RJ</b></li>
-        <li><span>Tipo</span><b>Reforma comercial</b></li>
-        <li><span>Escopo</span><b>Drywall, elétrica, iluminação, marcenaria</b></li>
-        <li><span>Resultado</span><b>1 sala → 3 ambientes</b></li>
-      </ul>
-      <p class="dica mono">Deslize a foto ou toque nas etapas.</p>
+      <a class="btn btn-ouro" href="https://wa.me/5521976476288?text=Ol%C3%A1%2C%20quero%20ver%20como%20funciona%20o%20relat%C3%B3rio%20da%20obra." target="_blank" rel="noopener">Quero ver um relatório real</a>
     </div>
-  </div>
-
-  <div class="galeria">
-    <figure class="g-alta"><img src="img/botafogo-quarto.webp" alt="Quarto em Botafogo com parede pintada em lilás" loading="lazy" width="760" height="985"><figcaption><b>Pintura residencial</b><span>Botafogo</span></figcaption></figure>
-    <figure><img src="img/concretagem-terraco.webp" alt="Laje de terraço preparada para concretagem" loading="lazy" width="900" height="470"><figcaption><b>Concretagem de laje</b><span>Sexta de obra</span></figcaption></figure>
-    <figure class="g-alta"><img src="img/concretagem-escada.webp" alt="Profissional da Click carregando sacos de material pelo vão da escada do prédio" loading="lazy" width="800" height="850"><figcaption><b>Logística no prédio</b><span>Material subindo pela escada</span></figcaption></figure>
-    <figure><img src="img/obra-cobertura.webp" alt="Equipe trabalhando na cobertura de um prédio" loading="lazy" width="1316" height="807"><figcaption><b>Obra na cobertura</b><span>Rio de Janeiro</span></figcaption></figure>
-    <figure class="g-larga"><img src="img/botafogo-sala.webp" alt="Sala de estar e jantar pintada e organizada em Botafogo" loading="lazy" width="760" height="977"><figcaption><b>Sala de estar e jantar</b><span>Botafogo</span></figcaption></figure>
   </div>
 </section>
 
-<!-- SERVIÇOS -->
-<section class="servicos" id="servicos" aria-labelledby="serv-tit">
+<section class="servicos" aria-labelledby="serv-tit">
   <div class="cab">
-    <p class="eyebrow mono">O que a Click faz</p>
-    <h2 id="serv-tit">Escolha quem você é. A gente mostra o caminho.</h2>
+    <p class="sobre">Serviços</p>
+    <h2 id="serv-tit">Engenharia para cada tipo de obra</h2>
+    <p class="sub">Do apartamento ao condomínio inteiro, com a mesma equipe técnica e a documentação em dia.</p>
   </div>
-  <div class="perfis" role="tablist" aria-label="Perfil">
-    <button role="tab" aria-selected="true" data-perfil="morador">Morador</button>
-    <button role="tab" aria-selected="false" data-perfil="arquiteto">Arquiteto</button>
-    <button role="tab" aria-selected="false" data-perfil="sindico">Condomínio</button>
-  </div>
-  <div class="perfil-painel ativo" data-painel="morador">
-    <p class="perfil-frase">Seu apartamento ou casa reformado sem você precisar morar dentro da obra.</p>
-    <div class="cards">
-      <article class="card"><span class="mono">01</span><h3>Reforma de alto padrão</h3><p>Apartamentos, coberturas e casas. Cozinha, banheiro, piso, gesso, iluminação e marcenaria.</p></article>
-      <article class="card"><span class="mono">02</span><h3>Obra do zero e ampliação</h3><p>Da fundação à entrega das chaves, com gestão própria.</p></article>
-      <article class="card"><span class="mono">03</span><h3>Plano de reforma (NBR 16280)</h3><p>Documento com ART para o síndico autorizar a obra antes de começar.</p></article>
-      <article class="card"><span class="mono">04</span><h3>Pintura e acabamento</h3><p>Preparo de parede, porcelanato, mármore e marcenaria assentados com precisão.</p></article>
-    </div>
-  </div>
-  <div class="perfil-painel" data-painel="arquiteto" hidden>
-    <p class="perfil-frase">Você desenha. A Click executa o projeto como está no papel, sem improviso.</p>
-    <div class="cards">
-      <article class="card"><span class="mono">01</span><h3>Execução fiel ao projeto</h3><p>Memorial descritivo seguido à risca. Mudança só com sua aprovação.</p></article>
-      <article class="card"><span class="mono">02</span><h3>Cronograma por frente</h3><p>Demolição, elétrica, hidráulica, revestimento e pintura com previsto e feito.</p></article>
-      <article class="card"><span class="mono">03</span><h3>Relatório de cada dia</h3><p>Você sabe o que andou e o que travou sem ir à obra todo dia.</p></article>
-      <article class="card"><span class="mono">04</span><h3>Compras na ordem certa</h3><p>Material, equipe e canteiro organizados antes do primeiro dia.</p></article>
-    </div>
-  </div>
-  <div class="perfil-painel" data-painel="sindico" hidden>
-    <p class="perfil-frase">Engenharia perto do condomínio. Laudo explicado em linguagem clara para o conselho.</p>
-    <div class="cards">
-      <article class="card"><span class="mono">01</span><h3>Autovistoria predial</h3><p>Laudo exigido pela LC 126/2013 do Rio, a cada 5 anos, com reparos e prazos.</p></article>
-      <article class="card"><span class="mono">02</span><h3>Fachadas e marquises</h3><p>Vistoria, diagnóstico e recuperação.</p></article>
-      <article class="card"><span class="mono">03</span><h3>Impermeabilização</h3><p>Coberturas, lajes e reservatórios.</p></article>
-      <article class="card"><span class="mono">04</span><h3>Análise de reforma das unidades</h3><p>Plano de reforma conferido pela NBR 16280 para o síndico autorizar com segurança.</p></article>
-    </div>
+  <div class="serv-grid">
+    <article><p class="rotulo">Residencial</p><h3>Reformas de alto padrão</h3><p>Apartamentos, coberturas e casas. Cozinha, banheiro, piso, gesso, iluminação e marcenaria.</p></article>
+    <article><p class="rotulo">Comercial</p><h3>Salas e escritórios</h3><p>Drywall, elétrica, iluminação e layout para a equipe trabalhar melhor.</p></article>
+    <article><p class="rotulo">Obras</p><h3>Construção e ampliação</h3><p>Da fundação à entrega das chaves, com gestão própria do início ao fim.</p></article>
+    <article><p class="rotulo">Projetos</p><h3>Execução de projeto de arquiteto</h3><p>Memorial seguido à risca. Mudança só com aprovação do arquiteto.</p></article>
+    <article><p class="rotulo">Manutenção</p><h3>Impermeabilização e fachadas</h3><p>Coberturas, lajes, reservatórios, fachadas e marquises.</p></article>
+    <article><p class="rotulo">Documentação</p><h3>Laudos, ART e NBR 16280</h3><p>Plano de reforma, laudos técnicos e autovistoria predial.</p></article>
   </div>
 </section>
 
-<!-- PAINEL -->
-<section class="painel" id="painel" aria-labelledby="painel-tit">
-  <div class="cab claro">
-    <p class="eyebrow mono">Acompanhe sem ir à obra</p>
-    <h2 id="painel-tit">O cronograma não fica na gaveta.</h2>
-    <p class="sub">Arraste os dias e veja como a Click mostra a sua obra andando. Previsto, feito e o que depende de alguém.</p>
-  </div>
-  <div class="painel-app">
-    <div class="painel-topo">
-      <span class="mono">OBRA · APTO 302 · EXEMPLO</span>
-      <span class="mono painel-dia">Dia <b id="dia-num">12</b> de 90</span>
-    </div>
-    <div class="painel-corpo">
-      <div class="anel-wrap">
-        <svg class="anel" viewBox="0 0 120 120" aria-hidden="true">
-          <circle cx="60" cy="60" r="52" class="anel-fundo"/>
-          <circle cx="60" cy="60" r="52" class="anel-valor" id="anel-valor"/>
-        </svg>
-        <div class="anel-txt"><b id="pct-total">14%</b><span class="mono">executado</span></div>
-      </div>
-      <ul class="frentes" id="frentes">
-        <li data-ini="0" data-fim="15"><span>Demolição</span><div class="trilho"><i class="prev"></i><i class="feito"></i></div><b>0%</b></li>
-        <li data-ini="10" data-fim="45"><span>Elétrica</span><div class="trilho"><i class="prev"></i><i class="feito"></i></div><b>0%</b></li>
-        <li data-ini="12" data-fim="48"><span>Hidráulica</span><div class="trilho"><i class="prev"></i><i class="feito"></i></div><b>0%</b></li>
-        <li data-ini="40" data-fim="72"><span>Revestimento</span><div class="trilho"><i class="prev"></i><i class="feito"></i></div><b>0%</b></li>
-        <li data-ini="65" data-fim="88"><span>Pintura</span><div class="trilho"><i class="prev"></i><i class="feito"></i></div><b>0%</b></li>
+<section class="porque" aria-labelledby="pq-tit">
+  <div class="pq-grid">
+    <div class="pq-card">
+      <p class="sobre">Por que a Click</p>
+      <h2 id="pq-tit">Rigor técnico. Cuidado humano.</h2>
+      <p>A Click fica perto do cliente e entende o que faz sentido para o imóvel e para quem vive nele antes de propor qualquer solução.</p>
+      <ul class="checks">
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>Engenheiro responsável e ART em toda reforma</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>Equipe fixa, sem rodízio de mão de obra</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>Orçamento detalhado, sem item genérico</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>Relatório de cada dia de obra no WhatsApp</li>
+        <li><svg aria-hidden="true"><use href="#ok"/></svg>Teste das instalações antes de fechar parede</li>
       </ul>
+      <a class="btn btn-ouro" href="https://wa.me/5521976476288?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20pedir%20uma%20visita%20t%C3%A9cnica." target="_blank" rel="noopener">Pedir visita pelo WhatsApp</a>
     </div>
-    <label class="dias">
-      <span class="mono">Arraste para avançar a obra</span>
-      <input type="range" id="dias" min="1" max="90" value="12" aria-label="Dia da obra">
-    </label>
-    <div class="painel-rodape">
-      <div class="pend" id="pend"><b>8</b><span>pendências abertas</span></div>
-      <p class="mono painel-nota" id="painel-nota">Elétrica e hidráulica começando. Material do revestimento comprado.</p>
+    <div class="pq-fotos">
+      <img src="img/equipe-uniforme.webp" alt="Profissional da Click de uniforme carregando material na obra" loading="lazy" width="860" height="840">
+      <img src="img/concretagem-escada.webp" alt="Material subindo pelo vão da escada do prédio" loading="lazy" width="800" height="850">
     </div>
-  </div>
-  <div class="entregas">
-    <div><span class="mono">01</span><b>Proposta técnica</b><p>Escopo, prazo e valor antes de começar.</p></div>
-    <div><span class="mono">02</span><b>Cronograma</b><p>No início, e atualizado conforme a obra anda.</p></div>
-    <div><span class="mono">03</span><b>RDO</b><p>O relatório de cada dia de obra.</p></div>
-    <div><span class="mono">04</span><b>Relatório de progresso</b><p>O retrato da obra por ambiente e por pacote.</p></div>
   </div>
 </section>
 
-<!-- MÉTODO -->
-<section class="metodo" aria-labelledby="metodo-tit">
-  <div class="cab">
-    <p class="eyebrow mono">Passo a passo</p>
-    <h2 id="metodo-tit">Do primeiro contato à chave na mão.</h2>
+<section class="processo" id="processo" aria-labelledby="proc-tit">
+  <div class="proc-grid">
+    <div>
+      <p class="sobre">O processo</p>
+      <h2 id="proc-tit">Do primeiro contato à chave na mão</h2>
+      <p class="sub">Seis etapas, com o engenheiro acompanhando cada uma.</p>
+    </div>
+    <ol class="passos">
+      <li><span>01</span><div><b>Visita e levantamento</b><p>A Click vai até o imóvel, mede, fotografa e entende o que você precisa.</p></div></li>
+      <li><span>02</span><div><b>Proposta</b><p>Escopo item a item, prazo e valor.</p></div></li>
+      <li><span>03</span><div><b>Planejamento</b><p>Cronograma, compras e a ordem certa das frentes.</p></div></li>
+      <li><span>04</span><div><b>Mobilização</b><p>Equipe, material e canteiro organizados antes do primeiro dia.</p></div></li>
+      <li><span>05</span><div><b>Execução e controle</b><p>Relatório diário e cronograma atualizado.</p></div></li>
+      <li><span>06</span><div><b>Entrega</b><p>Vistoria final, pendências zeradas e chave na mão.</p></div></li>
+    </ol>
   </div>
-  <ol class="passos" id="passos">
-    <li><span class="mono">01</span><h3>Visita e levantamento</h3><p>A Click vai até o imóvel, mede, fotografa e entende o que você precisa.</p></li>
-    <li><span class="mono">02</span><h3>Proposta</h3><p>Escopo item a item, prazo e valor. Sem letra miúda.</p></li>
-    <li><span class="mono">03</span><h3>Planejamento</h3><p>Cronograma, compras e a ordem certa das frentes.</p></li>
-    <li><span class="mono">04</span><h3>Mobilização</h3><p>Equipe, material e canteiro organizados antes do primeiro dia.</p></li>
-    <li><span class="mono">05</span><h3>Execução e controle</h3><p>Relatório diário e cronograma atualizado.</p></li>
-    <li><span class="mono">06</span><h3>Entrega</h3><p>Vistoria final, pendências zeradas e chave na mão.</p></li>
-  </ol>
 </section>
 
-<!-- CONDOMÍNIOS -->
 <section class="condo" id="condominios" aria-labelledby="condo-tit">
   <div class="condo-grid">
     <div>
-      <p class="eyebrow mono">Síndico e administradora</p>
-      <h2 id="condo-tit">Ter engenharia por perto muda a gestão do condomínio.</h2>
-      <p class="sub">A Click explica o laudo em linguagem clara, separa o que é urgente e ajuda a planejar o resto dentro do orçamento do prédio.</p>
-      <a class="btn btn-ouro" href="https://wa.me/5521976476288?text=Ol%C3%A1%2C%20sou%20s%C3%ADndico%20e%20quero%20falar%20sobre%20autovistoria%20e%20manuten%C3%A7%C3%A3o%20do%20condom%C3%ADnio." target="_blank" rel="noopener">Falar sobre o meu prédio</a>
+      <p class="sobre">Para síndicos e administradoras</p>
+      <h2 id="condo-tit">Engenharia por perto muda a gestão do condomínio</h2>
+      <p class="sub">A Click explica o laudo em linguagem clara para o conselho e os moradores, prioriza o que é urgente e ajuda a planejar o resto dentro do orçamento do prédio.</p>
+      <a class="btn btn-ouro" href="https://wa.me/5521976476288?text=Ol%C3%A1%2C%20sou%20s%C3%ADndico%20e%20quero%20falar%20sobre%20o%20condom%C3%ADnio." target="_blank" rel="noopener">Falar sobre o meu prédio</a>
     </div>
-    <div class="relogio" aria-label="Autovistoria a cada 5 anos">
-      <svg viewBox="0 0 200 200" aria-hidden="true">
-        <circle cx="100" cy="100" r="86" class="rl-fundo"/>
-        <circle cx="100" cy="100" r="86" class="rl-arco" id="rl-arco"/>
-        <g class="rl-marcas"><circle cx="100" cy="14" r="5"/><circle cx="181.8" cy="73.4" r="5"/><circle cx="150.5" cy="169.6" r="5"/><circle cx="49.5" cy="169.6" r="5"/><circle cx="18.2" cy="73.4" r="5"/></g>
-      </svg>
-      <div class="rl-txt"><b>5</b><span>anos</span><small class="mono">ciclo da autovistoria · LC 126/2013</small></div>
-    </div>
+    <ul class="condo-lista">
+      <li><b>Autovistoria predial</b><span>Laudo exigido pela LC 126/2013 do Rio, a cada 5 anos, com reparos e prazos.</span></li>
+      <li><b>Fachadas e marquises</b><span>Vistoria, diagnóstico e recuperação.</span></li>
+      <li><b>Impermeabilização</b><span>Coberturas, lajes e reservatórios.</span></li>
+      <li><b>Reformas nas unidades</b><span>Plano de reforma analisado pela NBR 16280 para o síndico autorizar com segurança.</span></li>
+    </ul>
   </div>
-  <ul class="condo-lista">
-    <li><b>Autovistoria predial</b><span>Laudo técnico exigido no Rio, com reparos e prazos.</span></li>
-    <li><b>Fachadas e marquises</b><span>Vistoria, diagnóstico e recuperação.</span></li>
-    <li><b>Impermeabilização</b><span>Coberturas, lajes e reservatórios.</span></li>
-    <li><b>Reformas nas unidades</b><span>Plano de reforma analisado pela NBR 16280.</span></li>
-  </ul>
 </section>
 
-<!-- COMPROMISSO -->
 <section class="compromisso" aria-labelledby="comp-tit">
-  <figure class="comp-foto"><img src="img/alvenaria.webp" alt="Profissional da Click assentando tijolos sobre a verga de uma janela" loading="lazy" width="960" height="560"></figure>
-  <div class="comp-txt">
-    <p class="eyebrow mono">Engenharia humanizada</p>
-    <h2 id="comp-tit">Ouvir antes de propor qualquer solução.</h2>
-    <p>A Click fica perto do cliente e entende o que faz sentido para o imóvel e para quem vive nele. Depois disso vem o orçamento, o cronograma e a obra.</p>
-    <blockquote>Nosso compromisso: que a maior parte dos cargos de liderança da Click seja ocupada por profissionais pretos.</blockquote>
+  <div class="comp-card">
+    <p class="sobre">Quem faz</p>
+    <h2 id="comp-tit">Engenharia humanizada</h2>
+    <p>A Click Engenharia é uma empresa de engenharia civil do Rio de Janeiro. A proposta é ficar perto do cliente, ouvir com atenção e só depois propor a solução.</p>
+    <blockquote>Compromisso da Click: que a maior parte dos cargos de liderança seja ocupada por profissionais pretos.</blockquote>
   </div>
 </section>
 
-<!-- DEPOIMENTOS -->
-<section class="depo" aria-labelledby="depo-tit">
+<section class="avaliacoes" aria-labelledby="av-tit">
+  <div class="av-topo">
+    <div><p class="sobre">Avaliações no Google</p><h2 id="av-tit">O que dizem os clientes</h2></div>
+    <div class="nota"><b>5,0</b><span class="estrelas" aria-hidden="true">★★★★★</span><small>9 avaliações no Google</small></div>
+  </div>
+  <div class="av-grid">
+    <blockquote><span class="estrelas" aria-hidden="true">★★★★★</span><p>Fizeram o projeto e toda a reforma do meu apartamento, com foco na cozinha e nos banheiros. A obra foi organizada e sem nenhum problema com o condomínio.</p><cite>Mathias Magalhães</cite></blockquote>
+    <blockquote><span class="estrelas" aria-hidden="true">★★★★★</span><p>Extremamente profissionais desde a primeira reunião até a entrega final. Cumpriram todos os prazos rigorosamente.</p><cite>Marco Leão</cite></blockquote>
+    <blockquote><span class="estrelas" aria-hidden="true">★★★★★</span><p>Atendimento excelente e atenção nos mínimos detalhes da reforma. Recomendo de olhos fechados!</p><cite>Roberta Klaes</cite></blockquote>
+  </div>
+</section>
+
+<section class="galeria" aria-labelledby="gal-tit">
   <div class="cab">
-    <p class="eyebrow mono">Avaliações no Google</p>
-    <h2 id="depo-tit"><span class="estrelas" aria-hidden="true">★★★★★</span> 5,0 com 9 avaliações</h2>
+    <p class="sobre">Galeria</p>
+    <h2 id="gal-tit">Por dentro das obras</h2>
   </div>
-  <div class="depo-trilho" id="depo-trilho">
-    <blockquote><p>Eles fizeram o projeto e toda a reforma do meu apartamento, com foco na cozinha e nos banheiros. A obra aconteceu de forma organizada e sem nenhum problema com o condomínio.</p><cite>Mathias Magalhães · reforma de apartamento</cite></blockquote>
-    <blockquote><p>Extremamente profissionais desde a primeira reunião até a entrega final. Cumpriram todos os prazos rigorosamente.</p><cite>Marco Leão · reforma residencial</cite></blockquote>
-    <blockquote><p>Atendimento excelente e atenção nos mínimos detalhes da reforma. Recomendo de olhos fechados!</p><cite>Roberta Klaes · reforma residencial</cite></blockquote>
-    <blockquote><p>Extremamente profissionais, atentos às necessidades dos clientes, super recomendo.</p><cite>Leticia Rodrigues</cite></blockquote>
-    <blockquote><p>Empresa extremamente comprometida e pontual. Recomendo.</p><cite>Jamal · reforma</cite></blockquote>
+  <div class="filtros" role="group" aria-label="Filtrar fotos">
+    <button aria-pressed="true" data-f="tudo">Tudo <i>9</i></button>
+    <button aria-pressed="false" data-f="pronto">Pronto <i>3</i></button>
+    <button aria-pressed="false" data-f="obra">Em obra <i>6</i></button>
+  </div>
+  <div class="gal-grid" id="gal-grid">
+    <figure data-c="pronto"><img src="img/niteroi-depois.webp" alt="Escritório pronto em Niterói" loading="lazy"><figcaption><span class="tag">Pronto</span><b>Sala comercial</b><small>Centro de Niterói</small></figcaption></figure>
+    <figure data-c="pronto"><img src="img/botafogo-quarto.webp" alt="Quarto pintado em Botafogo" loading="lazy"><figcaption><span class="tag">Pronto</span><b>Pintura de quarto</b><small>Botafogo</small></figcaption></figure>
+    <figure data-c="obra"><img src="img/niteroi-durante.webp" alt="Estrutura de drywall em montagem" loading="lazy"><figcaption><span class="tag">Em obra</span><b>Drywall</b><small>Centro de Niterói</small></figcaption></figure>
+    <figure data-c="obra"><img src="img/concretagem-escada.webp" alt="Material subindo pela escada do prédio" loading="lazy"><figcaption><span class="tag">Em obra</span><b>Logística no prédio</b><small>Rio de Janeiro</small></figcaption></figure>
+    <figure data-c="pronto"><img src="img/botafogo-sala.webp" alt="Sala de estar e jantar em Botafogo" loading="lazy"><figcaption><span class="tag">Pronto</span><b>Sala de estar</b><small>Botafogo</small></figcaption></figure>
+    <figure data-c="obra"><img src="img/obra-cobertura.webp" alt="Equipe trabalhando na cobertura" loading="lazy"><figcaption><span class="tag">Em obra</span><b>Cobertura</b><small>Rio de Janeiro</small></figcaption></figure>
+    <figure data-c="obra"><img src="img/teste-hidraulico.webp" alt="Tubulação hidráulica exposta para teste" loading="lazy"><figcaption><span class="tag">Em obra</span><b>Teste hidráulico</b><small>Banheiro do casal</small></figcaption></figure>
+    <figure data-c="obra"><img src="img/alvenaria.webp" alt="Alvenaria sobre a verga de uma janela" loading="lazy"><figcaption><span class="tag">Em obra</span><b>Alvenaria</b><small>Rio de Janeiro</small></figcaption></figure>
+    <figure data-c="obra"><img src="img/concretagem-terraco.webp" alt="Laje preparada para concretagem" loading="lazy"><figcaption><span class="tag">Em obra</span><b>Concretagem</b><small>Terraço</small></figcaption></figure>
   </div>
 </section>
 
-<!-- VISITA -->
-<section class="visita" id="visita" aria-labelledby="visita-tit">
-  <div class="cab claro">
-    <p class="eyebrow mono">Visita técnica sem custo</p>
-    <h2 id="visita-tit">Monte o pedido em 20 segundos.</h2>
-    <p class="sub">A mensagem chega pronta no WhatsApp da Click. É só enviar.</p>
-  </div>
-  <form class="pedido" id="pedido" novalidate>
-    <fieldset>
-      <legend class="mono">1 · Qual é o imóvel?</legend>
-      <div class="chips" data-campo="imovel">
-        <button type="button" aria-pressed="false">Apartamento</button>
-        <button type="button" aria-pressed="false">Casa</button>
-        <button type="button" aria-pressed="false">Cobertura</button>
-        <button type="button" aria-pressed="false">Sala comercial</button>
-        <button type="button" aria-pressed="false">Condomínio</button>
-      </div>
-    </fieldset>
-    <fieldset>
-      <legend class="mono">2 · O que precisa? <small>(pode marcar mais de um)</small></legend>
-      <div class="chips multi" data-campo="servico">
-        <button type="button" aria-pressed="false">Reforma completa</button>
-        <button type="button" aria-pressed="false">Cozinha</button>
-        <button type="button" aria-pressed="false">Banheiro</button>
-        <button type="button" aria-pressed="false">Pintura</button>
-        <button type="button" aria-pressed="false">Impermeabilização</button>
-        <button type="button" aria-pressed="false">Autovistoria</button>
-        <button type="button" aria-pressed="false">Laudo ou ART</button>
-        <button type="button" aria-pressed="false">Obra do zero</button>
-      </div>
-    </fieldset>
-    <fieldset>
-      <legend class="mono">3 · Quando quer começar?</legend>
-      <div class="chips" data-campo="quando">
-        <button type="button" aria-pressed="false">O quanto antes</button>
-        <button type="button" aria-pressed="false">Em 1 a 3 meses</button>
-        <button type="button" aria-pressed="false">Ainda estou planejando</button>
-      </div>
-    </fieldset>
-    <div class="campos">
-      <label><span class="mono">Seu nome</span><input type="text" id="nome" autocomplete="name" maxlength="60" placeholder="Como podemos te chamar?"></label>
-      <label><span class="mono">Bairro e cidade</span><input type="text" id="bairro" maxlength="60" placeholder="Ex.: Botafogo, Rio"></label>
-    </div>
-    <div class="previa" aria-live="polite">
-      <span class="mono">Prévia da mensagem</span>
-      <p id="previa-txt">Olá, Click Engenharia! Quero pedir uma visita técnica.</p>
-    </div>
-    <button class="btn btn-ouro btn-grande" type="submit">Enviar pelo WhatsApp</button>
-  </form>
-</section>
-
-<!-- FAQ -->
-<section class="faq" aria-labelledby="faq-tit">
+<section class="duvidas" id="duvidas" aria-labelledby="faq-tit">
   <div class="cab">
-    <p class="eyebrow mono">Dúvidas comuns</p>
-    <h2 id="faq-tit">Perguntas antes da obra.</h2>
+    <p class="sobre">Antes de contratar</p>
+    <h2 id="faq-tit">Dúvidas sobre a sua obra</h2>
   </div>
-  <div class="faq-lista">
+  <div class="faq">
     <details><summary>A visita técnica e o orçamento têm custo?</summary><p>Não. A Click vai até o imóvel, mede, fotografa e entende o que você precisa. Depois envia uma proposta com escopo item a item, prazo e valor.</p></details>
     <details><summary>Como acompanho a obra sem ir todo dia ao local?</summary><p>Todo dia de obra vira um relatório (RDO) com quem estava lá, o que andou e o que ficou pendente. Você também recebe o cronograma atualizado e o relatório de progresso por ambiente.</p></details>
     <details><summary>O que é a autovistoria predial do Rio?</summary><p>É o laudo técnico exigido pela Lei Complementar 126/2013, a cada 5 anos, com as medidas de reparo e os prazos. A Click faz o laudo e explica o resultado para o síndico, o conselho e os moradores.</p></details>
@@ -440,29 +359,48 @@
   </div>
 </section>
 
+<section class="contato" id="contato" aria-labelledby="ct-tit">
+  <div class="ct-grid">
+    <div>
+      <p class="sobre">Contato</p>
+      <h2 id="ct-tit">Peça uma visita técnica para a sua obra</h2>
+      <p class="sub">Conte o bairro, o tipo de imóvel e o que você quer fazer. Se já tiver projeto de arquitetura, mande junto.</p>
+      <p class="sub">A visita e o orçamento são sem custo.</p>
+      <a class="btn btn-ouro" href="https://wa.me/5521976476288?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20pedir%20uma%20visita%20t%C3%A9cnica." target="_blank" rel="noopener">Pedir visita pelo WhatsApp</a>
+    </div>
+    <div class="ct-card">
+      <div class="ct-item"><small>WhatsApp</small><a href="https://wa.me/5521976476288" target="_blank" rel="noopener">(21) 97647-6288</a></div>
+      <div class="ct-item"><small>Instagram</small><a href="https://www.instagram.com/engenharia.click/" target="_blank" rel="noopener">@engenharia.click</a></div>
+      <div class="ct-item"><small>Atendimento</small><span>Rio de Janeiro e Niterói: Zona Sul, Barra, Recreio, Zona Oeste e Grande Rio</span></div>
+    </div>
+  </div>
+</section>
+
 </main>
 
 <footer class="rodape">
   <div class="rod-grid">
     <div>
-      <a href="#inicio" class="marca marca-g" aria-label="Click Engenharia">
+      <a href="#inicio" class="marca marca-clara" aria-label="Click Engenharia">
         <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg>
         <span><b>CLICK</b><small>ENGENHARIA</small></span>
       </a>
-      <p class="rod-slogan">Rigor técnico. Cuidado humano.</p>
+      <p>Reformas, obras e manutenção predial com rigor técnico e cuidado humano.</p>
     </div>
-    <div>
-      <p class="mono rod-tit">Fale com um engenheiro</p>
-      <a class="rod-link" href="https://wa.me/5521976476288" target="_blank" rel="noopener">WhatsApp (21) 97647-6288</a>
-      <a class="rod-link" href="https://www.instagram.com/engenharia.click/" target="_blank" rel="noopener">Instagram @engenharia.click</a>
-    </div>
-    <div>
-      <p class="mono rod-tit">Onde atende</p>
-      <p>Rio de Janeiro e Niterói · Zona Sul, Barra, Recreio, Zona Oeste e Grande Rio</p>
-    </div>
+    <div><p class="rod-tit">Navegar</p><a href="#obras">Obras</a><a href="#entregas">O que você recebe</a><a href="#processo">Como funciona</a><a href="#condominios">Condomínios</a></div>
+    <div><p class="rod-tit">Contato</p><a href="https://wa.me/5521976476288" target="_blank" rel="noopener">WhatsApp (21) 97647-6288</a><a href="https://www.instagram.com/engenharia.click/" target="_blank" rel="noopener">Instagram @engenharia.click</a></div>
+    <div><p class="rod-tit">Atendimento</p><p>Rio de Janeiro e Niterói</p></div>
   </div>
-  <p class="rod-copy mono">© <span id="ano">2026</span> Click Engenharia · Engenharia civil, reformas e manutenção predial no Rio de Janeiro</p>
+  <p class="rod-copy">© <span id="ano">2026</span> Click Engenharia · Rio de Janeiro, RJ</p>
 </footer>
+
+<dialog class="modal" id="modal" aria-labelledby="modal-tit">
+  <div class="modal-caixa">
+    <div class="modal-topo"><h3 id="modal-tit">Obra</h3><button class="modal-x" id="modal-x" aria-label="Fechar">✕</button></div>
+    <div class="modal-foto"><img id="modal-img" src="" alt=""><span class="modal-etapa" id="modal-etapa"></span></div>
+    <div class="modal-abas" id="modal-abas"></div>
+  </div>
+</dialog>
 
 <a class="zap" href="https://wa.me/5521976476288?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Click%20Engenharia." target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
   <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.7 14.7 0 0 0 5.7 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.6-.4z"/></svg>
