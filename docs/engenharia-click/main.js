@@ -33,6 +33,25 @@
     alvos.forEach(el => io.observe(el));
   }
 
+  /* números contando */
+  const contar = el => {
+    const alvo = +el.dataset.n, dec = +(el.dataset.dec || 0), dur = 1800, t0 = performance.now();
+    const passo = t => {
+      const k = Math.min(1, (t - t0) / dur), v = alvo * (1 - Math.pow(1 - k, 3));
+      el.textContent = dec ? v.toFixed(dec).replace('.', ',') : Math.round(v);
+      if (k < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  };
+  const contas = $$('.conta');
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    contas.forEach(el => el.textContent = el.dataset.dec ? '0,0' : '0');
+    const ioN = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { contar(e.target); ioN.unobserve(e.target); }
+    }), { threshold: .6 });
+    contas.forEach(el => ioN.observe(el));
+  }
+
   /* carrossel de obras (rolagem nativa + setas) */
   const trilho = $('#trilho');
   $$('.seta').forEach(b => b.addEventListener('click', () => {
