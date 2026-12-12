@@ -197,7 +197,7 @@ void main(){
     + '<g class="cv-olhos"><g class="cv-olho"><ellipse cx="38" cy="50" rx="6.5" ry="8" fill="#fff"/><circle class="cv-pupila" cx="38" cy="51" r="3.6" fill="#0A0B10"/></g><g class="cv-olho"><ellipse cx="62" cy="50" rx="6.5" ry="8" fill="#fff"/><circle class="cv-pupila" cx="62" cy="51" r="3.6" fill="#0A0B10"/></g></g>'
     + '<path class="cv-boca" d="M41 66q9 8 18 0" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><ellipse class="cv-boca-a" cx="50" cy="68" rx="6" ry="4.5" fill="#0A0B10"/>'
     + '<path d="M14 54a36 36 0 0 1 72 0" fill="none" stroke="#0A0B10" stroke-width="4.5" stroke-linecap="round"/><rect x="8" y="48" width="11" height="18" rx="5" fill="#25D366"/><rect x="81" y="48" width="11" height="18" rx="5" fill="#25D366"/><path d="M14 64q2 14 22 14" fill="none" stroke="#0A0B10" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="78" r="3.6" fill="#25D366"/></g></svg>';
-  raiz.querySelectorAll("[data-av]").forEach((el, i) => (el.innerHTML = AV.replace(/cvG/g, "cvG" + i).replace(/cvB/g, "cvB" + i)));
+  raiz.querySelectorAll("[data-av]").forEach((el) => (el.innerHTML = '<img src="img/seu-ze.webp" alt="" width="256" height="256">'));
 
   const botao = document.getElementById("cvBotao"), painel = document.getElementById("cvPainel");
   const corpo = document.getElementById("cvCorpo"), chips = document.getElementById("cvChips");
@@ -208,7 +208,7 @@ void main(){
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   let comecou = false, ocupado = false;
 
-  const fala = (on) => { raiz.classList.toggle("falando", on); status.textContent = on ? "digitando..." : "online agora · Fachada Sites"; };
+  const fala = (on) => { raiz.classList.toggle("falando", on); status.textContent = on ? "digitando..." : "online agora · atrás do balcão"; };
   const rola = () => (corpo.scrollTop = corpo.scrollHeight);
   function bolha(txt, quem, extra) {
     const p = document.createElement("div");
@@ -237,9 +237,9 @@ void main(){
     ocupado = false;
   }
   const OPCOES = [
-    { t: "Quero o Raio-X grátis", r: ["O Raio-X mostra sua nota, suas avaliações e se você aparece nas buscas do bairro.", "Fica pronto em 1 dia útil e não custa nada."], z: MSGS.raiox },
-    { t: "Como funcionam os 7 dias?", r: ["A gente monta o seu site e deixa 7 dias no ar. Você mostra pros clientes e pede ajustes.", "Gostou, assina. Não gostou, tiramos do ar e você não paga nada."], z: MSGS.teste },
-    { t: "Quanto custa?", r: ["O plano Presença custa R$ 200 por mês, sem taxa de criação e sem fidelidade.", "Quem quer mais movimento tem o Bairro (R$ 450) e o Movimento (R$ 900)."], z: MSGS.plano }
+    { t: "Quero o Raio-X grátis", r: ["Ó, é assim: eu olho como o seu negócio aparece no Google. Nota, avaliação, se o povo do bairro te acha.", "Em 1 dia útil te mando tudo. De graça, sem compromisso."], z: MSGS.raiox },
+    { t: "Como funcionam os 7 dias?", r: ["A gente faz o seu site e deixa 7 dias no ar. Mostra pros clientes, pede pra mudar o que quiser.", "Gostou, fica. Não gostou, a gente tira e você não paga nada. Simples assim."], z: MSGS.teste },
+    { t: "Quanto custa?", r: ["R$ 200 por mês. Sem taxa pra começar, sem contrato amarrado.", "Quer mais gente entrando pela porta? Tem o Bairro (R$ 450) e o Movimento (R$ 900)."], z: MSGS.plano }
   ];
   function montaChips() {
     chips.innerHTML = "";
@@ -256,7 +256,7 @@ void main(){
     sessionStorage.setItem("cvVisto", "1");
     if (!comecou) {
       comecou = true; montaChips();
-      await faFala(["Oi! Eu sou a Fá, da Fachada 👋", "A gente monta o site do seu negócio em 3 dias e você testa 7 dias no ar, sem cartão.", "Por onde quer começar?"]);
+      await faFala(["Ô, patrão! Aqui é o Seu Zé 👋", "Tenho bar há 30 anos. Se eu coloquei o meu no Google, você coloca o seu.", "Site pronto em 3 dias e 7 dias de graça pra você ver funcionando. Quer saber o quê?"]);
     }
   }
   function fecha() { raiz.classList.remove("aberto"); painel.hidden = true; botao.setAttribute("aria-expanded", "false"); }
@@ -269,7 +269,7 @@ void main(){
     e.preventDefault();
     const t = entrada.value.trim(); if (!t || ocupado) return;
     entrada.value = ""; bolha(t, "eu");
-    await faFala(["Boa! Vou te passar pro nosso WhatsApp pra gente seguir daqui."], "Oi! " + t);
+    await faFala(["Anotado! Bora continuar no WhatsApp que lá eu te respondo direitinho."], "Oi! " + t);
   });
   let podeBalao = false;
   const mostraBalao = () => { if (!raiz.classList.contains("aberto")) { balao.hidden = false; raiz.classList.add("falando"); setTimeout(() => raiz.classList.remove("falando"), 1400); } };
