@@ -38,11 +38,13 @@
     burguer.setAttribute('aria-expanded', ab);
     burguer.setAttribute('aria-label', ab ? 'Fechar menu' : 'Abrir menu');
     menu.classList.toggle('aberto', ab);
+    topo.classList.toggle('menu-on', ab);
     document.body.style.overflow = ab ? 'hidden' : '';
   });
   $$('a', menu).forEach(a => a.addEventListener('click', () => {
     burguer.setAttribute('aria-expanded', 'false');
     menu.classList.remove('aberto');
+    topo.classList.remove('menu-on');
     document.body.style.overflow = '';
   }));
 
