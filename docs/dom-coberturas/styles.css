@@ -40,7 +40,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .intro{position:fixed;inset:0;z-index:300;background:var(--bg);display:grid;place-items:center;align-content:center;gap:6px;transition:opacity .7s .1s,visibility .7s .1s}
 .intro[hidden]{display:none}
 .intro.fim{opacity:0;visibility:hidden}
-.intro__leao{mix-blend-mode:screen;width:min(42vw,190px);filter:drop-shadow(0 0 30px rgba(59,140,255,.35));opacity:0;transform:scale(.92);animation:leao 1.1s .1s cubic-bezier(.2,.8,.2,1) forwards}
+.intro__leao{width:min(42vw,190px);filter:drop-shadow(0 0 30px rgba(59,140,255,.35));opacity:0;transform:scale(.92);animation:leao 1.1s .1s cubic-bezier(.2,.8,.2,1) forwards}
 .intro__nome{font:700 clamp(1.3rem,5vw,1.9rem)/1 var(--fm);letter-spacing:.12em;color:var(--branco);margin:18px 0 0;opacity:0;animation:sobe .8s .7s forwards}
 .intro__sub{font:500 .72rem/1 var(--fb);letter-spacing:.32em;text-transform:uppercase;color:var(--prata2);margin:10px 0 0;opacity:0;animation:sobe .8s .9s forwards}
 .intro__luz{position:absolute;top:0;bottom:0;width:40vw;left:-50vw;background:linear-gradient(90deg,transparent,rgba(127,182,255,.16),transparent);transform:skewX(-18deg);animation:varre 1.6s .3s ease-in-out forwards}
@@ -53,7 +53,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .topo.solido{background:rgba(5,7,11,.78);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-color:var(--linha)}
 .topo.menu-on{-webkit-backdrop-filter:none;backdrop-filter:none;background:transparent;border-color:transparent}
 .marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--branco);font:600 .88rem/1 var(--fm);letter-spacing:.12em}
-.marca img{width:30px;height:auto;mix-blend-mode:screen}
+.marca img{width:30px;height:auto}
 .marca b{font-weight:700}
 .menu{display:flex;align-items:center;gap:26px}
 .menu a{text-decoration:none;font-size:.92rem;color:var(--prata);transition:color .2s}
@@ -174,7 +174,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Orçamento */
 .orc__caixa{position:relative;border-radius:28px;padding:clamp(24px,5vw,56px);background:linear-gradient(160deg,rgba(59,140,255,.16),rgba(10,15,24,.9) 45%),var(--bg2);box-shadow:0 0 0 1px rgba(127,182,255,.22),0 40px 80px -40px rgba(59,140,255,.45);overflow:hidden}
 .orc__cab{display:flex;align-items:center;gap:20px;margin-bottom:30px}
-.orc__cab img{width:64px;flex:none;mix-blend-mode:screen;filter:drop-shadow(0 0 18px rgba(59,140,255,.4))}
+.orc__cab img{width:64px;flex:none;filter:drop-shadow(0 0 18px rgba(59,140,255,.4))}
 .orc__cab h2{font-size:clamp(1.6rem,4.4vw,2.6rem)}
 .orc__cab .selo{margin-bottom:10px}
 fieldset{border:0;padding:0;margin:0 0 22px}
@@ -205,7 +205,7 @@ details p{padding:0 20px 18px;margin:0;color:#aab6c4}
 
 /* Rodapé */
 .rodape{border-top:1px solid var(--linha);padding:60px max(5vw,20px) calc(40px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr;gap:50px;align-items:center;max-width:var(--max);margin:0 auto}
-.rodape__marca img{width:220px;mix-blend-mode:screen}
+.rodape__marca img{width:220px}
 .rodape__info{display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:.92rem}
 .rodape__info b{color:var(--branco)}
 .rodape__info a{text-decoration:none;color:var(--azul2)}
