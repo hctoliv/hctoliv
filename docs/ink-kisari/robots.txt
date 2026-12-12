@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hctoliv.github.io/hctoliv/ink-kisari/sitemap.xml
