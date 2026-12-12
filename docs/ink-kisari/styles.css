@@ -208,6 +208,8 @@ details p{color:var(--mut);padding:0 0 16px}
 .rodape-nome span{color:var(--verm);font-size:16px;vertical-align:middle}
 .rodape a{color:var(--lil)}
 .rodape-mini{font-size:12px}
+.feito{font-family:var(--f-pix);font-size:13px;margin-top:6px}
+.feito a{text-decoration:none;border-bottom:1px solid currentColor}
 
 /* botão flutuante */
 .flutua{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:80;min-height:50px;padding:0 22px;display:flex;align-items:center;border-radius:999px;background:var(--lil);color:#120d1f;font-weight:700;text-decoration:none;border:2px solid #000;box-shadow:4px 4px 0 #000;transform:translateY(120px);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
