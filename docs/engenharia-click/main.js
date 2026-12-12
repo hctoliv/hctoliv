@@ -52,6 +52,44 @@
     contas.forEach(el => ioN.observe(el));
   }
 
+
+  /* mini chat que leva ao WhatsApp */
+  const zap = $('#zap'), chat = $('#chat'), corpo = $('#chat-corpo'), form = $('#chat-form');
+  if (zap && chat) {
+    const FONE = '5521976476288';
+    let assunto = '', iniciou = false;
+    const bolha = (txt, eu) => { const b = document.createElement('div'); b.className = 'bolha' + (eu ? ' eu' : ''); b.textContent = txt; corpo.appendChild(b); corpo.scrollTop = corpo.scrollHeight; };
+    const digita = (ms) => new Promise(r => {
+      const d = document.createElement('div'); d.className = 'bolha digitando'; d.innerHTML = '<i></i><i></i><i></i>';
+      corpo.appendChild(d); corpo.scrollTop = corpo.scrollHeight; setTimeout(() => { d.remove(); r(); }, ms);
+    });
+    const opcoes = ['Reforma de apartamento ou casa', 'Obra ou construção', 'Laudo técnico com ART', 'Autovistoria do condomínio', 'Fachada ou impermeabilização', 'Outro assunto'];
+    const inicia = async () => {
+      iniciou = true;
+      await digita(700); bolha('Olá! Aqui é a Click Engenharia. 👋');
+      await digita(900); bolha('Em que tipo de serviço podemos ajudar?');
+      const box = document.createElement('div'); box.className = 'opcoes';
+      opcoes.forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o; b.addEventListener('click', () => escolhe(o, box)); box.appendChild(b); });
+      corpo.appendChild(box); corpo.scrollTop = corpo.scrollHeight;
+    };
+    const escolhe = async (o, box) => {
+      assunto = o; box.remove(); bolha(o, true);
+      await digita(800); bolha('Perfeito. Um engenheiro da Click continua a conversa com você no WhatsApp.');
+      form.hidden = false; corpo.scrollTop = corpo.scrollHeight;
+    };
+    const abre = () => { chat.hidden = false; zap.setAttribute('aria-expanded', 'true'); if (!iniciou) inicia(); };
+    const fecha = () => { chat.hidden = true; zap.setAttribute('aria-expanded', 'false'); };
+    zap.addEventListener('click', e => { e.preventDefault(); chat.hidden ? abre() : fecha(); });
+    $('#chat-x').addEventListener('click', fecha);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !chat.hidden) fecha(); });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const nome = $('#chat-nome').value.trim();
+      const msg = 'Olá, vim pelo site da Click Engenharia' + (nome ? '. Meu nome é ' + nome : '') + '. Quero falar sobre: ' + (assunto || 'uma obra') + '.';
+      window.open('https://wa.me/' + FONE + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    });
+  }
+
   /* carrossel de obras (rolagem nativa + setas) */
   const trilho = $('#trilho');
   $$('.seta').forEach(b => b.addEventListener('click', () => {
