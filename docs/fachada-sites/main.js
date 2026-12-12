@@ -1,6 +1,6 @@
 {
 /* Fachada Sites — troque WA pelo número real (só dígitos, com 55 + DDD) */
-const WA = "5511900000000"; // [PREENCHER] WhatsApp da agência
+const WA = "5511926594857"; // WhatsApp da agência
 
 const MSGS = {
   raiox: "Oi! Quero o Raio-X grátis do meu negócio no Google.",
