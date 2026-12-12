@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /
+# Prévia. Liberar quando o site for para o domínio da Click Engenharia.
