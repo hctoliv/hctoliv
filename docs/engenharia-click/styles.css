@@ -81,7 +81,7 @@ section{padding:clamp(64px,9vw,110px) var(--pad)}
 
 /* obras */
 .carrossel{max-width:var(--max);margin:0 auto}
-.trilho{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.trilho{display:flex;gap:18px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .trilho::-webkit-scrollbar{display:none}
 .obra{flex:0 0 calc((100% - 36px)/3);scroll-snap-align:start;background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid var(--linha);display:flex;flex-direction:column}
 .obra-foto{position:relative;aspect-ratio:4/3;background:var(--bg2)}
