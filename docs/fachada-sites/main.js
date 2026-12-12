@@ -42,7 +42,7 @@ window.addEventListener("scroll", aoRolar, { passive: true });
 aoRolar();
 
 /* revelar ao rolar */
-const alvos = document.querySelectorAll(".sec-topo, .item, .nicho, .passo, .b-card, .cta-card, .faq, .form");
+const alvos = document.querySelectorAll(".sec-topo, .item, .nicho, .etapa, .passo, .b-card, .cta-card, .faq, .form");
 const obsRevela = new IntersectionObserver((itens) => {
   itens.forEach((it) => { if (it.isIntersecting) { it.target.classList.add("visto"); obsRevela.unobserve(it.target); } });
 }, { threshold: 0.1, rootMargin: "0px 0px -5% 0px" });

@@ -112,6 +112,24 @@ b,strong{font-weight:500}
 .n-verm{background-color:#D9382B!important}
 .n-azul{background-color:#1E3FA8!important}
 
+/* CAMINHO */
+.sec-sub{color:var(--tx2);font-size:17px;max-width:60ch;margin-top:14px}
+.trilha{list-style:none;display:grid;gap:12px;position:relative}
+.etapa{position:relative;display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--borda);border-radius:18px;padding:20px}
+.etapa h3{font-size:22px;margin-bottom:6px}
+.etapa p{color:var(--tx2);font-size:15px}
+.e-n{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:15px;border:1px solid rgba(255,255,255,.2);color:var(--tx2)}
+.etapa.on{background:linear-gradient(160deg,#16306f,#0d1430);border-color:rgba(47,107,255,.45)}
+.etapa.on .e-n{background:#fff;color:#0A0B10;border-color:#fff}
+.e-tag{display:inline-block;margin-top:12px;font-style:normal;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;background:var(--azul);color:#fff;border-radius:999px;padding:4px 10px}
+.e-tag-2{background:transparent;border:1px solid rgba(255,255,255,.2);color:var(--tx2)}
+.trilha-nota{margin-top:18px;color:var(--tx2);font-size:15px;max-width:70ch}
+@media (min-width:1000px){
+  .trilha{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .trilha::before{content:"";position:absolute;top:42px;left:40px;right:40px;height:1px;background:linear-gradient(90deg,#2F6BFF 0 40%,rgba(255,255,255,.15) 40%);z-index:-1}
+  .etapa{flex-direction:column}
+}
+
 /* PASSOS (cartões grandes) */
 .grade-passos{grid-template-columns:1fr;gap:16px}
 @media (min-width:760px){.grade-passos{grid-template-columns:repeat(2,minmax(0,1fr))}}
