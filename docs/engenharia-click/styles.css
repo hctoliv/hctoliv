@@ -267,3 +267,4 @@ details p{padding-bottom:18px;color:var(--txt2);font-weight:300;font-size:14.5px
   html{scroll-behavior:auto}
   .rv{opacity:1;transform:none}
 }
+@media (max-width:600px){.modal-topo h3{font-size:14.5px}}
