@@ -3,9 +3,13 @@
 const WA = "5511900000000"; // [PREENCHER] WhatsApp da agência
 
 const MSGS = {
+  raiox: "Oi! Quero o Raio-X grátis do meu negócio no Google.",
+  presenca: "Oi! Quero começar os 7 dias grátis do plano Presença (R$ 200/mês).",
+  bairro: "Oi! Quero saber do plano Bairro (R$ 450/mês).",
+  movimento: "Oi! Quero saber do plano Movimento (R$ 900/mês + anúncios).",
   topo: "Oi! Vi o site da Fachada e quero saber do site por assinatura.",
   teste: "Oi! Quero começar meus 7 dias grátis de site.",
-  plano: "Oi! Quero o plano de R$ 200/mês com 7 dias grátis.",
+  plano: "Oi! Quero entender qual plano faz sentido pro meu negócio.",
   proximo: "Oi! Quero que o meu negócio seja o próximo site de vocês.",
   nicho: "Oi! Queria saber o que entra no site para o meu tipo de negócio.",
   direto: "Oi! Quero um site para o meu negócio.",
@@ -42,7 +46,7 @@ window.addEventListener("scroll", aoRolar, { passive: true });
 aoRolar();
 
 /* revelar ao rolar */
-const alvos = document.querySelectorAll(".sec-topo, .item, .nicho, .etapa, .passo, .b-card, .cta-card, .faq, .form");
+const alvos = document.querySelectorAll(".sec-topo, .item, .nicho, .etapa, .plano, .passo, .b-card, .cta-card, .faq, .form");
 const obsRevela = new IntersectionObserver((itens) => {
   itens.forEach((it) => { if (it.isIntersecting) { it.target.classList.add("visto"); obsRevela.unobserve(it.target); } });
 }, { threshold: 0.1, rootMargin: "0px 0px -5% 0px" });
@@ -73,7 +77,7 @@ document.getElementById("form").addEventListener("submit", (e) => {
   if (!nome || !negocio) { msg.textContent = "Preencha seu nome e o nome do negócio."; return; }
   msg.textContent = "";
   const insta = (f.get("insta") || "").trim();
-  const txt = `Oi! Sou ${nome}, do ${negocio} (${f.get("bairro")}). Quero começar os 7 dias grátis de site.` + (insta ? ` Instagram: ${insta}` : "");
+  const txt = `Oi! Sou ${nome}, do ${negocio} (${f.get("bairro")}). Quero: ${f.get("pedido")}.` + (insta ? ` Instagram: ${insta}` : "");
   const a = document.createElement("a");
   a.href = linkZap(txt); a.target = "_blank"; a.rel = "noopener";
   document.body.appendChild(a); a.click(); a.remove();

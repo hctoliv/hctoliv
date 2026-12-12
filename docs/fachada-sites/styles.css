@@ -274,3 +274,25 @@ b,strong{font-weight:500}
   .js .sobe{opacity:1;transform:none}
   html{scroll-behavior:auto}
 }
+
+/* HERO CTAs */
+.hero-ctas{display:grid;justify-items:center;gap:12px;margin-top:6px}
+.link-hero{color:#E3E6EE;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.35);padding:6px}
+
+/* PLANOS */
+.planos{display:grid;gap:14px}
+.plano{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--raio);border:1px solid var(--borda);background:var(--card);padding:26px 22px;display:grid;gap:12px;align-content:start}
+.p-destaque{border-color:rgba(47,107,255,.55)}
+.pl-etapa{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--tx2)}
+.plano h3{font-size:34px}
+.pl-pra{color:var(--tx2);font-size:15px}
+.p-destaque .pl-pra,.p-destaque .pl-etapa{color:#D6DCF0}
+.preco-md span{font-size:clamp(64px,8vw,92px)}
+.pl-teste{font-size:13.5px;color:var(--tx2)}
+.p-destaque .pl-teste{color:#fff}
+.lista-sec li::before{background-color:#2A2F3B;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.lista-sec li:first-child{padding-left:0}
+.lista-sec li:first-child::before{display:none}
+.plano .lista{margin:4px 0 8px}
+.plano .pilula{align-self:end}
+@media (min-width:980px){.planos{grid-template-columns:1.1fr 1fr 1fr}.plano{grid-template-rows:auto auto auto auto auto 1fr auto}}
