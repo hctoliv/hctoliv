@@ -4,6 +4,7 @@ const { docs, fila, agora } = require("./db");
 const tray = require("./tray");
 const vhsys = require("./vhsys");
 const zap = require("./whatsapp");
+const msg = require("./mensagens");
 
 const ORDEM = ["pagamento", "separacao", "faturado", "transito", "entregue"];
 // status padrão da Tray -> fase do painel (status personalizados caem em "pagamento" ou ficam como estão)
@@ -16,8 +17,13 @@ function faseDoStatus(st) {
   return "pagamento";
 }
 const cancelado = st => /CANCEL/i.test(String(st || ""));
-const brl = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const lista = (x, k) => (Array.isArray(x) ? x : x ? [x] : []).map(i => (k && i[k]) || i);
+
+// quanto do produto já está prometido a outros pedidos ainda não conferidos
+function reservadoOutros(produtoId, excetoId) {
+  return docs.todos("pedidos").filter(p => p.id !== excetoId && !p.conferidoEm && !p.cancelado && p.fase !== "entregue")
+    .reduce((a, p) => a + (p.itensLista || []).filter(i => i.produtoId === produtoId).reduce((b, i) => b + (Number(i.qtd) || 0), 0), 0);
+}
 
 function acharProduto(item) {
   const produtos = docs.todos("produtos");
@@ -33,11 +39,19 @@ async function pedidoTray(idTray) {
   const o = j.Order || j;
   const cli = o.Customer || {};
   const vendidos = lista(o.ProductsSold, "ProductsSold");
-  const itensLista = [], semCadastro = [];
+  const itensLista = [], semCadastro = [], itensDetalhe = [];
+  const idPed = "tray-" + o.id;
   for (const it of vendidos) {
     const p = acharProduto(it);
+    const qtd = Number(it.quantity) || 1;
+    const det = { qtd, nome: it.name, sku: it.reference || "" };
     if (p) {
-      itensLista.push({ produtoId: p.id, qtd: Number(it.quantity) || 1 });
+      const disponivel = (Number(p.estoque) || 0) - reservadoOutros(p.id, idPed);
+      if (disponivel < qtd) Object.assign(det, { falta: true, disponivel: Math.max(0, disponivel) });
+    }
+    itensDetalhe.push(det);
+    if (p) {
+      itensLista.push({ produtoId: p.id, qtd });
       // guarda o id da Tray no produto para os próximos pedidos e para mandar o estoque de volta
       const ext = {};
       if (!p.trayId && it.product_id) ext.trayId = String(it.product_id);
@@ -45,7 +59,7 @@ async function pedidoTray(idTray) {
       if (Object.keys(ext).length) docs.mesclar("produtos", p.id, ext);
     } else semCadastro.push(`${it.quantity}× ${it.name} (${it.reference || "sem SKU"})`);
   }
-  const id = "tray-" + o.id;
+  const id = idPed;
   const antes = docs.um("pedidos", id);
   const fase = faseDoStatus(o.status);
   // nunca volta a fase: se a equipe já avançou no painel, vale o painel
@@ -54,6 +68,9 @@ async function pedidoTray(idTray) {
   const dados = {
     origem: "Tray", trayId: String(o.id), numero: String(o.id),
     cliente: cli.company_name || cli.name || "Cliente da loja",
+    contato: cli.name || "", cidade: cli.city || "", uf: cli.state || "",
+    frete: o.shipment || "", freteValor: Number(o.shipment_value) || 0,
+    obsCliente: o.customer_note || "", itensDetalhe,
     telefone: cli.cellphone || cli.phone || "", email: cli.email || "",
     itens: resumo.length > 140 ? resumo.slice(0, 137) + "…" : resumo,
     valor: Number(o.total) || 0, pagamento: o.payment_form || "",
@@ -71,41 +88,25 @@ async function pedidoTray(idTray) {
 
   if (!antes && !cancelado(o.status) && zap.ligado()) {
     const painel = (process.env.PAINEL_URL || "").replace(/\/$/, "");
-    const txt = [
-      `🛒 *Pedido novo na loja* #${o.id}`,
-      `Cliente: ${dados.cliente}`,
-      `Valor: ${brl(dados.valor)}${dados.pagamento ? " · " + dados.pagamento : ""}`,
-      `Status: ${dados.statusTray}`,
-      `Itens: ${resumo || "-"}`,
-      semCadastro.length ? `⚠️ Sem cadastro no painel: ${semCadastro.join("; ")}` : "",
-      painel ? `Abrir: ${painel}/#pedidos` : "",
-    ].filter(Boolean).join("\n");
+    const txt = msg.pedidoNovo({ ...dados, link: painel ? `${painel}/#pedidos` : "" });
     for (const n of zap.numeros()) fila.pôr("whatsapp", { numero: n, texto: txt }, `aviso-pedido-${o.id}-${n}`);
   }
 }
 
-function linkRastreio(cod) {
-  return /^[A-Z]{2}\d{9}[A-Z]{2}$/i.test(cod || "") ? `https://rastreamento.correios.com.br/app/index.php?objeto=${cod}` : "";
-}
-// aviso de envio: sempre para a equipe; para o cliente só com AVISO_CLIENTE=1
+// aviso de envio com rastreio, para o CLIENTE.
+// AVISO_CLIENTE=1 manda ao cliente; =teste manda o mesmo texto só para a equipe; outro valor: desligado.
 function avisoEnvio(p) {
-  const num = p.numero ? " #" + p.numero : "";
-  const linhas = [
-    `🚚 *Pedido enviado*${num}`, `Cliente: ${p.cliente || "-"}`,
-    p.transportadora ? `Transportadora: ${p.transportadora}` : "",
-    p.rastreio ? `Rastreio: ${p.rastreio}` : "Rastreio: ainda sem código",
-    linkRastreio(p.rastreio) ? `Acompanhe: ${linkRastreio(p.rastreio)}` : "",
-    p.nf ? `Nota fiscal: ${p.nf}` : "",
-  ].filter(Boolean).join("\n");
-  for (const n of zap.numeros()) fila.pôr("whatsapp", { numero: n, texto: linhas }, `aviso-envio-${p.id}-${n}`);
-  const tel = String(p.telefone || "").replace(/\D/g, "");
-  if (process.env.AVISO_CLIENTE === "1" && tel.length >= 10) {
-    const numCli = tel.startsWith("55") ? tel : "55" + tel;
-    const txt = [`Olá! Seu pedido${num} da InoveLabor foi enviado. 🚚`,
-      p.rastreio ? `Código de rastreio: ${p.rastreio}` : "", linkRastreio(p.rastreio) ? `Acompanhe aqui: ${linkRastreio(p.rastreio)}` : "",
-      "Qualquer dúvida, é só responder esta mensagem."].filter(Boolean).join("\n");
-    fila.pôr("whatsapp", { numero: numCli, texto: txt, instancia: process.env.EVOLUTION_INSTANCE_CLIENTE }, `cliente-envio-${p.id}`);
+  const modo = process.env.AVISO_CLIENTE;
+  if (modo !== "1" && modo !== "teste") return;
+  const txt = msg.pedidoEnviado(p);
+  if (modo === "teste") {
+    for (const n of zap.numeros()) fila.pôr("whatsapp", { numero: n, texto: "(TESTE: o cliente receberia)\n\n" + txt }, `teste-envio-${p.id}-${n}`);
+    return;
   }
+  const tel = String(p.telefone || "").replace(/\D/g, "");
+  if (tel.length < 10) return;
+  const numCli = tel.startsWith("55") && tel.length >= 12 ? tel : "55" + tel;
+  fila.pôr("whatsapp", { numero: numCli, texto: txt, instancia: process.env.EVOLUTION_INSTANCE_CLIENTE || undefined }, `cliente-envio-${p.id}`);
 }
 
 // chamado pelo servidor quando o painel grava algo
