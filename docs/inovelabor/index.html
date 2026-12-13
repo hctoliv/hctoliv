@@ -520,6 +520,7 @@ dialog label input,dialog label select,dialog label textarea,.lf input{border-ra
 /* leitor de bip: campo grande e foco bem visível */
 .bip-in{border-radius:12px;font-size:1.2rem}
 .bip-in:focus{outline:3px solid color-mix(in srgb,var(--bronze) 35%,transparent);outline-offset:1px}
+.filtro{font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);min-width:0;width:min(320px,100%)}
 </style>
 
 <section class="login" id="login" hidden>
@@ -585,6 +586,9 @@ const IC={
  vendas:'<path d="M7 4h10M8 4v4M16 4v4M6 8h12v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M9 12h6M9 16h4"/>',
  produtos:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
  pedidos:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
+ clientes:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5"/>',
+ catalogo:'<path d="M4 7l8-4 8 4-8 4z"/><path d="M4 7v10l8 4 8-4V7M12 11v10"/>',
+ notas:'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>',
  conferencia:'<path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2"/><path d="M8 9v6M11 9v6M13.5 9v6M16 9v6"/>',
  estoque:'<path d="M3 9l9-5 9 5v10H3z"/><path d="M7 19v-6h10v6M7 16h10"/>',
  conexoes:'<path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5"/>',
@@ -592,7 +596,8 @@ const IC={
 const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+IC[k]+'</svg>';
 const GRUPOS=[
  ["Principal",[["inicio","Visão geral"]]],
- ["Vendas",[["leads","Leads do WhatsApp"],["vendas","Orçamentos"],["pedidos","Pedidos de venda"]]],
+ ["Cadastros",[["clientes","Clientes"],["catalogo","Produtos"]]],
+ ["Vendas",[["leads","Leads do WhatsApp"],["vendas","Orçamentos"],["pedidos","Pedidos de venda"],["notas","Notas fiscais"]]],
  ["Suprimentos",[["estoque","Estoque"]]],
  ["Expedição",[["conferencia","Separação e conferência"]]],
  ["Marketing",[["calendario","Calendário de conteúdo"],["influenciadores","Influenciadores"],["marketing","Anúncios"],["instagram","Instagram"],["emails","E-mail marketing"]]],
@@ -617,7 +622,7 @@ const PAGAS=["Meta Ads","Google Ads"];
 const LEAD_STATUS=["Novo","Em conversa","Lista recebida","Virou cotação","Sem interesse"];
 const SEGMENTOS=["Escola","Universidade / pesquisa","Indústria / controle de qualidade","Microbiologia / análises","Saúde (hospital, clínica)","Estudante / pessoa física","Revenda"];
 const CATALOGO=[["Vidrarias",142],["Equipamentos",118],["Plásticos",62],["Inox e ferragens",58],["Kits didáticos",53],["Consumíveis",49],["Reagentes e meios de cultura",34],["Modelos anatômicos",9],["Porcelanas",9],["Termômetros",8]];
-const S={conteudos:[],influenciadores:[],parcerias:[],calModo:"mes",calMes:null,infModo:"funil",produtos:[],movimentos:[],confPed:null,ultimoBip:null,entradaQtd:1,leads:[],negocios:[],pedidos:[],envios:[],campanhas:[],instagram:[],config:{},loaded:false,db:null,dbState:"loading",periodo:"90",leadFiltro:"Todos",funil:"direta"};
+const S={clientes:[],cliSel:null,conteudos:[],influenciadores:[],parcerias:[],calModo:"mes",calMes:null,infModo:"funil",produtos:[],movimentos:[],confPed:null,ultimoBip:null,entradaQtd:1,leads:[],negocios:[],pedidos:[],envios:[],campanhas:[],instagram:[],config:{},loaded:false,db:null,dbState:"loading",periodo:"90",leadFiltro:"Todos",funil:"direta"};
 const main=document.getElementById("main"),nav=document.getElementById("nav");
 
 /* ---------- utilidades ---------- */
@@ -701,7 +706,7 @@ function renderTop(){
   sel.innerHTML=[["30","Últimos 30 dias"],["90","Últimos 90 dias"],["tudo","Todo o histórico"]].map(([v,l])=>'<option value="'+v+'"'+(S.periodo===v?" selected":"")+'>'+l+'</option>').join("");
 }
 function exemploBanner(){
-  const tem=[...S.leads,...S.negocios,...S.pedidos,...S.envios,...S.campanhas,...S.produtos,...S.conteudos,...S.influenciadores].some(x=>x.exemplo);
+  const tem=[...S.leads,...S.negocios,...S.pedidos,...S.envios,...S.campanhas,...S.produtos,...S.conteudos,...S.influenciadores,...S.clientes].some(x=>x.exemplo);
   return tem?'<div class="banner"><b>Dados de exemplo.</b><span>Os números abaixo são ilustrativos. Eles serão trocados pelos dados reais quando o WhatsApp, a loja, o RD Station, o Meta, o Google e o e-mail forem conectados.</span></div>':"";
 }
 function stateMsg(){
@@ -1013,7 +1018,7 @@ function lerCodigo(cod){cod=limpaCod(cod);if(!cod)return;const v=curView();
   if(v==="estoque")return bipEntrada(cod).catch(e=>toast(e&&e.message||"Não deu para salvar."));
   if(v==="conferencia")avisoBip("mid","Escolha o pedido antes de bipar.")}
 
-const prodFields=[{k:"nome",l:"Produto",req:1},{k:"codigoBarras",l:"Código de barras",half:1},{k:"sku",l:"Código interno (SKU)",half:1},{k:"estoque",l:"Saldo em estoque",t:"number",half:1},{k:"minimo",l:"Estoque mínimo",t:"number",half:1},{k:"local",l:"Onde fica (prateleira)"}];
+const prodFields=[{k:"nome",l:"Produto",req:1},{k:"marca",l:"Marca",half:1},{k:"unidade",l:"Unidade (un, cx, pct)",half:1},{k:"preco",l:"Preço de venda (R$)",t:"number",half:1},{k:"ncm",l:"NCM",half:1},{k:"codigoBarras",l:"Código de barras",half:1},{k:"sku",l:"Código interno (SKU)",half:1},{k:"estoque",l:"Saldo em estoque",t:"number",half:1},{k:"minimo",l:"Estoque mínimo",t:"number",half:1},{k:"local",l:"Onde fica (prateleira)"}];
 function novoProduto(cod){openForm(cod?"Código novo: cadastrar produto":"Novo produto",prodFields,{codigoBarras:cod||"",estoque:0,minimo:0},
   async d=>{if(d.codigoBarras&&acharProd(d.codigoBarras))throw new Error("Já existe um produto com esse código.");await add("produtos",Object.assign(d,{criadoEm:now()}));if(N(d.estoque)>0)await S.db.collection("movimentos").add({produto:d.nome,tipo:"entrada",qtd:N(d.estoque),origem:"cadastro",em:now()})})}
 
@@ -1270,8 +1275,75 @@ function seedMkt(){
   return {conteudos,influenciadores:infs,parcerias};
 }
 
+
+/* ---------- cadastros: clientes e produtos; vendas: notas fiscais ---------- */
+const chaveNome=v=>String(v||"").trim().toLowerCase();
+function histCliente(c){const k=chaveNome(c.nome);
+  const negs=S.negocios.filter(n=>chaveNome(n.cliente)===k).sort((a,b)=>String(b.criadoEm).localeCompare(String(a.criadoEm)));
+  const peds=S.pedidos.filter(p=>chaveNome(p.cliente)===k).sort((a,b)=>String(b.criadoEm).localeCompare(String(a.criadoEm)));
+  const pagos=peds.filter(p=>p.fase!=="pagamento");
+  return {negs,peds,total:pagos.reduce((a,p)=>a+N(p.valor),0),ultimo:peds[0]&&(peds[0].dataPagamento||peds[0].criadoEm)}}
+const filtroBox=ph=>'<input type="search" class="filtro" data-filtro placeholder="'+esc(ph)+'" aria-label="'+esc(ph)+'">';
+const cliFields=[{k:"nome",l:"Cliente ou instituição",req:1},{k:"tipo",l:"Tipo",opts:["Empresa (CNPJ)","Órgão público","Pessoa física (CPF)"],half:1},{k:"documento",l:"CNPJ ou CPF",half:1},{k:"segmento",l:"Segmento",opts:["",...SEGMENTOS],half:1},{k:"contato",l:"Pessoa de contato",half:1},{k:"telefone",l:"WhatsApp",half:1},{k:"email",l:"E-mail",t:"email",half:1},{k:"cidade",l:"Cidade",half:1},{k:"uf",l:"UF",half:1},{k:"obs",l:"Observações",area:1}];
+
+function vClientes(){
+  const c=S.clientes.find(x=>x.id===S.cliSel);
+  if(c){const h=histCliente(c);
+    return head("Cadastros",c.nome,[c.tipo,c.documento,c.segmento].filter(Boolean).join(" · "),'<button class="btn" data-act="cliVoltar">Voltar</button><button class="btn pri" data-act="editarCliente" data-id="'+esc(c.id)+'">Editar</button>')
+     +'<div class="kpis">'+kpi("Comprado",brl(h.total),"em pedidos pagos")+kpi("Pedidos",int(h.peds.length),"no total")+kpi("Cotações",int(h.negs.length),"no total")+kpi("Último pedido",h.ultimo?ago(h.ultimo):"—",h.ultimo?dtFull(h.ultimo):"nenhum ainda","accent")+'</div>'
+     +'<section class="panel"><div class="panel-h"><h2>Contato</h2></div><div class="tablewrap"><table><tbody>'
+       +[["Pessoa de contato",c.contato],["WhatsApp",c.telefone],["E-mail",c.email],["Cidade",[c.cidade,c.uf].filter(Boolean).join(" / ")],["Observações",c.obs]].map(([l,v])=>'<tr><th style="width:180px">'+esc(l)+'</th><td>'+esc(v||"—")+'</td></tr>').join("")+'</tbody></table></div></section>'
+     +'<section class="panel"><div class="panel-h"><h2>Pedidos</h2></div>'+(h.peds.length?'<div class="tablewrap"><table><thead><tr><th>Data</th><th>Itens</th><th>Etapa</th><th>NF</th><th class="r">Valor</th></tr></thead><tbody>'+h.peds.map(p=>'<tr><td>'+esc(dtFull(p.dataPagamento||p.criadoEm))+'</td><td>'+esc(p.itens||"")+'</td><td>'+esc((FASES.find(f=>f[0]===p.fase)||[0,p.fase])[1])+'</td><td>'+esc(p.nf||"—")+'</td><td class="r">'+brl(p.valor)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Nenhum pedido deste cliente.</div>')+'</section>'
+     +'<section class="panel"><div class="panel-h"><h2>Cotações</h2></div>'+(h.negs.length?'<div class="tablewrap"><table><thead><tr><th>Data</th><th>Itens</th><th>Etapa</th><th class="r">Valor</th></tr></thead><tbody>'+h.negs.map(n=>'<tr><td>'+esc(dtFull(n.criadoEm))+'</td><td>'+esc(n.itens||"")+'</td><td>'+esc(funilDe(n).curto+" · "+etapaNome(n.etapa))+'</td><td class="r">'+(N(n.valor)?brl(n.valor):"—")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Nenhuma cotação deste cliente.</div>')+'</section>'}
+  S.cliSel=null;
+  const cs=S.clientes.map(x=>Object.assign({h:histCliente(x)},x)).sort((a,b)=>b.h.total-a.h.total||String(a.nome).localeCompare(String(b.nome)));
+  const ativos=cs.filter(x=>x.h.ultimo&&daysAgo(x.h.ultimo)<=90).length,parados=cs.filter(x=>x.h.ultimo&&daysAgo(x.h.ultimo)>60).length;
+  return head("Cadastros","Clientes","Ficha única de cada cliente, com contato, documento e o histórico de cotações e pedidos.",'<button class="btn pri" data-act="novoCliente">Novo cliente</button>')
+   +stateMsg()+exemploBanner()
+   +'<div class="kpis">'+kpi("Clientes",int(cs.length),"cadastrados")+kpi("Compraram",int(ativos),"nos últimos 90 dias")+kpi("Sem comprar",int(parados),"há mais de 60 dias")+kpi("Vendido",brl(cs.reduce((a,x)=>a+x.h.total,0)),"em pedidos pagos","accent")+'</div>'
+   +'<section class="panel"><div class="panel-h"><h2>Todos os clientes</h2>'+filtroBox("Buscar por nome, cidade ou documento")+'</div>'
+   +(cs.length?'<div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Segmento</th><th>WhatsApp</th><th>Cidade</th><th class="r">Pedidos</th><th class="r">Comprado</th><th>Último pedido</th><th></th></tr></thead><tbody>'
+     +cs.map(x=>'<tr data-busca="'+esc(chaveNome([x.nome,x.cidade,x.documento,x.segmento,x.contato].join(" ")))+'"><td><b>'+esc(x.nome)+'</b>'+(x.documento?'<div class="faint num">'+esc(x.documento)+'</div>':"")+'</td><td>'+esc(x.segmento||"—")+'</td><td class="num">'+esc(x.telefone||"—")+'</td><td>'+esc([x.cidade,x.uf].filter(Boolean).join(" / ")||"—")+'</td><td class="r">'+int(x.h.peds.length)+'</td><td class="r">'+brl(x.h.total)+'</td><td>'+esc(x.h.ultimo?ago(x.h.ultimo):"—")+'</td><td class="r"><button class="btn sm" data-act="verCliente" data-id="'+esc(x.id)+'">Abrir</button></td></tr>').join("")+'</tbody></table></div>'
+     :'<div class="empty">Nenhum cliente cadastrado.</div>')+'</section>';
+}
+
+function vCatalogo(){
+  const ps=S.produtos.slice().sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
+  const semCod=ps.filter(x=>!x.codigoBarras).length,semPreco=ps.filter(x=>!N(x.preco)).length;
+  return head("Cadastros","Produtos","Cadastro de cada item: código de barras, SKU, preço e onde fica. O saldo e a entrada por bip ficam em Estoque.",'<button class="btn pri" data-act="novoProduto">Novo produto</button>')
+   +stateMsg()+exemploBanner()
+   +'<div class="kpis">'+kpi("Produtos",int(ps.length),"cadastrados")+kpi("Sem código de barras",int(semCod),"não dá para bipar")+kpi("Sem preço",int(semPreco),"completar o cadastro")+kpi("Valor em estoque",brl(ps.reduce((a,x)=>a+Math.max(0,N(x.estoque))*N(x.preco),0)),"pelo preço de venda","accent")+'</div>'
+   +'<section class="panel"><div class="panel-h"><h2>Catálogo</h2>'+filtroBox("Buscar por nome, SKU ou código")+'</div>'
+   +(ps.length?'<div class="tablewrap"><table><thead><tr><th>Produto</th><th>SKU</th><th>Código de barras</th><th>Marca</th><th>NCM</th><th class="r">Preço</th><th class="r">Saldo</th><th></th></tr></thead><tbody>'
+     +ps.map(x=>'<tr data-busca="'+esc(chaveNome([x.nome,x.sku,x.codigoBarras,x.marca].join(" ")))+'"><td><b>'+esc(x.nome)+'</b>'+(x.local?'<div class="faint">'+esc(x.local)+'</div>':"")+'</td><td class="num">'+esc(x.sku||"—")+'</td><td class="num">'+(x.codigoBarras?esc(x.codigoBarras):'<span class="chip mid">Falta</span>')+'</td><td>'+esc(x.marca||"—")+'</td><td class="num">'+esc(x.ncm||"—")+'</td><td class="r">'+(N(x.preco)?brl2(x.preco):"—")+'</td><td class="r">'+int(x.estoque)+'</td><td class="r"><button class="btn sm" data-act="editarProduto" data-id="'+esc(x.id)+'">Editar</button></td></tr>').join("")+'</tbody></table></div>'
+     :'<div class="empty">Nenhum produto cadastrado.</div>')+'</section>';
+}
+
+function vNotas(){
+  const nfs=S.pedidos.filter(p=>p.nf).map(p=>({p,data:p.dataFaturamento||p.dataEnvio||p.criadoEm})).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  const pend=S.pedidos.filter(p=>!p.nf&&(p.conferidoEm||p.fase==="faturado"));
+  const mes=mesKey(now()),doMes=nfs.filter(x=>mesKey(x.data)===mes);
+  return head("Vendas","Notas fiscais","Notas emitidas e pedidos que ainda esperam nota. A emissão continua no VHSYS; bipar o DANFE na conferência liga a nota ao pedido.","")
+   +stateMsg()+exemploBanner()
+   +'<div class="banner"><b>De onde vem a lista.</b><span>Por enquanto, das notas ligadas aos pedidos aqui no painel. Quando o VHSYS for conectado, a lista vem direto de lá, com o status da SEFAZ.</span></div>'
+   +'<div class="kpis">'+kpi("Notas no mês",int(doMes.length),"emitidas")+kpi("Faturado no mês",brl(doMes.reduce((a,x)=>a+N(x.p.valor),0)),"valor dos pedidos")+kpi("Esperando nota",int(pend.length),"pedidos conferidos","accent")+'</div>'
+   +(pend.length?'<section class="panel"><div class="panel-h"><h2>Esperando nota</h2></div><div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Conferido</th><th class="r">Valor</th><th></th></tr></thead><tbody>'+pend.map(p=>'<tr><td><b>'+esc(p.cliente)+'</b></td><td>'+esc(p.conferidoEm?ago(p.conferidoEm):"—")+'</td><td class="r">'+brl(p.valor)+'</td><td class="r"><button class="btn sm" data-act="irConferir" data-id="'+esc(p.id)+'">Bipar DANFE</button></td></tr>').join("")+'</tbody></table></div></section>':"")
+   +'<section class="panel"><div class="panel-h"><h2>Notas emitidas</h2>'+filtroBox("Buscar por número, cliente ou chave")+'</div>'
+   +(nfs.length?'<div class="tablewrap"><table><thead><tr><th>Número</th><th>Série</th><th>Cliente</th><th>Emissão</th><th>Chave de acesso</th><th class="r">Valor</th><th>Situação</th></tr></thead><tbody>'
+     +nfs.map(({p,data})=>'<tr data-busca="'+esc(chaveNome([p.nf,p.cliente,p.chaveNfe].join(" ")))+'"><td class="num"><b>'+esc(p.nf)+'</b></td><td class="num">'+esc(p.serieNf||"1")+'</td><td>'+esc(p.cliente)+'</td><td>'+esc(dtFull(data))+'</td><td class="num">'+(p.chaveNfe?'<span title="'+esc(p.chaveNfe)+'">'+esc(p.chaveNfe.slice(0,4)+"…"+p.chaveNfe.slice(-6))+'</span>':'<span class="faint">não bipada</span>')+'</td><td class="r">'+brl(p.valor)+'</td><td><span class="chip good">Emitida</span></td></tr>').join("")+'</tbody></table></div>'
+     :'<div class="empty">Nenhuma nota ligada a pedidos ainda.</div>')+'</section>';
+}
+
+function seedClientes(data){
+  const vistos={},out=[];let i=0;
+  const pega=(nome,o)=>{const k=chaveNome(nome);if(!k)return;if(!vistos[k]){vistos[k]={id:"cl"+(++i),nome:String(nome).trim(),exemplo:true,criadoEm:o.criadoEm||new Date().toISOString()};out.push(vistos[k])}const c=vistos[k];["telefone","segmento","email"].forEach(f=>{if(!c[f]&&o[f])c[f]=o[f]})};
+  (data.negocios||[]).forEach(n=>pega(n.cliente,n));(data.pedidos||[]).forEach(p=>pega(p.cliente,p));(data.leads||[]).filter(l=>l.instituicao).forEach(l=>pega(l.instituicao,Object.assign({contato:l.nome},l)));
+  (data.leads||[]).forEach(l=>{const c=vistos[chaveNome(l.instituicao)];if(c&&!c.contato)c.contato=l.nome});
+  out.forEach(c=>{const s=c.segmento||"";c.tipo=/Universidade|Prefeitura|IFSP|EE |Unifesp|Unicamp|USP/.test(c.nome)?"Órgão público":/Dra\.|Juliana/.test(c.nome)?"Pessoa física (CPF)":"Empresa (CNPJ)";if(!c.cidade){c.cidade=/Serra Azul/.test(c.nome)?"Poços de Caldas":/Bom Malte/.test(c.nome)?"Blumenau":/Agro|Biotec|Unicamp/.test(c.nome)?"Campinas":"São Paulo";c.uf=/Serra Azul/.test(c.nome)?"MG":/Bom Malte/.test(c.nome)?"SC":"SP"}});
+  return out}
+
 let raf=0;function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
-  const v=curView();const fn={inicio:vInicio,marketing:vMarketing,instagram:vInstagram,calendario:vCalendario,influenciadores:vInfluenciadores,leads:vLeads,emails:vEmails,vendas:vVendas,produtos:vProdutos,pedidos:vPedidos,conferencia:vConferencia,estoque:vEstoque,conexoes:vConexoes,equipe:vEquipe}[v];
+  const v=curView();const fn={inicio:vInicio,marketing:vMarketing,instagram:vInstagram,calendario:vCalendario,influenciadores:vInfluenciadores,leads:vLeads,emails:vEmails,vendas:vVendas,produtos:vProdutos,pedidos:vPedidos,clientes:vClientes,catalogo:vCatalogo,notas:vNotas,conferencia:vConferencia,estoque:vEstoque,conexoes:vConexoes,equipe:vEquipe}[v];
   const bv=(document.getElementById("bip")||{}).value||"";main.innerHTML=fn();const nb=document.getElementById("bip");if(nb&&bv)nb.value=bv;focoBip();renderNav();renderTop();const fo=main.querySelector(".funil.on");if(fo&&fo.parentNode.scrollWidth>fo.parentNode.clientWidth)fo.parentNode.scrollLeft=fo.offsetLeft-fo.parentNode.offsetLeft-4;})}
 
 /* ---------- formulários ---------- */
@@ -1295,7 +1367,7 @@ function openForm(title,fields,init,onSave){
 const dIn=iso=>iso?String(iso).slice(0,10):"";
 function needDb(){if(!S.db){toast("Entre com sua conta para salvar alterações.");return false}return true}
 const now=()=>new Date().toISOString();
-async function add(col,data){if(!needDb())return;await S.db.collection(col).add(data);toast("Salvo")}
+async function add(col,data){if(!needDb())return;await S.db.collection(col).add(data);if((col==="pedidos"||col==="negocios")&&data.cliente&&!S.clientes.some(x=>chaveNome(x.nome)===chaveNome(data.cliente))){try{await S.db.collection("clientes").add({nome:String(data.cliente).trim(),telefone:data.telefone||"",segmento:data.segmento||"",email:data.email||"",criadoEm:now()})}catch(_){}}toast("Salvo")}
 async function upd(col,id,data){if(!needDb())return;await S.db.collection(col).doc(id).update(data);toast("Salvo")}
 
 /* ---------- ações ---------- */
@@ -1330,6 +1402,7 @@ main.addEventListener("dragover",e=>{const col=e.target.closest&&e.target.closes
 main.addEventListener("drop",async e=>{const col=e.target.closest&&e.target.closest(".col[data-col]");if(!col||!arrastando)return;e.preventDefault();const id=arrastando;arrastando=null;
   try{await moverNeg(id,col.dataset.col)}catch(err){toast(err&&err.message&&err.message.length>12?err.message:"Não deu para mover.");render()}});
 main.addEventListener("keydown",e=>{if(e.target&&e.target.id==="bip"&&e.key==="Enter"){e.preventDefault();const v=e.target.value;e.target.value="";lerCodigo(v)}});
+main.addEventListener("input",e=>{const f=e.target;if(!f.matches||!f.matches("[data-filtro]"))return;const q=chaveNome(f.value);const sec=f.closest(".panel");if(!sec)return;sec.querySelectorAll("tr[data-busca]").forEach(tr=>{tr.style.display=!q||tr.dataset.busca.includes(q)?"":"none"})});
 main.addEventListener("change",async e=>{
   const t=e.target;
   const a=t.dataset.act,id=t.dataset.id;
@@ -1350,6 +1423,11 @@ main.addEventListener("click",e=>{
   if(a==="filtroLead"){S.leadFiltro=b.dataset.v;render();return}
   if(a==="funil"){S.funil=b.dataset.v;try{localStorage.setItem("inove_funil",S.funil)}catch(_){}if(b.dataset.go&&location.hash!=="#vendas"){location.hash="vendas";return}render();return}
   if(a==="abrirNeg"){editarNeg(id);return}
+  if(a==="novoCliente"){openForm("Novo cliente",cliFields,{tipo:"Empresa (CNPJ)"},d=>{if(S.clientes.some(x=>chaveNome(x.nome)===chaveNome(d.nome)))throw new Error("Já existe um cliente com esse nome.");return add("clientes",Object.assign(d,{criadoEm:now()}))});return}
+  if(a==="editarCliente"){const x=S.clientes.find(y=>y.id===id);if(!x)return;openForm("Editar cliente",cliFields,x,d=>upd("clientes",id,d));return}
+  if(a==="verCliente"){S.cliSel=id;render();window.scrollTo(0,0);return}
+  if(a==="cliVoltar"){S.cliSel=null;render();return}
+  if(a==="irConferir"){S.confPed=id;S.ultimoBip=null;location.hash="conferencia";return}
   if(a==="conferir"){S.confPed=id;S.ultimoBip=null;render();return}
   if(a==="sairConf"){S.confPed=null;S.ultimoBip=null;fecharCam();render();return}
   if(a==="abrirCam"){abrirCam();return}
@@ -1525,7 +1603,7 @@ window.addEventListener("resize",()=>{if(!$("login").hidden)drawGrain()});
 /* ---------- dados ---------- */
 try{const p=localStorage.getItem("rf_periodo");if(p)S.periodo=p;const f=localStorage.getItem("inove_funil");if(f)S.funil=f}catch(_){}
 function ligarDb(db){
-  S.db=db;const cols=["leads","negocios","pedidos","envios","campanhas","instagram","produtos","movimentos","conteudos","influenciadores","parcerias"];let got=0;
+  S.db=db;const cols=["leads","negocios","pedidos","envios","campanhas","instagram","produtos","movimentos","clientes","conteudos","influenciadores","parcerias"];let got=0;
   cols.forEach(c=>db.collection(c).onSnapshot(snap=>{S[c]=snap.docs.map(d=>Object.assign({id:d.id},d.data()));if(c==="negocios"&&S.rd&&S.rd.conectado&&S.rd.ultimaSync)S[c]=S[c].filter(n=>!n.exemplo);if(!S["_"+c]){S["_"+c]=1;got++}if(got>=cols.length){S.loaded=true;S.dbState="ok";clearTimeout(slow)}render()},()=>{S.dbState="slow";render()}));
   db.doc("config/geral").onSnapshot(s=>{S.config=s.exists?s.data():{};render()},()=>{});
 }
@@ -1633,6 +1711,7 @@ function localDb(){
   const KEY="inovelabor_painel_demo_v3";let data;
   try{data=JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){}
   if(!data){data=seedDemo();try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}}
+  if(!data.clientes){data.clientes=seedClientes(data);const pr={"VID-BK250":[18.9,"Vidrolabor"],"VID-ER500":[34.5,"Vidrolabor"],"VID-PR100":[29.9,"Vidrolabor"],"VID-BV100":[42,"Vidrolabor"],"VID-BU50":[96,"Vidrolabor"],"VID-PV10":[24.8,"Vidrolabor"],"POR-GR180":[58,"Chiarotti"],"PLA-PT90":[21.5,"Cralplast"],"PLA-PO200":[39.9,"Kasvi"],"REA-MAC500":[389,"Kasvi"],"EQP-AGM10":[1290,"Kasvi"],"EQP-ES40":[2890,"Solab"],"EQP-MIC-B":[1390,"Bioval"]};(data.produtos||[]).forEach(p=>{if(p.exemplo&&pr[p.sku]&&!p.preco){p.preco=pr[p.sku][0];p.marca=pr[p.sku][1];p.unidade="un"}});try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}}
   if(!data.conteudos){Object.assign(data,seedMkt());try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}}
   const subs={};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}};
   const strip=d=>{const o=Object.assign({},d);delete o.id;return o};
