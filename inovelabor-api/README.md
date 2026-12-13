@@ -55,3 +55,20 @@ Tudo que fala com fora passa por uma fila com nova tentativa automática (15 s, 
 cd /opt/inovelabor && git pull && cd inovelabor-api && docker compose up -d --build
 ```
 O banco fica no volume `dados` e não se perde ao atualizar.
+
+## Orçamento B2B pelo WhatsApp
+
+| Passo | Quem faz |
+|---|---|
+| Cliente clica em **Pedir orçamento** num produto da landing | landing (`docs/inovelabor-site`) |
+| WhatsApp abre com `Quero um orçamento para o produto: "X" (cód. SKU)` e, se a landing for de campanha, `(campanha: nome)` | landing (`?utm_campaign=` ou `<body data-campanha>`) |
+| Robô cumprimenta pelo nome do WhatsApp, pergunta quantidade (se faltar), e-mail e CNPJ (confere os dígitos) | `src/orcamento.js` |
+| Monta a proposta com o **preço B2B** do produto (sem preço B2B usa o do site e marca ⚠️) e avisa quem aprova | `AVISO_APROVACAO_NUMEROS` |
+| Luisa revisa em **Vendas › Propostas B2B** e clica em aprovar | painel |
+| Cliente recebe no WhatsApp o resumo e o link `/orcamento/<código>` (documento com a marca, salva em PDF) | `ORCAMENTO_INSTANCE` |
+| Se o cliente responder, a resposta é repassada para quem aprova | robô |
+
+Ligar: crie (ou use) uma instância da Evolution **só para orçamentos** e, no webhook dela, coloque
+`https://painel.inovelabor.com.br/webhook/whatsapp/<WEBHOOK_SEGREDO>` com o evento `MESSAGES_UPSERT`.
+A Evolution guarda um webhook por instância: não troque o webhook da "carol", que atende a IA da Rosa França.
+Mensagens que não são pedido de orçamento ficam para o atendimento humano (o robô não responde).

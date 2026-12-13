@@ -94,4 +94,36 @@ function compraNecessaria(p, faltas) {
   ]);
 }
 
-module.exports = { pedidoNovo, pedidoEnviado, pedidoConfirmado, compraNecessaria, linkRastreio };
+
+// ORÇAMENTO B2B (robô do WhatsApp)
+const totalProp = p => { const sub = (p.itens || []).reduce((a, i) => a + (Number(i.qtd) || 0) * (Number(i.preco) || 0), 0); return sub - sub * (Number(p.descontoPct) || 0) / 100 + (Number(p.frete) || 0); };
+const listaItens = p => (p.itens || []).map(i => `• ${i.qtd ? i.qtd + "× " : ""}${i.nome}${i.sku ? ` _(${i.sku})_` : ""}`).join("\n");
+const orc = {
+  ola: c => junta([`Olá${primeiroNome(c.nome) ? ", " + primeiroNome(c.nome) : ""}! 👋 Aqui é da *InoveLabor*.`, "", "Vamos montar o seu orçamento para empresa:", listaItens(c)]),
+  perguntaQtd: () => "Quantas unidades você precisa?",
+  qtdInvalida: () => "Não entendi a quantidade. Me manda só o número, por exemplo: *10*",
+  perguntaEmail: () => "Qual é o seu *e-mail*? Mandamos o orçamento por lá também.",
+  emailInvalido: () => "Esse e-mail parece incompleto. Pode mandar de novo? Exemplo: *compras@empresa.com.br*",
+  perguntaCnpj: () => "E o *CNPJ* da empresa ou instituição? O preço para empresa é calculado em cima dele.",
+  cnpjInvalido: () => "Esse CNPJ não confere. Pode conferir e mandar de novo? São 14 números.",
+  recebido: p => junta([`Pronto! Seu pedido de orçamento é o *nº ${p.numero}*. ✅`, "", "Nossa equipe confere os preços e o prazo e te manda o documento aqui mesmo, ainda hoje em horário comercial.", "", "_Quer incluir mais itens? É só escrever aqui que a equipe ajusta._"]),
+  cancelado: () => "Tudo bem, cancelei. Quando quiser, é só chamar.",
+  paraAprovar: (p, painel) => junta([
+    `📝 *ORÇAMENTO B2B PARA APROVAR · nº ${p.numero}*`, "",
+    "*Cliente*", p.contato || "—", p.cnpj ? `CNPJ ${p.cnpj}` : "⚠️ CNPJ não conferiu", p.email || null, `📞 ${p.telefone}`, "",
+    "*Itens*", ...(p.itens || []).map(i => `• ${i.qtd}× ${i.nome}${i.sku ? ` _(${i.sku})_` : ""} · ${brl(i.preco)}${i.semB2B ? "  ⚠️ _sem preço B2B_" : ""}${i.semCadastro ? "  ⚠️ _sem cadastro_" : ""}`), "",
+    `*Total:* ${brl(totalProp(p))}`, p.campanha ? `Campanha: ${p.campanha}` : null,
+    painel ? `\n👉 Revisar e aprovar: ${painel}/#propostas` : null,
+  ]),
+  envioCliente: p => junta([
+    `Olá${primeiroNome(p.contato) ? ", " + primeiroNome(p.contato) : ""}! Seu orçamento *nº ${p.numero}* da InoveLabor está pronto. 📄`, "",
+    listaItens(p), "", `*Total:* ${brl(totalProp(p))}`, `Válido por ${Number(p.validadeDias) || 10} dias.`, "",
+    `Veja o documento completo (dá para salvar em PDF): ${p.link}`, "",
+    "Para aprovar, é só responder aqui. 😉", "_Equipe InoveLabor_",
+  ]),
+};
+function clienteRespondeu(p, texto, painel) {
+  return junta([`💬 *Cliente respondeu ao orçamento nº ${p.numero}*`, `${p.contato || p.cliente} · 📞 ${p.telefone}`, "", `_"${String(texto).slice(0, 500)}"_`, painel ? `\n👉 ${painel}/#propostas` : null]);
+}
+
+module.exports = { orc, clienteRespondeu, pedidoNovo, pedidoEnviado, pedidoConfirmado, compraNecessaria, linkRastreio };

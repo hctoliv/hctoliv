@@ -19,6 +19,9 @@
     });
   }
   function normalizar(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  // campanha da landing: ?utm_campaign=... ou <body data-campanha="..."> (o robô do WhatsApp grava como origem do orçamento)
+  var CAMPANHA = (new URLSearchParams(location.search).get("utm_campaign") || (document.body && document.body.dataset.campanha) || "").replace(/[()\n]/g, "").slice(0, 60);
+  function marcaCampanha(t) { return CAMPANHA ? t + "\n(campanha: " + CAMPANHA + ")" : t; }
   function linkWhats(texto) {
     return "https://wa.me/" + CONTATO.whatsapp + "?text=" + encodeURIComponent(texto || "Olá, InoveLabor! Vim pelo site e gostaria de uma cotação.");
   }
@@ -138,6 +141,7 @@
         (f.empresa.value ? "\nEmpresa/Instituição: " + f.empresa.value : "") +
         "\n\nItens:\n" + (itens.length ? itens.map(function (i) { return "• " + i.qtd + "x " + i.nome + " (cód. " + i.sku + ")"; }).join("\n") : "(sem itens selecionados)") +
         (f.obs.value ? "\n\nObservações: " + f.obs.value : "");
+      texto = marcaCampanha(texto);
       var viaEmail = e.submitter && e.submitter.value === "email";
       if (viaEmail) location.href = "mailto:" + CONTATO.email + "?subject=" + encodeURIComponent("Orçamento - " + f.nome.value) + "&body=" + encodeURIComponent(texto);
       else window.open(linkWhats(texto), "_blank", "noopener");
@@ -201,7 +205,8 @@
       "<h3>" + nome + "</h3>" + valor +
       '<div class="produto-acoes">' +
       (p.url && p.disponivel !== false ? '<a class="btn btn-escuro btn-mini" href="' + esc(p.url) + '" target="_blank" rel="noopener">Comprar</a>' : "") +
-      '<button type="button" class="btn btn-linha btn-mini" data-add="' + esc(p.sku) + '">+ Orçamento</button></div></div></article>';
+      '<a class="btn btn-linha btn-mini" href="' + esc(linkWhats(marcaCampanha('Quero um orçamento para o produto: "' + p.nome + '"' + (p.sku ? " (cód. " + p.sku + ")" : "")))) + '" target="_blank" rel="noopener">Pedir orçamento</a>' +
+      '<button type="button" class="btn btn-linha btn-mini btn-icone" data-add="' + esc(p.sku) + '" title="Adicionar à lista de orçamento" aria-label="Adicionar ' + esc(p.nome) + ' à lista de orçamento">+</button></div></div></article>';
   }
 
   // ---------- Home ----------

@@ -124,6 +124,7 @@ function avisoEnvio(p) {
 
 // chamado pelo servidor quando o painel grava algo
 function depoisDeGravar(col, doc, antes) {
+  if (col === "propostas") return require("./orcamento").depoisDeGravar(doc, antes);
   if (col === "movimentos" && doc.produtoId && ["entrada", "saida", "ajuste"].includes(doc.tipo)) {
     fila.pôr("estoque_tray", { produtoId: doc.produtoId }, null, 3); // manda o saldo atual (absoluto)
     fila.pôr("estoque_vhsys", { movId: doc.id }, `vhsys-mov-${doc.id}`);

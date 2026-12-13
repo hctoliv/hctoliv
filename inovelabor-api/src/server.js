@@ -8,9 +8,10 @@ const tray = require("./tray");
 const vhsys = require("./vhsys");
 const zap = require("./whatsapp");
 const frete = require("./frete");
+const orcamento = require("./orcamento");
 
 const PORTA = Number(process.env.PORT || 3100);
-const COLECOES = ["leads", "negocios", "pedidos", "envios", "campanhas", "instagram", "produtos", "movimentos", "clientes", "compras", "conteudos", "influenciadores", "parcerias", "config"];
+const COLECOES = ["leads", "negocios", "pedidos", "envios", "campanhas", "instagram", "produtos", "movimentos", "clientes", "compras", "propostas", "conteudos", "influenciadores", "parcerias", "config"];
 const log = (o) => console.log(JSON.stringify({ em: agora(), ...o }));
 
 const PAINEL_DIR = process.env.PAINEL_DIR || "/painel";
@@ -83,6 +84,28 @@ async function webhookTray(req, res, segredo) {
   json(res, 200, { ok: true }); // a Tray quer resposta rápida; o trabalho vai para a fila
 }
 
+// mensagens que chegam no número de orçamento (Evolution > Webhook, evento MESSAGES_UPSERT)
+async function webhookWhatsapp(req, res, segredo) {
+  if (!process.env.WEBHOOK_SEGREDO || segredo !== process.env.WEBHOOK_SEGREDO) return json(res, 404, { erro: "Não encontrado." });
+  const ev = JSON.parse((await lerCorpo(req, 2e6)) || "{}");
+  json(res, 200, { ok: true });
+  if (!/messages[._]upsert/i.test(ev.event || "")) return;
+  try { const r = await orcamento.mensagemRecebida(ev); if (r !== "outra_instancia") log({ evento: "whatsapp_recebido", resultado: r }); }
+  catch (e) { log({ nivel: "erro", rota: "webhook_whatsapp", erro: String(e.message || e) }); }
+}
+// documento do orçamento para o cliente (link com token, sem login)
+function paginaOrcamento(res, token) {
+  const p = orcamento.porToken(token);
+  if (!p || !p.html) { res.writeHead(404, { "content-type": "text/html; charset=utf-8" }); return res.end("<p style=\"font-family:sans-serif\">Orçamento não encontrado. Fale com a InoveLabor: (11) 2791-2239.</p>"); }
+  res.writeHead(200, {
+    "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer", "x-robots-tag": "noindex",
+    // página isolada: sem cookies do painel, sem chamadas para fora
+    "content-security-policy": "sandbox allow-scripts allow-modals; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:",
+  });
+  if (!p.vistoEm) docs.mesclar("propostas", p.id, { vistoEm: agora() });
+  res.end(p.html);
+}
+
 const servidor = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   const partes = url.pathname.split("/");
@@ -90,6 +113,8 @@ const servidor = http.createServer(async (req, res) => {
     if (url.pathname === "/saude") return json(res, 200, { ok: true });
     if (partes[1] === "api") return await api(req, res, partes);
     if (partes[1] === "webhook" && partes[2] === "tray" && req.method === "POST") return await webhookTray(req, res, partes[3]);
+    if (partes[1] === "webhook" && partes[2] === "whatsapp" && req.method === "POST") return await webhookWhatsapp(req, res, partes[3]);
+    if (partes[1] === "orcamento" && req.method === "GET" && partes.length === 3) return paginaOrcamento(res, partes[2]);
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-frame-options": "DENY", "referrer-policy": "same-origin" });
       return res.end(painelHtml());
