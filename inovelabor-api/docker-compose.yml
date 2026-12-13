@@ -1,0 +1,23 @@
+# Serviço de integração da InoveLabor (painel + Tray + VHSYS + aviso no WhatsApp).
+# Roda ao lado do projeto rosa-franca, usando o Caddy (HTTPS) e a Evolution API de lá.
+services:
+  inovelabor-api:
+    build: .
+    container_name: inovelabor-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_PATH: /data/inovelabor.db
+      PAINEL_DIR: /painel
+    volumes:
+      - dados:/data
+      - ../docs/inovelabor:/painel:ro
+    networks: [rosa]
+
+volumes:
+  dados:
+
+networks:
+  rosa:
+    external: true
+    name: ${REDE_ROSA:-rosa-franca_default}

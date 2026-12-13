@@ -1,0 +1,103 @@
+// Servidor da InoveLabor: painel (modo API), banco, webhook da Tray e fila de integrações.
+const http = require("node:http");
+const fs = require("node:fs");
+const { docs, fila, novoId, agora } = require("./db");
+const auth = require("./auth");
+const fluxo = require("./fluxo");
+const tray = require("./tray");
+const vhsys = require("./vhsys");
+const zap = require("./whatsapp");
+
+const PORTA = Number(process.env.PORT || 3100);
+const COLECOES = ["leads", "negocios", "pedidos", "envios", "campanhas", "instagram", "produtos", "movimentos", "clientes", "compras", "conteudos", "influenciadores", "parcerias", "config"];
+const log = (o) => console.log(JSON.stringify({ em: agora(), ...o }));
+
+const PAINEL_DIR = process.env.PAINEL_DIR || "/painel";
+const ARQUIVOS = { "favicon.png": "image/png", "apple-touch-icon.png": "image/png", "logo-inovelabor.png": "image/png", "logo-inovelabor-branco.png": "image/png" };
+function painelHtml() {
+  return fs.readFileSync(PAINEL_DIR + "/index.html", "utf8").replace('window.RF_MODO="demo"', 'window.RF_MODO="api"');
+}
+function json(res, status, corpo, extra = {}) {
+  res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra });
+  res.end(JSON.stringify(corpo));
+}
+function lerCorpo(req, limite = 1e6) {
+  return new Promise((ok, falha) => {
+    let t = "", n = 0;
+    req.on("data", c => { n += c.length; if (n > limite) { falha(new Error("grande")); req.destroy(); } else t += c; });
+    req.on("end", () => ok(t)); req.on("error", falha);
+  });
+}
+
+async function api(req, res, partes) {
+  const [, , rota, id] = partes; // ["", "api", rota, id]
+  if (rota === "login" && req.method === "POST") {
+    const b = JSON.parse((await lerCorpo(req)) || "{}");
+    const r = auth.login(b.email, b.senha);
+    if (r.erro) { log({ evento: "login_falhou", email: b.email }); return json(res, 401, { erro: r.erro }); }
+    log({ evento: "login", email: r.email });
+    return json(res, 200, { email: r.email, nome: r.nome }, { "set-cookie": auth.setCookie(r.token) });
+  }
+  const u = auth.usuario(req);
+  if (!u) return json(res, 401, { erro: "Entre de novo." });
+  if (rota === "logout") { auth.sair(req); return json(res, 200, { ok: true }, { "set-cookie": auth.limparCookie }); }
+  if (rota === "me") return json(res, 200, u);
+  if (rota === "2fa") return json(res, req.method === "GET" ? 200 : 501, req.method === "GET" ? { ativo: false } : { erro: "Código no celular ainda não está ligado neste servidor." });
+  if (rota === "rd") return json(res, 501, { erro: "O RD Station ainda não está ligado neste servidor." });
+  if (rota === "all") {
+    const tudo = {}; for (const c of COLECOES) tudo[c] = docs.todos(c);
+    return json(res, 200, { ...tudo, rd: null });
+  }
+  if (rota === "status") {
+    return json(res, 200, { integracoes: { tray: tray.ligado(), vhsys: vhsys.ligado(), whatsapp: zap.ligado() }, fila: fila.resumo(), erros: fila.erros() });
+  }
+  if (!COLECOES.includes(rota)) return json(res, 404, { erro: "Não encontrado." });
+  // escrita só com JSON (barra formulário de outro site)
+  if (req.method !== "GET" && req.method !== "DELETE" && !/application\/json/.test(req.headers["content-type"] || "")) return json(res, 415, { erro: "Formato inválido." });
+  const corpo = req.method === "GET" || req.method === "DELETE" ? {} : JSON.parse((await lerCorpo(req)) || "{}");
+  if (req.method === "POST" && !id) {
+    const nid = novoId(); const d = docs.gravar(rota, nid, corpo); fluxo.depoisDeGravar(rota, d, null);
+    return json(res, 200, { id: nid });
+  }
+  if (!id) return json(res, 405, { erro: "Método não aceito." });
+  const did = decodeURIComponent(id); const antes = docs.um(rota, did);
+  if (req.method === "PUT") { const d = docs.gravar(rota, did, corpo); fluxo.depoisDeGravar(rota, d, antes); return json(res, 200, { id: did }); }
+  if (req.method === "PATCH") { const d = docs.mesclar(rota, did, corpo); fluxo.depoisDeGravar(rota, d, antes); return json(res, 200, { id: did }); }
+  if (req.method === "DELETE") { docs.apagar(rota, did); log({ evento: "apagou", col: rota, id: did, por: u.email }); return json(res, 200, { ok: true }); }
+  return json(res, 405, { erro: "Método não aceito." });
+}
+
+async function webhookTray(req, res, segredo) {
+  if (!process.env.WEBHOOK_SEGREDO || segredo !== process.env.WEBHOOK_SEGREDO) return json(res, 404, { erro: "Não encontrado." });
+  const p = Object.fromEntries(new URLSearchParams(await lerCorpo(req, 1e5)));
+  if (process.env.TRAY_STORE_ID && String(p.seller_id) !== String(process.env.TRAY_STORE_ID)) { log({ evento: "webhook_outra_loja", seller_id: p.seller_id }); return json(res, 200, { ok: true }); }
+  fila.pôr("tray_evento", { scope_name: p.scope_name, scope_id: p.scope_id, act: p.act });
+  log({ evento: "webhook_tray", scope: p.scope_name, id: p.scope_id, act: p.act });
+  json(res, 200, { ok: true }); // a Tray quer resposta rápida; o trabalho vai para a fila
+}
+
+const servidor = http.createServer(async (req, res) => {
+  const url = new URL(req.url, "http://x");
+  const partes = url.pathname.split("/");
+  try {
+    if (url.pathname === "/saude") return json(res, 200, { ok: true });
+    if (partes[1] === "api") return await api(req, res, partes);
+    if (partes[1] === "webhook" && partes[2] === "tray" && req.method === "POST") return await webhookTray(req, res, partes[3]);
+    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-frame-options": "DENY", "referrer-policy": "same-origin" });
+      return res.end(painelHtml());
+    }
+    const nome = partes[1];
+    if (req.method === "GET" && partes.length === 2 && ARQUIVOS[nome] && fs.existsSync(PAINEL_DIR + "/" + nome)) {
+      res.writeHead(200, { "content-type": ARQUIVOS[nome], "cache-control": "public, max-age=86400" });
+      return res.end(fs.readFileSync(PAINEL_DIR + "/" + nome));
+    }
+    json(res, 404, { erro: "Não encontrado." });
+  } catch (e) {
+    log({ nivel: "erro", rota: url.pathname, erro: String(e.message || e) });
+    if (!res.headersSent) json(res, e instanceof SyntaxError ? 400 : 500, { erro: "Algo deu errado. Tente de novo." });
+  }
+});
+
+servidor.listen(PORTA, () => log({ evento: "no_ar", porta: PORTA, tray: tray.ligado(), vhsys: vhsys.ligado(), whatsapp: zap.ligado() }));
+setInterval(() => fluxo.processarFila().catch(e => log({ nivel: "erro", erro: String(e) })), 5000);
