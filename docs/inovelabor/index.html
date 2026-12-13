@@ -3,7 +3,7 @@
 <link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0A2233">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Painel InoveLabor: mesma base SaaS dos painéis da agência. Barra lateral azul-petróleo, área de trabalho clara, verde-água da marca, DM Sans */
 :root{
@@ -426,6 +426,100 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 .col .dica{font-size:.75rem;color:var(--ink-faint);margin:-4px 4px 4px}
 .board .card .tag{white-space:normal}
 @media (max-width:760px){.cal{grid-template-columns:1fr}.cal .dw,.cd.fora{display:none}.cd{min-height:0}.calnav .leg{margin-left:0}}
+/* ===== tema moderno (dez/2026): Poppins, cores da marca, cantos arredondados, texto sem caixa alta ===== */
+:root{
+  --bg:#F4F6F6; --surface:#FFFFFF; --surface-2:#EEF2F1; --line:#E2E8E7;
+  --ink:#061312; --ink-soft:#3D4F4D; --ink-faint:#71817F;
+  --graphite:#061312; --graphite-ink:#EAF2F0;
+  --bronze:#278787; --bronze-soft:#DDF1EE; --bronze-ink:#003F3C; --on-gold:#FFFFFF;
+  --good:#1E7A4E; --good-bg:#E3F6EC; --mid:#9A6A0B; --mid-bg:#FDF2DC; --bad:#B4382B; --bad-bg:#FCE7E4;
+  --f-display:"Poppins","Segoe UI",system-ui,sans-serif; --f-body:"Poppins","Segoe UI",system-ui,sans-serif;
+  --r:12px; --shadow:0 1px 2px rgba(6,19,18,.05),0 1px 3px rgba(6,19,18,.04);
+}
+:root[data-theme="dark"]{--bronze:#4AF2AA;--bronze-ink:#4AF2AA;--on-gold:#061312;--r:12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bronze:#4AF2AA;--bronze-ink:#4AF2AA;--on-gold:#061312;--r:12px;--f-display:"Poppins",system-ui,sans-serif;--f-body:"Poppins",system-ui,sans-serif}}
+body{font-size:14px;letter-spacing:0}
+h1{font-weight:600;font-size:1.6rem;letter-spacing:-.01em}
+h2{font-weight:600;font-size:1rem;letter-spacing:0}
+h3{font-weight:600}
+/* barra lateral */
+.side{background:var(--graphite)}
+.nav .grp{font-size:.7rem;letter-spacing:.04em;text-transform:none;font-weight:500;color:rgba(234,242,240,.45);padding:16px 12px 6px}
+.nav a{border-radius:10px;padding:9px 12px;font-size:.875rem;font-weight:400;opacity:.8}
+.nav a:hover{opacity:1;background:rgba(255,255,255,.05)}
+.nav a.on{opacity:1;background:rgba(74,242,170,.12);color:#4AF2AA;font-weight:500}
+.nav a.on::before{display:none}
+.nav a .badge{border:0;background:rgba(74,242,170,.16);color:#4AF2AA;border-radius:999px;padding:0 7px;font-size:.7rem;font-weight:600}
+.ws{border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04)}
+.plan{border-radius:12px;border-color:rgba(255,255,255,.08)}
+.plan b{letter-spacing:.02em;text-transform:none;font-size:.78rem;font-weight:600;color:#4AF2AA}
+/* topo */
+.topbar{background:color-mix(in srgb,var(--surface) 88%,transparent);border-bottom:1px solid var(--line);min-height:60px}
+.crumb{font-size:.82rem;letter-spacing:0;text-transform:none;color:var(--ink-faint)}
+.crumb b{font-weight:600;color:var(--ink)}
+.search input,select,input,textarea{border-radius:10px;border-color:var(--line)}
+.ibtn,.avatar{border-radius:10px}.avatar{border-radius:999px}
+.ibtn .cnt{border-radius:999px;background:#B4382B;color:#fff}
+.pop{border-radius:14px;box-shadow:0 12px 32px -8px rgba(6,19,18,.18)}
+.pop-h b{letter-spacing:0;text-transform:none;font-size:.85rem;font-weight:600}
+/* cabeçalho da página */
+.top .eyebrow{font-size:.75rem;letter-spacing:0;text-transform:none;font-weight:500;color:var(--bronze)}
+.top .eyebrow::before{display:none}
+.top p.sub{font-size:.9rem;color:var(--ink-soft);margin-top:4px}
+/* botões */
+.btn{border-radius:10px;font-size:.85rem;font-weight:500;letter-spacing:0;text-transform:none;padding:9px 16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.btn:hover{background:var(--surface-2);border-color:#CBD5D3}
+.btn.pri{background:var(--bronze);border-color:var(--bronze);color:var(--on-gold)}
+.btn.pri:hover{background:var(--bronze-ink);border-color:var(--bronze-ink)}
+:root[data-theme="dark"] .btn.pri:hover{background:#7FF7C3}
+.btn.sm{padding:6px 12px;font-size:.78rem;border-radius:8px}
+.btn.danger{color:#B4382B;border-color:#F0C9C3;background:var(--surface)}.btn.danger[data-ok]{background:#B4382B;color:#fff;border-color:#B4382B}
+/* cartões, indicadores, tabelas */
+.panel,.kpi,.lead,.proj,.mail{border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.kpi .l,th,.metric .l,.panel-h p,.col-h span,.login-copy .kicker{font-size:.78rem;letter-spacing:0;text-transform:none;font-weight:500;color:var(--ink-faint)}
+.kpi .v{font-weight:600;font-size:1.65rem;letter-spacing:-.01em}
+.kpi .h{font-size:.78rem;color:var(--ink-faint)}
+.kpi.accent{background:var(--surface);border-color:var(--line)}
+.kpi.accent::after{display:none}
+.kpi.accent .v{color:var(--bronze)}
+.kpi.accent .l,.kpi.accent .h{color:var(--ink-faint)}
+.kpi:hover,.lead:hover,.proj:hover,.mail:hover{border-color:#CBD5D3}
+.panel{padding:20px}
+th{font-size:.75rem;padding:10px 12px;background:var(--surface-2);border-bottom:0}
+th:first-child{border-radius:8px 0 0 8px}th:last-child{border-radius:0 8px 8px 0}
+td{padding:12px;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:color-mix(in srgb,var(--bronze-soft) 40%,transparent)}
+.chip{border-radius:999px;letter-spacing:0;font-weight:500;padding:3px 10px;font-size:.75rem}
+.chip::before{width:6px;height:6px}
+.tag{border-radius:999px;border:0;background:var(--surface-2);color:var(--ink-soft);padding:2px 9px}
+.bar,.bar>span{border-radius:999px}
+.alerts li{border-radius:10px}
+.alerts li:hover{border-color:var(--bronze)}
+.chips-filter{gap:4px;background:var(--surface-2);padding:4px;border-radius:12px;width:max-content;max-width:100%;overflow-x:auto}
+.chips-filter button{border:0;border-radius:9px;background:transparent;font-size:.84rem;letter-spacing:0;text-transform:none;font-weight:500;padding:7px 14px;color:var(--ink-soft)}
+.chips-filter button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(6,19,18,.12)}
+.lead .ia{border-radius:10px;border-left:3px solid var(--bronze);background:var(--bronze-soft)}
+.col{border-radius:14px;background:var(--surface-2)}
+.col-h b{font-weight:600;font-size:.88rem;letter-spacing:0}
+.card{border-radius:12px;border-color:var(--line);box-shadow:var(--shadow)}
+.card:hover{border-color:var(--bronze)}
+.card .t{font-weight:600}
+.banner{border-radius:12px;border:1px solid color-mix(in srgb,var(--bronze) 30%,transparent);background:var(--bronze-soft);color:var(--ink-soft)}
+.banner b{letter-spacing:0;font-weight:600;color:var(--bronze-ink)}
+.flow span.n{border-radius:10px}
+.empty{border-radius:12px}
+.funil{border-radius:12px}
+dialog{border-radius:16px;border:0;box-shadow:0 24px 64px -12px rgba(6,19,18,.35)}
+dialog h2{font-size:1.2rem;font-weight:600}
+dialog label,.lf{font-size:.8rem;letter-spacing:0;text-transform:none;font-weight:500;color:var(--ink-soft)}
+dialog label input,dialog label select,dialog label textarea,.lf input{border-radius:10px;font-size:.9rem;padding:10px 12px}
+.chart text{letter-spacing:0}
+.toast{border-radius:12px;letter-spacing:0;font-size:.875rem}
+.cd{border-radius:10px}.ctp{border-radius:6px}
+/* leitor de bip: campo grande e foco bem visível */
+.bip-in{border-radius:12px;font-size:1.2rem}
+.bip-in:focus{outline:3px solid color-mix(in srgb,var(--bronze) 35%,transparent);outline-offset:1px}
 </style>
 
 <section class="login" id="login" hidden>
