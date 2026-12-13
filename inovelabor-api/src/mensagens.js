@@ -119,7 +119,7 @@ const orc = {
     `Olá${primeiroNome(p.contato) ? ", " + primeiroNome(p.contato) : ""}. Conforme solicitado, segue a *Proposta Comercial nº ${p.numero}* da InoveLabor${p.link ? "" : " em PDF"}.`, "",
     `*Valor total:* ${brl(totalProp(p))}`, `*Validade:* ${Number(p.validadeDias) || 10} dias`, "",
     p.link ? `Acesse a proposta (pode salvar em PDF): ${p.link}\n` : null,
-    "Para aprovar, basta responder esta mensagem. Ficamos à disposição para qualquer dúvida.", "",
+    "Permanecemos à disposição para quaisquer esclarecimentos. Para aprovar esta proposta, basta responder pelo WhatsApp ou pelo e-mail vendas@inovelabor.com.br.", "",
     "Atenciosamente,", "_Departamento Comercial · InoveLabor_",
   ]),
 };

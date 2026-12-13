@@ -10,7 +10,7 @@ Liga a loja Tray, o painel interno, o VHSYS e o WhatsApp:
 | 4. Falta estoque | WhatsApp para o comprador (`AVISO_COMPRA_NUMEROS`) e o item aparece em Compras › Comprar para pedidos |
 | 5. Compra chega | Recebimento por bip lança a entrada; o painel avisa quais pedidos podem ser separados (a nota entra no VHSYS pelo XML) |
 | 6. Conferência por bip | Baixa o estoque no painel, lança a saída no VHSYS e manda o saldo para a Tray |
-| 7. Frete | Expedição › Cotação de frete compara as transportadoras (Melhor Envio) e guarda a escolhida |
+| 7. Frete | Expedição › Cotação de frete compara as transportadoras (Frenet; Melhor Envio como alternativa) e guarda a escolhida |
 | 8. Enviado | Marca ENVIADO na Tray com o rastreio e manda o rastreio para o cliente |
 
 O estoque "oficial" é o do painel. Cada integração só liga quando as chaves dela estão no `.env`;

@@ -1886,7 +1886,7 @@ function vCompras(){
      :'<div class="empty">Nenhuma ordem de compra nesta situação.</div>')+'</section>';
 }
 
-/* ---------- expedição: cotação de frete (Melhor Envio no servidor; simulação na prévia) ---------- */
+/* ---------- expedição: cotação de frete (Frenet no servidor; simulação na prévia) ---------- */
 const soDig=v=>String(v||"").replace(/\D/g,"");
 const FASE_COR={pagamento:"var(--mid)",separacao:"#5B6CC9",faturado:"#278787",transito:"#B7791F",entregue:"var(--good)"};
 const aEnviar=()=>S.pedidos.filter(p=>!p.cancelado&&(p.fase==="separacao"||p.fase==="faturado")).sort((a,b)=>String(a.dataPagamento||a.criadoEm).localeCompare(String(b.dataPagamento||b.criadoEm)));
@@ -1926,7 +1926,7 @@ function vFrete(){
      +'<button class="btn pri" data-act="freteCotar">Cotar envios</button></div>'
      +(S.freteMsg?'<p class="faint" role="status">'+esc(S.freteMsg)+'</p>':"")+'</section>'
      +(ops&&ops.length?'<div class="kpis">'+kpi("Mais em conta",brl2(best.preco),best.transportadora+" "+best.servico+(best.prazo?" · "+best.prazo+" dias":""),"accent")+kpi("Mais rápido",rap.prazo?rap.prazo+" dias":"—",rap.transportadora+" "+rap.servico+" · "+brl2(rap.preco))+(pago?kpi("Cliente pagou de frete",brl2(pago),(pago-best.preco>=0?"sobra ":"falta ")+brl2(Math.abs(pago-best.preco))+" no mais em conta"):"")+'</div>'
-       +'<section class="panel"><div class="panel-h"><h2>Opções de envio</h2><span class="faint">'+(MODO==="api"?"cotação do Melhor Envio":"simulação da prévia: valores ilustrativos")+'</span></div><div class="tablewrap"><table><thead><tr><th>Transportadora</th><th>Serviço</th><th class="r">Prazo</th><th class="r">Preço</th><th></th></tr></thead><tbody>'
+       +'<section class="panel"><div class="panel-h"><h2>Opções de envio</h2><span class="faint">'+(MODO==="api"?"cotação da Frenet":"simulação da prévia: valores ilustrativos")+'</span></div><div class="tablewrap"><table><thead><tr><th>Transportadora</th><th>Serviço</th><th class="r">Prazo</th><th class="r">Preço</th><th></th></tr></thead><tbody>'
        +ops.map((o,i)=>{const ja=p.freteEscolhido&&p.freteEscolhido.transportadora===o.transportadora&&p.freteEscolhido.servico===o.servico;
          return '<tr'+(ja?' class="sel"':"")+'><td><b>'+esc(o.transportadora)+'</b>'+(i===0?' <span class="tag">mais em conta</span>':"")+(o===rap&&i!==0?' <span class="tag">mais rápido</span>':"")+'</td><td>'+esc(o.servico)+'</td><td class="r">'+(o.prazo?o.prazo+" dias úteis":"—")+'</td><td class="r"><b>'+brl2(o.preco)+'</b></td><td class="r">'+(ja?'<span class="faint">escolhido</span>':'<button class="btn sm'+(i===0?" pri":"")+'" data-act="freteEscolher" data-i="'+i+'">Escolher</button>')+'</td></tr>'}).join("")+'</tbody></table></div></section>':"")}
   S.freteOps=null;S.freteMsg="";S.freteVol=null;

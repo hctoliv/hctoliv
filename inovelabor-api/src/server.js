@@ -52,7 +52,7 @@ async function api(req, res, partes) {
     return json(res, 200, { ...tudo, rd: null });
   }
   if (rota === "frete" && id === "cotar" && req.method === "POST") {
-    if (!frete.ligado()) return json(res, 501, { erro: "A cotação de frete ainda não está ligada (falta o token do Melhor Envio)." });
+    if (!frete.ligado()) return json(res, 501, { erro: "A cotação de frete ainda não está ligada (falta o token da Frenet e o CEP de origem)." });
     const b = JSON.parse((await lerCorpo(req)) || "{}");
     try { return json(res, 200, { opcoes: await frete.cotar(b) }); }
     catch (e) { log({ nivel: "erro", rota: "frete", erro: String(e.message) }); return json(res, 502, { erro: "Não deu para cotar agora: " + e.message }); }
