@@ -1306,7 +1306,7 @@ function resumoConf(p){const it=itensDo(p),cf=confDo(p);let falta=0,sobra=0,tota
   Object.keys(cf).forEach(k=>{if(!it.some(i=>i.produtoId===k))sobra+=N(cf[k])});
   return {falta,sobra,total,lidos,ok:it.length>0&&falta===0&&sobra===0}}
 
-const reservadoDe=pid=>S.pedidos.filter(p=>!p.conferidoEm&&p.fase!=="entregue").reduce((a,p)=>a+itensDo(p).filter(i=>i.produtoId===pid).reduce((b,i)=>b+N(i.qtd),0),0);
+const reservadoDe=pid=>S.pedidos.filter(p=>!p.conferidoEm&&!p.cancelado&&p.fase!=="entregue").reduce((a,p)=>a+itensDo(p).filter(i=>i.produtoId===pid).reduce((b,i)=>b+N(i.qtd),0),0);
 const saida30=pid=>S.movimentos.filter(m=>m.produtoId===pid&&m.tipo==="saida"&&daysAgo(m.em)<=30).reduce((a,m)=>a+N(m.qtd),0);
 const coberturaDe=x=>{const d=saida30(x.id)/30;return d>0?Math.floor(Math.max(0,N(x.estoque)-reservadoDe(x.id))/d):null};
 const partirQtd=c=>{const m=/^(\d{1,4})\s*[*xX]\s*(.+)$/.exec(c);return m&&N(m[1])>0?{q:N(m[1]),cod:limpaCod(m[2])}:{q:1,cod:c}};
@@ -1736,17 +1736,27 @@ const OC_ST=[["rascunho","Rascunho"],["enviada","Enviada ao fornecedor"],["parci
 const OC_COR={rascunho:"var(--ink-faint)",enviada:"var(--bronze)",parcial:"var(--mid)",recebida:"var(--good)"};
 const ocAberta=o=>o.status!=="recebida";
 const emCompraDe=pid=>S.compras.filter(ocAberta).reduce((a,o)=>a+(o.itens||[]).filter(i=>i.produtoId===pid).reduce((b,i)=>b+Math.max(0,N(i.qtd)-N(i.recebido)),0),0);
+/* A InoveLabor compra sob encomenda: depois que a cotação fecha, o que falta para os pedidos vira compra (comprador: Igor).
+   A reposição pelo mínimo vale só para itens com estoque mínimo cadastrado. */
+const fornDe=x=>x.fornecedor||x.marca||"Fornecedor a definir";
+function faltaPedidos(){
+  return S.produtos.map(x=>{const dem=reservadoDe(x.id);if(!dem)return null;const em=emCompraDe(x.id),falta=dem-Math.max(0,N(x.estoque))-em;if(falta<=0)return null;
+    const peds=S.pedidos.filter(p=>!p.conferidoEm&&!p.cancelado&&p.fase!=="entregue"&&itensDo(p).some(i=>i.produtoId===x.id));
+    return {x,motivo:"pedido",dem,em,disp:N(x.estoque)-dem,prazo:N(x.prazoDias)||7,sug:falta,peds}}).filter(Boolean).sort((a,b)=>b.sug-a.sug)}
 function sugestaoCompra(){
+  const fp=faltaPedidos(),ids=new Set(fp.map(f=>f.x.id));
+  return fp.concat(reposicaoMinimo().filter(s=>!ids.has(s.x.id)))}
+function reposicaoMinimo(){
   return S.produtos.map(x=>{const disp=N(x.estoque)-reservadoDe(x.id),em=emCompraDe(x.id),dia=saida30(x.id)/30,prazo=N(x.prazoDias)||7;
     const alvo=Math.max(N(x.minimo)*2,Math.ceil(dia*(prazo+30)));const sug=Math.max(0,alvo-disp-em);
-    return {x,disp,em,dia,prazo,alvo,sug,precisa:disp+em<N(x.minimo)}}).filter(s=>s.precisa&&s.sug>0).sort((a,b)=>(a.disp-N(a.x.minimo))-(b.disp-N(b.x.minimo)))}
+    return {x,motivo:"reposicao",disp,em,dia,prazo,alvo,sug,precisa:N(x.minimo)>0&&disp+em<N(x.minimo)}}).filter(s=>s.precisa&&s.sug>0).sort((a,b)=>(a.disp-N(a.x.minimo))-(b.disp-N(b.x.minimo)))}
 
 async function criarOCs(pids){
   const ss=sugestaoCompra().filter(s=>pids.includes(s.x.id));const grupos={};
-  ss.forEach(s=>{const f=s.x.fornecedor||"Fornecedor a definir";(grupos[f]=grupos[f]||[]).push(s)});
+  ss.forEach(s=>{const f=fornDe(s.x);(grupos[f]=grupos[f]||[]).push(s)});
   let n=S.compras.reduce((a,o)=>Math.max(a,N(o.numero)),100);
   for(const [forn,its] of Object.entries(grupos)){n++;
-    await S.db.collection("compras").add({numero:n,fornecedor:forn,status:"rascunho",criadoEm:now(),previsao:new Date(Date.now()+Math.max(...its.map(s=>s.prazo))*864e5).toISOString(),itens:its.map(s=>({produtoId:s.x.id,produto:s.x.nome,qtd:s.sug,recebido:0}))})}
+    await S.db.collection("compras").add({numero:n,fornecedor:forn,comprador:"Igor",status:"rascunho",criadoEm:now(),previsao:new Date(Date.now()+Math.max(...its.map(s=>s.prazo))*864e5).toISOString(),itens:its.map(s=>({produtoId:s.x.id,produto:s.x.nome,qtd:s.sug,recebido:0,pedidos:(s.peds||[]).map(p=>p.id)}))})}
   return Object.keys(grupos).length}
 
 async function bipRecebimento(raw){
@@ -1764,34 +1774,45 @@ async function concluirRecebimento(o,tudo){
   const its=(o.itens||[]).map(i=>Object.assign({},i,tudo?{recebido:Math.max(N(i.recebido),N(i.qtd))}:{}));
   for(const i of its){const novo=N(i.recebido)-N(i.lancado);if(novo<=0)continue;const pr=prodDe(i.produtoId);if(!pr)continue;
     await S.db.collection("produtos").doc(pr.id).update({estoque:N(pr.estoque)+novo,atualizadoEm:now()});
-    await S.db.collection("movimentos").add({produtoId:pr.id,produto:pr.nome,tipo:"entrada",qtd:novo,origem:"compra nº "+o.numero,cliente:o.fornecedor,em:now()});
+    await S.db.collection("movimentos").add({produtoId:pr.id,produto:pr.nome,tipo:"entrada",qtd:novo,origem:"compra nº "+o.numero,cliente:o.fornecedor,vhsys:"xml",em:now()});
     i.lancado=N(i.recebido)}
   const completa=its.every(i=>N(i.recebido)>=N(i.qtd));
   await S.db.collection("compras").doc(o.id).update({itens:its,status:completa?"recebida":"parcial",recebidaEm:completa?now():null});
-  S.ultimoBip={nivel:completa?"good":"mid",txt:completa?"Compra nº "+o.numero+" recebida. O estoque foi atualizado.":"Recebimento parcial lançado no estoque. A ordem continua aberta para o que falta.",em:Date.now()};render()}
+  S.ultimoBip={nivel:completa?"good":"mid",txt:(completa?"Compra nº "+o.numero+" recebida. O estoque foi atualizado.":"Recebimento parcial lançado no estoque. A ordem continua aberta para o que falta.")+liberados(its)+" Lance a nota do fornecedor no VHSYS pelo XML.",em:Date.now()};render()}
+function liberados(its){const ids=[...new Set(its.flatMap(i=>i.pedidos||[]))];const ps=ids.map(id=>S.pedidos.find(p=>p.id===id)).filter(p=>p&&!p.conferidoEm);
+  return ps.length?" Pode separar: "+ps.map(p=>p.cliente+(p.numero?" #"+p.numero:"")).join(", ")+".":""}
 
 function vCompras(){
   const o=S.compras.find(x=>x.id===S.ocSel);
   if(o){const its=o.itens||[];const tot=its.reduce((a,i)=>a+N(i.qtd),0),rec=its.reduce((a,i)=>a+Math.min(N(i.recebido),N(i.qtd)),0);const feito=o.status==="recebida";
-    return head("Compras","Compra nº "+o.numero,o.fornecedor+" · "+(OC_ST.find(s=>s[0]===o.status)||[0,o.status])[1]+(o.previsao?" · previsão "+dtFull(o.previsao):""),'<button class="btn" data-act="ocVoltar">Voltar</button>'+(o.status==="rascunho"?'<button class="btn pri" data-act="ocEnviar" data-id="'+esc(o.id)+'">Marcar como enviada</button>':""))
+    return head("Compras","Compra nº "+o.numero,o.fornecedor+(o.comprador?" · comprador "+o.comprador:"")+" · "+(OC_ST.find(s=>s[0]===o.status)||[0,o.status])[1]+(o.previsao?" · previsão "+dtFull(o.previsao):""),'<button class="btn" data-act="ocVoltar">Voltar</button>'+(o.status==="rascunho"?'<button class="btn pri" data-act="ocEnviar" data-id="'+esc(o.id)+'">Marcar como enviada</button>':""))
      +(feito?"":bipBox("Bipe o que chegou do fornecedor. Para caixas, digite a quantidade e * antes do código (ex.: 12*)"))
      +(!feito?'<div class="cprog-l"><div class="cprog"><i style="width:'+Math.round((tot?rec/tot:0)*100)+'%"></i></div><b class="num">'+int(rec)+' / '+int(tot)+'</b><span class="faint">unidades recebidas</span></div>':"")
      +'<section class="panel"><div class="panel-h"><h2>Itens da compra</h2></div><div class="tablewrap"><table><thead><tr><th>Produto</th><th>Código</th><th class="r">Pedido</th><th class="r">Recebido</th><th>Situação</th></tr></thead><tbody>'
      +its.map(i=>{const pr=prodDe(i.produtoId)||{nome:i.produto},r=N(i.recebido),q=N(i.qtd);const st=r>q?["var(--mid)","Veio a mais"]:r===q?["var(--good)","Completo"]:r>0?["var(--mid)","Faltam "+(q-r)]:["var(--ink-faint)","Aguardando"];
-       return '<tr'+(S.ultimoProd===i.produtoId&&S.ultimoBip&&Date.now()-S.ultimoBip.em<4000?' class="flash"':"")+'><td><b>'+esc(pr.nome)+'</b></td><td class="num">'+esc(pr.codigoBarras||"—")+'</td><td class="r">'+int(q)+'</td><td class="r"><b>'+int(r)+'</b></td><td><span class="sdot" style="--sc:'+st[0]+'">'+st[1]+'</span></td></tr>'}).join("")+'</tbody></table></div>'
-     +(!feito?'<div class="controls" style="justify-content:flex-end;gap:8px"><button class="btn" data-act="ocReceberTudo" data-id="'+esc(o.id)+'">Receber tudo sem bipar</button><button class="btn pri" data-act="ocConcluir" data-id="'+esc(o.id)+'"'+(its.some(i=>N(i.recebido)>N(i.lancado))?"":" disabled")+'>Lançar no estoque</button></div>':'<p class="faint">Recebida '+esc(dtFull(o.recebidaEm))+'. As entradas estão em Estoque › Movimentos.</p>')+'</section>'}
+       return '<tr'+(S.ultimoProd===i.produtoId&&S.ultimoBip&&Date.now()-S.ultimoBip.em<4000?' class="flash"':"")+'><td><b>'+esc(pr.nome)+'</b>'+((i.pedidos||[]).length?'<div class="faint">para '+esc((i.pedidos||[]).map(id=>{const p=S.pedidos.find(x=>x.id===id);return p?p.cliente+(p.numero?" #"+p.numero:""):""}).filter(Boolean).join(", "))+'</div>':"")+'</td><td class="num">'+esc(pr.codigoBarras||"—")+'</td><td class="r">'+int(q)+'</td><td class="r"><b>'+int(r)+'</b></td><td><span class="sdot" style="--sc:'+st[0]+'">'+st[1]+'</span></td></tr>'}).join("")+'</tbody></table></div>'
+     +(!feito?'<div class="controls" style="justify-content:flex-end;gap:8px"><button class="btn" data-act="ocReceberTudo" data-id="'+esc(o.id)+'">Receber tudo sem bipar</button><button class="btn pri" data-act="ocConcluir" data-id="'+esc(o.id)+'"'+(its.some(i=>N(i.recebido)>N(i.lancado))?"":" disabled")+'>Lançar no estoque</button></div>':'<p class="faint">Recebida '+esc(dtFull(o.recebidaEm))+'.'+esc(liberados(its))+' Lance a nota do fornecedor no VHSYS pelo XML. As entradas estão em Estoque › Movimentos.</p>')+'</section>'}
   S.ocSel=null;
   const sug=sugestaoCompra(),sel=S.sugSel;[...sel].forEach(x=>{if(!sug.some(s=>s.x.id===x))sel.delete(x)});
   const st=S.ocSt||"abertas",cnt=k=>S.compras.filter(x=>k==="todas"||(k==="abertas"?ocAberta(x):x.status===k)).length;
   const ocs=S.compras.filter(x=>st==="todas"||(st==="abertas"?ocAberta(x):x.status===st)).sort((a,b)=>N(b.numero)-N(a.numero));
   const atras=S.compras.filter(x=>ocAberta(x)&&x.status!=="rascunho"&&x.previsao&&daysAgo(x.previsao)>0).length;
-  return head("Suprimentos","Compras","O painel sugere o que comprar pelo estoque mínimo, pelo que está reservado em pedidos e pelo ritmo de saída. Você revisa, gera a ordem de compra e recebe por bip.","")
+  return head("Suprimentos","Compras","Compra sob encomenda: quando a cotação fecha e o item não tem estoque, ele aparece aqui para o Igor comprar. Depois, recebe por bip e lança a nota no VHSYS pelo XML.","")
    +stateMsg()+exemploBanner()
-   +'<div class="kpis">'+kpi("Para comprar",int(sug.length),"produtos abaixo do mínimo")+kpi("Compras abertas",int(cnt("abertas")),"rascunho, enviadas ou em parte")+kpi("Atrasadas",int(atras),"passaram da previsão")+kpi("A receber",int(S.compras.filter(ocAberta).reduce((a,o)=>a+(o.itens||[]).reduce((b,i)=>b+Math.max(0,N(i.qtd)-N(i.recebido)),0),0)),"unidades","accent")+'</div>'
-   +'<section class="panel"><div class="panel-h"><h2>Sugestão de compra</h2><span class="faint">mínimo × 2 ou 30 dias de venda além do prazo do fornecedor</span></div>'
-   +(sug.length?'<div class="tablewrap"><table><thead><tr><th class="ck"><input type="checkbox" data-act="sugSelTodos" aria-label="Selecionar todos"'+(sug.every(s=>sel.has(s.x.id))?" checked":"")+'></th><th>Produto</th><th>Fornecedor</th><th class="r">Disponível</th><th class="r">Mínimo</th><th class="r">Já comprado</th><th class="r">Venda/mês</th><th class="r">Sugerido</th></tr></thead><tbody>'
-     +sug.map(s=>'<tr'+(sel.has(s.x.id)?' class="sel"':"")+'><td class="ck"><input type="checkbox" data-act="sugSel" data-id="'+esc(s.x.id)+'" aria-label="Selecionar '+esc(s.x.nome)+'"'+(sel.has(s.x.id)?" checked":"")+'></td><td><b>'+esc(s.x.nome)+'</b><div class="faint">'+esc(s.x.sku||"")+'</div></td><td>'+esc(s.x.fornecedor||"a definir")+'<div class="faint">prazo '+s.prazo+' dias</div></td><td class="r">'+int(s.disp)+'</td><td class="r">'+int(s.x.minimo)+'</td><td class="r">'+(s.em?int(s.em):"—")+'</td><td class="r">'+(s.dia?int(Math.round(s.dia*30)):"—")+'</td><td class="r"><b>'+int(s.sug)+'</b></td></tr>').join("")+'</tbody></table></div>'
-     :'<div class="empty">Nada para comprar agora: tudo está acima do mínimo ou já tem compra a caminho.</div>')
+   +'<div class="kpis">'+kpi("Para comprar",int(sug.length),int(sug.filter(x=>x.motivo==="pedido").length)+" para pedidos")+kpi("Compras abertas",int(cnt("abertas")),"rascunho, enviadas ou em parte")+kpi("Atrasadas",int(atras),"passaram da previsão")+kpi("A receber",int(S.compras.filter(ocAberta).reduce((a,o)=>a+(o.itens||[]).reduce((b,i)=>b+Math.max(0,N(i.qtd)-N(i.recebido)),0),0)),"unidades","accent")+'</div>'
+   +(()=>{const fp=sug.filter(s=>s.motivo==="pedido"),rp=sug.filter(s=>s.motivo==="reposicao");
+     const ck=s=>'<td class="ck"><input type="checkbox" data-act="sugSel" data-id="'+esc(s.x.id)+'" aria-label="Selecionar '+esc(s.x.nome)+'"'+(sel.has(s.x.id)?" checked":"")+'></td>';
+     const prodTd=s=>'<td><b>'+esc(s.x.nome)+'</b><div class="faint">'+esc(s.x.sku||"")+'</div></td><td>'+esc(fornDe(s.x))+'<div class="faint">prazo '+s.prazo+' dias</div></td>';
+     const todos='<th class="ck"><input type="checkbox" data-act="sugSelTodos" aria-label="Selecionar todos"'+(sug.length&&sug.every(s=>sel.has(s.x.id))?" checked":"")+'></th>';
+     return '<section class="panel"><div class="panel-h"><h2>Comprar para pedidos</h2><span class="faint">cotação fechada que ainda não tem o item em estoque</span></div>'
+     +(fp.length?'<div class="tablewrap"><table><thead><tr>'+todos+'<th>Produto</th><th>Fornecedor</th><th>Para os pedidos</th><th class="r">Pedido</th><th class="r">Em estoque</th><th class="r">Já comprado</th><th class="r">Comprar</th></tr></thead><tbody>'
+       +fp.map(s=>'<tr'+(sel.has(s.x.id)?' class="sel"':"")+'>'+ck(s)+prodTd(s)+'<td>'+s.peds.map(p=>esc(p.cliente)+(p.numero?' <span class="faint">#'+esc(p.numero)+'</span>':"")).join("<br>")+'</td><td class="r">'+int(s.dem)+'</td><td class="r">'+int(Math.max(0,N(s.x.estoque)))+'</td><td class="r">'+(s.em?int(s.em):"—")+'</td><td class="r"><b>'+int(s.sug)+'</b></td></tr>').join("")+'</tbody></table></div>'
+       :'<div class="empty">Nenhum pedido esperando compra: o que foi vendido tem estoque ou já está comprado.</div>')+'</section>'
+     +'<section class="panel"><div class="panel-h"><h2>Reposição de estoque</h2><span class="faint">só itens com estoque mínimo cadastrado</span></div>'
+     +(rp.length?'<div class="tablewrap"><table><thead><tr>'+(fp.length?'<th></th>':todos)+'<th>Produto</th><th>Fornecedor</th><th class="r">Disponível</th><th class="r">Mínimo</th><th class="r">Já comprado</th><th class="r">Venda/mês</th><th class="r">Sugerido</th></tr></thead><tbody>'
+       +rp.map(s=>'<tr'+(sel.has(s.x.id)?' class="sel"':"")+'>'+ck(s)+prodTd(s)+'<td class="r">'+int(s.disp)+'</td><td class="r">'+int(s.x.minimo)+'</td><td class="r">'+(s.em?int(s.em):"—")+'</td><td class="r">'+(s.dia?int(Math.round(s.dia*30)):"—")+'</td><td class="r"><b>'+int(s.sug)+'</b></td></tr>').join("")+'</tbody></table></div>'
+       :'<div class="empty">Nada para repor: os itens com mínimo estão acima dele ou já têm compra a caminho.</div>')+'</section>'})()
+   +'<section class="bulkwrap">'
    +(sel.size?'<div class="bulk" role="toolbar" aria-label="Ações em lote"><b>'+sel.size+' selecionado'+(sel.size>1?"s":"")+'</b><button class="btn sm pri" data-act="sugCriarOC">Gerar ordem de compra</button><button class="btn sm" data-act="sugSelLimpar">Limpar seleção</button></div>':"")+'</section>'
    +'<section class="panel"><div class="panel-h"><h2>Ordens de compra</h2></div>'
    +stabs([["abertas","Abertas"],["todas","Todas"],...OC_ST],st,"ocSt",cnt,k=>OC_COR[k])

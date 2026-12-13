@@ -132,6 +132,7 @@ const tarefas = {
   },
   async estoque_vhsys(d) {
     const m = docs.um("movimentos", d.movId); if (!m || !vhsys.ligado()) return;
+    if (m.vhsys === "xml") return; // compra: a entrada no VHSYS é feita pelo XML da nota do fornecedor
     const p = docs.um("produtos", m.produtoId); if (!p || !p.vhsysId) return;
     const q = Number(m.qtd) || 0; if (!q) return;
     const tipo = m.tipo === "entrada" || (m.tipo === "ajuste" && q > 0) ? "Entrada" : "Saida";
