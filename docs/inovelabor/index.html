@@ -406,6 +406,26 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 .cam-box video{width:100%;border-radius:var(--r);background:#000;aspect-ratio:3/4;object-fit:cover}
 .cam-mira{position:absolute;left:10%;right:10%;top:38%;height:18%;border:2px solid #4AF2AA;border-radius:6px;pointer-events:none}
 .cam-msg{color:#F1F6F6;text-align:center;font-weight:600}
+.calnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.calnav b{font-size:1rem;min-width:150px;text-align:center}
+.calnav .leg{margin-left:auto;display:flex;gap:12px;flex-wrap:wrap;font-size:.74rem;color:var(--ink-faint);align-items:center}
+.calnav .leg i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cc);margin-right:-7px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .dw{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-faint);padding:0 4px}
+.cd{min-height:104px;background:var(--surface-2);border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cd.fora{background:transparent}
+.cd.hoje{outline:2px solid var(--bronze);outline-offset:-2px}
+.cdh{display:flex;justify-content:space-between;align-items:center;font-size:.8rem}
+.cdh .mais{border:0;background:transparent;color:var(--ink-faint);cursor:pointer;font-size:1rem;line-height:1;padding:0 4px;opacity:.45}
+.cd:hover .mais,.cdh .mais:focus-visible{opacity:1}
+.ctp{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;font-size:.72rem;line-height:1.35;padding:3px 6px;border-radius:4px;background:var(--surface);border-left:3px solid var(--cc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.ctp .h{color:var(--ink-faint);margin-right:4px}
+.ctp.late{background:var(--bad-bg)}
+.ctp .inf{color:#B7791F}
+.ctp:focus-visible{outline:2px solid var(--bronze)}
+.col .dica{font-size:.75rem;color:var(--ink-faint);margin:-4px 4px 4px}
+.board .card .tag{white-space:normal}
+@media (max-width:760px){.cal{grid-template-columns:1fr}.cal .dw,.cd.fora{display:none}.cd{min-height:0}.calnav .leg{margin-left:0}}
 </style>
 
 <section class="login" id="login" hidden>
@@ -461,6 +481,8 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 (function(){
 "use strict";
 const IC={
+ calendario:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+ influenciadores:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="m17.5 6 .9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/>',
  inicio:'<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
  marketing:'<path d="M4 10v4h3l7 4V6L7 10z"/><path d="M17.5 9a4 4 0 0 1 0 6"/>',
  instagram:'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><circle cx="16.8" cy="7.2" r=".7"/>',
@@ -479,7 +501,7 @@ const GRUPOS=[
  ["Vendas",[["leads","Leads do WhatsApp"],["vendas","Orçamentos"],["pedidos","Pedidos de venda"]]],
  ["Suprimentos",[["estoque","Estoque"]]],
  ["Expedição",[["conferencia","Separação e conferência"]]],
- ["Marketing",[["marketing","Anúncios"],["instagram","Instagram"],["emails","E-mail marketing"]]],
+ ["Marketing",[["calendario","Calendário de conteúdo"],["influenciadores","Influenciadores"],["marketing","Anúncios"],["instagram","Instagram"],["emails","E-mail marketing"]]],
  ["Relatórios",[["produtos","Mais cotados"]]],
  ["Configurações",[["conexoes","Integrações"],["equipe","Equipe e acessos"]]]];
 const VIEWS=GRUPOS.flatMap(g=>g[1].map(v=>[v[0],v[1],g[0]]));
@@ -501,7 +523,7 @@ const PAGAS=["Meta Ads","Google Ads"];
 const LEAD_STATUS=["Novo","Em conversa","Lista recebida","Virou cotação","Sem interesse"];
 const SEGMENTOS=["Escola","Universidade / pesquisa","Indústria / controle de qualidade","Microbiologia / análises","Saúde (hospital, clínica)","Estudante / pessoa física","Revenda"];
 const CATALOGO=[["Vidrarias",142],["Equipamentos",118],["Plásticos",62],["Inox e ferragens",58],["Kits didáticos",53],["Consumíveis",49],["Reagentes e meios de cultura",34],["Modelos anatômicos",9],["Porcelanas",9],["Termômetros",8]];
-const S={produtos:[],movimentos:[],confPed:null,ultimoBip:null,entradaQtd:1,leads:[],negocios:[],pedidos:[],envios:[],campanhas:[],instagram:[],config:{},loaded:false,db:null,dbState:"loading",periodo:"90",leadFiltro:"Todos",funil:"direta"};
+const S={conteudos:[],influenciadores:[],parcerias:[],calModo:"mes",calMes:null,infModo:"funil",produtos:[],movimentos:[],confPed:null,ultimoBip:null,entradaQtd:1,leads:[],negocios:[],pedidos:[],envios:[],campanhas:[],instagram:[],config:{},loaded:false,db:null,dbState:"loading",periodo:"90",leadFiltro:"Todos",funil:"direta"};
 const main=document.getElementById("main"),nav=document.getElementById("nav");
 
 /* ---------- utilidades ---------- */
@@ -575,6 +597,7 @@ function alertas(){
   S.pedidos.filter(p=>p.conferidoEm&&!p.nf&&daysAgo(p.conferidoEm)>1/12).forEach(p=>al.push(["mid","Pedido de "+esc(p.cliente)+" foi conferido "+esc(ago(p.conferidoEm))+" e ainda está sem nota fiscal.","conferencia"]));
   const rc=recompra().length;if(rc)al.push(["mid",rc+" cliente"+(rc>1?"s":"")+" sem pedido há mais de 60 dias. Hora de oferecer reposição.","produtos"]);
   S.envios.forEach(e=>{const v=veredEmail(e);if(v&&v.nivel==="bad"&&daysAgo(e.enviadoEm)<60)al.push(["bad","O e-mail “"+esc(e.assunto)+"” teve resultado fraco.","emails"])});
+  const atr=S.conteudos.filter(ctAtrasado).length;if(atr)al.push(["mid",atr+" conteúdo"+(atr>1?"s":"")+" do calendário passou da data e não foi publicado.","calendario"]);
   return al;
 }
 function renderTop(){
@@ -584,7 +607,7 @@ function renderTop(){
   sel.innerHTML=[["30","Últimos 30 dias"],["90","Últimos 90 dias"],["tudo","Todo o histórico"]].map(([v,l])=>'<option value="'+v+'"'+(S.periodo===v?" selected":"")+'>'+l+'</option>').join("");
 }
 function exemploBanner(){
-  const tem=[...S.leads,...S.negocios,...S.pedidos,...S.envios,...S.campanhas,...S.produtos].some(x=>x.exemplo);
+  const tem=[...S.leads,...S.negocios,...S.pedidos,...S.envios,...S.campanhas,...S.produtos,...S.conteudos,...S.influenciadores].some(x=>x.exemplo);
   return tem?'<div class="banner"><b>Dados de exemplo.</b><span>Os números abaixo são ilustrativos. Eles serão trocados pelos dados reais quando o WhatsApp, a loja, o RD Station, o Meta, o Google e o e-mail forem conectados.</span></div>':"";
 }
 function stateMsg(){
@@ -992,8 +1015,169 @@ document.addEventListener("keydown",e=>{const v=curView();if(v!=="conferencia"&&
 function focoBip(){const b=document.getElementById("bip");if(!b||document.getElementById("dlg").open)return;const el=document.activeElement;if(!el||el===document.body||el.id==="bip"||el.closest&&el.closest("#main button"))b.focus({preventScroll:true})}
 
 /* ---------- render ---------- */
+/* ---------- marketing: calendário de conteúdo e influenciadores ---------- */
+const CT_STATUS=[["ideia","Ideia"],["roteiro","Roteiro"],["producao","Em produção"],["aprovacao","Aprovação"],["agendado","Agendado"],["publicado","Publicado"]];
+const CT_COR={ideia:"#8A9BA5",roteiro:"#B7791F",producao:"#3B5BA9",aprovacao:"#8E4EC6",agendado:"#0E7C86",publicado:"#2F6B4C"};
+const CT_FORMATOS=["Reels","Carrossel","Foto","Story","Live","Vídeo TikTok","Artigo do blog","E-mail","WhatsApp"];
+const CT_CANAIS=["Instagram","TikTok","Blog","E-mail","WhatsApp","YouTube"];
+const CT_PILARES=["Educativo (como usar)","Produto e novidade","Bastidores e equipe","Prova social (clientes)","Oferta e campanha","Datas e eventos"];
+const INF_ETAPAS=[["prospeccao","Prospecção","Achar o perfil e conferir público e engajamento"],["contato","Contato","Mandar a proposta (só com aprovação do Hector)"],["negociacao","Negociação","Fechar entregas, cachê, cupom e prazo"],["ativo","Ativo","Acompanhar publicação, link e cupom"],["encerrado","Encerrado","Registrar o resultado e se vale repetir"]];
+const PARC_STATUS=[["proposta","Proposta"],["aprovado","Aprovado"],["producao","Em produção"],["publicado","Publicado"],["pago","Pago"],["cancelado","Cancelado"]];
+const ctNome=k=>(CT_STATUS.find(s=>s[0]===k)||[k,k])[1];
+const infDe=id=>S.influenciadores.find(x=>x.id===id);
+const slug=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const mesAtual=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+const hhmm=iso=>{if(!iso)return "";const d=new Date(iso);return isNaN(d)?"":String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const ymdLocal=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const ctDia=c=>c.data?ymdLocal(new Date(c.data)):"";
+const ctAtrasado=c=>c.data&&c.status!=="publicado"&&new Date(c.data).getTime()<Date.now()-36e5;
+
+function ctFields(){return [
+  {k:"titulo",l:"Tema do conteúdo",req:1},
+  {k:"formato",l:"Formato",opts:CT_FORMATOS,half:1},{k:"canal",l:"Canal",opts:CT_CANAIS,half:1},
+  {k:"status",l:"Situação",opts:CT_STATUS,half:1},{k:"pilar",l:"Pilar",opts:["",...CT_PILARES],half:1},
+  {k:"data",l:"Data de publicação",t:"date",half:1},{k:"hora",l:"Hora",t:"time",half:1},
+  {k:"campanha",l:"Campanha (ex.: Volta às aulas)",half:1},{k:"influenciadorId",l:"Com influenciador",opts:[["","Nenhum"],...S.influenciadores.map(i=>[i.id,i.nome])],half:1},
+  {k:"legenda",l:"Roteiro ou legenda",area:1},
+  {k:"link",l:"Link do post publicado"}]}
+function ctSalvar(d){const o=Object.assign({},d);const h=/^\d\d:\d\d$/.test(o.hora||"")?o.hora:"10:00";
+  if(o.data){const x=new Date(o.data);const [hh,mm]=h.split(":").map(Number);x.setHours(hh,mm,0,0);o.data=x.toISOString()}
+  delete o.hora;return o}
+function novoConteudo(init){openForm("Novo conteúdo",ctFields(),Object.assign({formato:"Carrossel",canal:"Instagram",status:"ideia",hora:"10:00"},init||{}),d=>add("conteudos",Object.assign(ctSalvar(d),{criadoEm:now()})))}
+function editarCom(col,titulo,fields,x,init,prep){
+  openForm(titulo,fields,init,d=>upd(col,x.id,prep?prep(d):d));
+  const acts=dlgForm.querySelector(".acts");if(!acts)return;
+  const ex=document.createElement("button");ex.type="button";ex.className="btn danger";ex.textContent="Excluir";ex.style.marginRight="auto";
+  ex.onclick=async()=>{if(!ex.dataset.ok){ex.dataset.ok="1";ex.textContent="Sim, excluir";return}
+    if(!needDb())return;ex.disabled=true;
+    try{await S.db.collection(col).doc(x.id).delete();dlg.close();toast("Excluído")}catch(e){toast(e&&e.message||"Não deu para excluir.");ex.disabled=false;ex.textContent="Excluir";delete ex.dataset.ok}};
+  acts.prepend(ex)}
+function editarConteudo(id){const x=S.conteudos.find(c=>c.id===id);if(!x)return;
+  editarCom("conteudos","Editar conteúdo",ctFields(),x,Object.assign({},x,{data:x.data?ymdLocal(new Date(x.data)):"",hora:hhmm(x.data)}),ctSalvar)}
+
+function vCalendario(){
+  const modo=S.calModo||"mes",mk=S.calMes||mesAtual();const [Y,M]=mk.split("-").map(Number);
+  const doMes=S.conteudos.filter(c=>c.data&&mesKey(c.data)===mk);
+  const ideias=S.conteudos.filter(c=>!c.data&&c.status!=="publicado");
+  const atras=S.conteudos.filter(ctAtrasado);
+  const tab=(k,l)=>'<button class="'+(modo===k?"on":"")+'" data-act="calModo" data-v="'+k+'">'+l+'</button>';
+  const pill=c=>'<button class="ctp'+(ctAtrasado(c)?" late":"")+'" style="--cc:'+(CT_COR[c.status]||"#8A9BA5")+'" data-act="editarConteudo" data-id="'+esc(c.id)+'" title="'+esc(ctNome(c.status)+" · "+c.formato+" · "+c.titulo)+'"><span class="h">'+esc(hhmm(c.data))+'</span>'+esc(c.formato==="Reels"?"▶ ":"")+esc(c.titulo)+(c.influenciadorId?' <span class="inf">★</span>':"")+'</button>';
+  let corpo="";
+  if(modo==="mes"){
+    const first=new Date(Y,M-1,1),dias=new Date(Y,M,0).getDate(),off=(first.getDay()+6)%7,hoje=ymdLocal(new Date());
+    const porDia={};doMes.forEach(c=>{const k=ctDia(c);(porDia[k]=porDia[k]||[]).push(c)});
+    let cells="";for(let i=0;i<off;i++)cells+='<div class="cd fora"></div>';
+    for(let d=1;d<=dias;d++){const k=Y+"-"+String(M).padStart(2,"0")+"-"+String(d).padStart(2,"0");const its=(porDia[k]||[]).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+      cells+='<div class="cd'+(k===hoje?" hoje":"")+'"><div class="cdh"><b>'+d+'</b><button class="mais" data-act="novoConteudoDia" data-v="'+k+'" aria-label="Novo conteúdo no dia '+d+'">+</button></div>'+its.map(pill).join("")+'</div>'}
+    corpo='<div class="calnav"><button class="btn sm" data-act="calMes" data-v="-1" aria-label="Mês anterior">‹</button><b>'+esc(["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"][M-1]+" de "+Y)+'</b><button class="btn sm" data-act="calMes" data-v="1" aria-label="Próximo mês">›</button><button class="btn sm" data-act="calMes" data-v="0">Hoje</button>'
+      +'<span class="leg">'+CT_STATUS.map(([k,l])=>'<i style="--cc:'+CT_COR[k]+'"></i>'+l).join("")+'</span></div>'
+      +'<div class="cal"><div class="dw">Seg</div><div class="dw">Ter</div><div class="dw">Qua</div><div class="dw">Qui</div><div class="dw">Sex</div><div class="dw">Sáb</div><div class="dw">Dom</div>'+cells+'</div>'
+      +'<p class="faint" style="margin-top:10px">Grade do plano do Instagram: feed seg, qua e sex às 10h; reels ter e qui às 18h; stories todo dia. ★ = com influenciador.</p>';
+  }else{
+    const rows=modo==="ideias"?ideias:S.conteudos.filter(c=>c.data&&c.status!=="publicado"&&new Date(c.data).getTime()>Date.now()-864e5*7).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+    corpo=rows.length?'<div class="tablewrap"><table><thead><tr>'+(modo==="ideias"?"":"<th>Quando</th>")+'<th>Conteúdo</th><th>Formato</th><th>Pilar</th><th>Situação</th><th></th></tr></thead><tbody>'
+      +rows.map(c=>{const inf=infDe(c.influenciadorId);return '<tr>'+(modo==="ideias"?"":'<td>'+esc(dtFull(c.data))+' '+esc(hhmm(c.data))+'</td>')+'<td><b>'+esc(c.titulo)+'</b>'+((c.campanha||inf)?'<div class="faint">'+esc([c.campanha,inf&&("com "+inf.nome)].filter(Boolean).join(" · "))+'</div>':"")+'</td><td>'+esc(c.formato)+'<div class="faint">'+esc(c.canal||"")+'</div></td><td>'+esc(c.pilar||"—")+'</td><td><span class="chip '+(ctAtrasado(c)?"bad":c.status==="agendado"?"good":"neutral")+'">'+(ctAtrasado(c)?"Atrasado":esc(ctNome(c.status)))+'</span></td><td class="r"><button class="btn sm" data-act="editarConteudo" data-id="'+esc(c.id)+'">Abrir</button></td></tr>'}).join("")+'</tbody></table></div>'
+      :'<div class="empty">'+(modo==="ideias"?"Nenhuma ideia guardada. Use “Novo conteúdo” sem data para guardar uma ideia.":"Nada programado para os próximos dias.")+'</div>';
+  }
+  return head("Marketing","Calendário de conteúdo","O que vai ao ar em cada dia, em que situação está e quem está junto.",'<button class="btn" data-act="gradeMes">Preencher grade do mês</button><button class="btn pri" data-act="novoConteudo">Novo conteúdo</button>')
+   +stateMsg()+exemploBanner()
+   +'<div class="kpis">'+kpi("No mês",int(doMes.length),"conteúdos com data")+kpi("Publicados",int(doMes.filter(c=>c.status==="publicado").length),"neste mês")+kpi("Prontos para sair",int(doMes.filter(c=>c.status==="agendado").length),"agendados")+kpi("Atrasados",int(atras.length),"data passou e não saiu")+kpi("Ideias sem data",int(ideias.length),"banco de pautas","accent")+'</div>'
+   +'<div class="chips-filter" style="margin-bottom:14px">'+tab("mes","Calendário")+tab("lista","Próximos")+tab("ideias","Ideias sem data")+'</div>'
+   +'<section class="panel">'+corpo+'</section>';
+}
+function gradeMes(confirmar){
+  const mk=S.calMes||mesAtual();const [Y,M]=mk.split("-").map(Number);const dias=new Date(Y,M,0).getDate();const hoje=ymdLocal(new Date());
+  const tem={};S.conteudos.forEach(c=>{if(c.data)tem[ctDia(c)+"|"+(c.formato==="Reels"?"r":"f")]=1});
+  const novos=[];for(let d=1;d<=dias;d++){const dt0=new Date(Y,M-1,d);const k=ymdLocal(dt0);if(k<hoje)continue;const w=dt0.getDay();
+    if([1,3,5].includes(w)&&!tem[k+"|f"]){dt0.setHours(10,0,0,0);novos.push({titulo:"Post de feed (tema a definir)",formato:"Carrossel",canal:"Instagram",status:"ideia",data:dt0.toISOString()})}
+    else if([2,4].includes(w)&&!tem[k+"|r"]){dt0.setHours(18,0,0,0);novos.push({titulo:"Reels (tema a definir)",formato:"Reels",canal:"Instagram",status:"ideia",data:dt0.toISOString()})}}
+  if(!confirmar)return novos.length;
+  return Promise.all(novos.map(n=>S.db.collection("conteudos").add(Object.assign(n,{criadoEm:now()})))).then(()=>toast(novos.length+" espaços criados no calendário"));
+}
+
+function infFields(){return [
+  {k:"nome",l:"Nome",req:1},
+  {k:"perfil",l:"Perfil (@)",half:1},{k:"plataforma",l:"Rede principal",opts:["Instagram","TikTok","YouTube","LinkedIn"],half:1},
+  {k:"etapa",l:"Etapa",opts:INF_ETAPAS.map(e=>[e[0],e[1]]),half:1},{k:"nicho",l:"Nicho (ex.: química, biologia, professor)",half:1},
+  {k:"seguidores",l:"Seguidores",t:"number",half:1},{k:"engajamento",l:"Engajamento (%)",t:"number",half:1},
+  {k:"cidade",l:"Cidade",half:1},{k:"cache",l:"Cachê de referência (R$)",t:"number",half:1},
+  {k:"whatsapp",l:"WhatsApp",half:1},{k:"email",l:"E-mail",t:"email",half:1},
+  {k:"obs",l:"Observações",area:1}]}
+function parcFields(init){return [
+  {k:"influenciadorId",l:"Influenciador",opts:S.influenciadores.map(i=>[i.id,i.nome])},
+  {k:"campanha",l:"Campanha",half:1},{k:"status",l:"Situação",opts:PARC_STATUS,half:1},
+  {k:"dataPublicacao",l:"Data de publicação",t:"date",half:1},{k:"cache",l:"Cachê (R$)",t:"number",half:1},
+  {k:"cupom",l:"Cupom na Tray",half:1},{k:"link",l:"Link do conteúdo publicado",half:1},
+  {k:"entregas",l:"Entregas combinadas (ex.: 1 reels + 3 stories com link)",area:1},
+  {k:"views",l:"Visualizações",t:"number",half:1},{k:"cliques",l:"Cliques",t:"number",half:1},
+  {k:"vendas",l:"Vendas",t:"number",half:1},{k:"receita",l:"Receita (R$)",t:"number",half:1},
+  {k:"obs",l:"Observações",area:1}]}
+const utmInf=p=>{const i=infDe(p.influenciadorId);return "utm_source="+slug(i&&i.plataforma||"instagram")+"&utm_medium=influencer&utm_campaign=inf27-"+slug(i&&(i.perfil||i.nome)||"criador").replace(/^-/,"")};
+function vInfluenciadores(){
+  const modo=S.infModo||"funil";const inf=S.influenciadores,pc=S.parcerias;
+  const val=pc.filter(p=>p.status!=="cancelado"),inv=val.reduce((a,p)=>a+N(p.cache),0),rec=val.reduce((a,p)=>a+N(p.receita),0);
+  const tab=(k,l)=>'<button class="'+(modo===k?"on":"")+'" data-act="infModo" data-v="'+k+'">'+l+'</button>';
+  const fmtSeg=v=>N(v)>=1000?(N(v)/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil":int(v);
+  let corpo="";
+  if(modo==="funil"){
+    corpo='<div class="board">'+INF_ETAPAS.map(([k,l,dica],ix)=>{const it=inf.filter(i=>(i.etapa||"prospeccao")===k);
+      return '<div class="col"><div class="col-h"><b>'+esc(l)+'</b><span>'+it.length+'</span></div><p class="dica">'+esc(dica)+'</p>'
+       +it.map(i=>{const np=pc.filter(p=>p.influenciadorId===i.id&&p.status!=="cancelado").length;return '<div class="card"><span class="t">'+esc(i.nome)+'</span><span class="faint">'+esc([i.perfil,i.plataforma].filter(Boolean).join(" · "))+'</span>'
+        +'<div class="meta"><span class="tag">'+esc(i.nicho||"—")+'</span><b class="num">'+fmtSeg(i.seguidores)+'</b></div>'
+        +'<div class="meta"><span class="faint">'+(N(i.engajamento)?pct(N(i.engajamento)/100)+" engaj.":"")+(np?" · "+np+" parceria"+(np>1?"s":""):"")+'</span>'
+        +'<select data-act="etapaInf" data-id="'+esc(i.id)+'" aria-label="Mudar etapa">'+INF_ETAPAS.map(([ek,el])=>'<option value="'+ek+'"'+(ek===(i.etapa||"prospeccao")?" selected":"")+'>'+el+'</option>').join("")+'</select></div>'
+        +'<button class="btn sm" data-act="editarInf" data-id="'+esc(i.id)+'">Abrir</button></div>'}).join("")+'</div>'}).join("")+'</div>';
+  }else if(modo==="lista"){
+    const rows=inf.slice().sort((a,b)=>N(b.seguidores)-N(a.seguidores));
+    corpo=rows.length?'<div class="tablewrap"><table><thead><tr><th>Nome</th><th>Rede</th><th>Nicho</th><th class="r">Seguidores</th><th class="r">Engaj.</th><th class="r">Cachê ref.</th><th>Etapa</th><th></th></tr></thead><tbody>'
+      +rows.map(i=>'<tr><td><b>'+esc(i.nome)+'</b><div class="faint">'+esc([i.perfil,i.cidade].filter(Boolean).join(" · "))+'</div></td><td>'+esc(i.plataforma||"—")+'</td><td>'+esc(i.nicho||"—")+'</td><td class="r">'+fmtSeg(i.seguidores)+'</td><td class="r">'+(N(i.engajamento)?pct(N(i.engajamento)/100):"—")+'</td><td class="r">'+(N(i.cache)?brl(i.cache):"—")+'</td><td>'+esc((INF_ETAPAS.find(e=>e[0]===(i.etapa||"prospeccao"))||["",""])[1])+'</td><td class="r"><button class="btn sm" data-act="editarInf" data-id="'+esc(i.id)+'">Abrir</button></td></tr>').join("")+'</tbody></table></div>'
+      :'<div class="empty">Nenhum influenciador cadastrado.</div>';
+  }else{
+    const rows=pc.slice().sort((a,b)=>String(b.dataPublicacao||"").localeCompare(String(a.dataPublicacao||"")));
+    corpo=rows.length?'<div class="tablewrap"><table><thead><tr><th>Parceria</th><th>Publicação</th><th>Situação</th><th class="r">Cachê</th><th class="r">Cliques</th><th class="r">Vendas</th><th class="r">Retorno</th><th></th></tr></thead><tbody>'
+      +rows.map(p=>{const i=infDe(p.influenciadorId)||{};const r=N(p.cache)?N(p.receita)/N(p.cache):0;
+        return '<tr><td><b>'+esc(i.nome||"—")+'</b><div class="faint">'+esc([p.campanha,p.cupom&&("cupom "+p.cupom)].filter(Boolean).join(" · "))+'</div><div class="faint num" style="font-size:.7rem">'+esc(utmInf(p))+'</div></td><td>'+esc(p.dataPublicacao?dtFull(p.dataPublicacao):"—")+'</td><td><span class="chip '+(p.status==="cancelado"?"bad":["publicado","pago"].includes(p.status)?"good":"neutral")+'">'+esc((PARC_STATUS.find(s=>s[0]===p.status)||["",p.status])[1])+'</span></td><td class="r">'+brl(p.cache)+'</td><td class="r">'+int(p.cliques)+'</td><td class="r">'+int(p.vendas)+(N(p.receita)?'<div class="faint">'+brl(p.receita)+'</div>':"")+'</td><td class="r">'+(N(p.receita)&&N(p.cache)?'<span class="chip '+(r>=3?"good":r>=1?"mid":"bad")+'">'+r.toLocaleString("pt-BR",{maximumFractionDigits:1})+'x</span>':"—")+'</td><td class="r"><button class="btn sm" data-act="editarParc" data-id="'+esc(p.id)+'">Abrir</button></td></tr>'}).join("")+'</tbody></table></div>'
+      :'<div class="empty">Nenhuma parceria ainda. Cadastre o influenciador e depois a parceria.</div>';
+  }
+  return head("Marketing","Influenciadores","Quem prospectar, o que foi combinado e quanto cada parceria trouxe.",'<button class="btn" data-act="novaParc">Nova parceria</button><button class="btn pri" data-act="novoInf">Novo influenciador</button>')
+   +stateMsg()+exemploBanner()
+   +'<div class="kpis">'+kpi("Em prospecção",int(inf.filter(i=>["prospeccao","contato","negociacao"].includes(i.etapa||"prospeccao")).length),"ainda sem parceria fechada")+kpi("Ativos",int(inf.filter(i=>i.etapa==="ativo").length),"com parceria em andamento")+kpi("Investido",brl(inv),"cachês das parcerias")+kpi("Vendas geradas",brl(rec),int(val.reduce((a,p)=>a+N(p.vendas),0))+" pedidos com cupom")+kpi("Retorno",inv?(rec/inv).toLocaleString("pt-BR",{maximumFractionDigits:1})+"x":"—","cada R$ 1 em cachê virou isso","accent")+'</div>'
+   +'<p class="faint" style="margin:-4px 0 12px">Regra: nenhum criador é contatado sem aprovação do Hector. Cada parceria usa cupom próprio na Tray e o link com UTM inf27-nome.</p>'
+   +'<div class="chips-filter" style="margin-bottom:14px">'+tab("funil","Funil")+tab("lista","Lista")+tab("parcerias","Parcerias e retorno")+'</div>'
+   +(modo==="funil"?corpo:'<section class="panel">'+corpo+'</section>');
+}
+
+function seedMkt(){
+  let i=0;const id=p=>p+"ex"+(++i);const ex={exemplo:true};
+  const infs=[["Prof. Lucas Ramos","@prof.lucasquimica","Instagram","Química para o ensino médio","Campinas",48200,5.8,900,"negociacao"],
+   ["Ana Biomédica","@anabiomed","TikTok","Biomedicina e rotina de laboratório","São Paulo",126000,7.1,1800,"ativo"],
+   ["Lab da Carol","@labdacarol","Instagram","Microbiologia","Ribeirão Preto",22400,6.3,600,"contato"],
+   ["Ciência em Casa","@cienciaemcasa","YouTube","Experimentos para escolas","Curitiba",87000,4.2,1500,"prospeccao"],
+   ["Téc. Rafael Nunes","@rafael.tecquimica","Instagram","Técnico em química industrial","Santo André",15800,8.4,450,"prospeccao"],
+   ["Marina Pesquisa","@marina.pesquisa","LinkedIn","Pós-graduação e pesquisa","São Carlos",9800,9.0,400,"encerrado"]]
+   .map(([nome,perfil,plataforma,nicho,cidade,seguidores,engajamento,cache,etapa])=>Object.assign({id:id("inf"),nome,perfil,plataforma,nicho,cidade,seguidores,engajamento,cache,etapa},ex));
+  const F=d=>new Date(Date.now()+d*864e5).toISOString();
+  const parcerias=[Object.assign({id:id("pc"),influenciadorId:infs[1].id,campanha:"Volta às aulas",status:"publicado",dataPublicacao:F(-12),cache:1800,cupom:"ANABIO10",entregas:"1 vídeo + 3 stories com link",views:58400,cliques:1320,vendas:9,receita:7450},ex),
+   Object.assign({id:id("pc"),influenciadorId:infs[5].id,campanha:"Pesquisa e pós",status:"pago",dataPublicacao:F(-40),cache:400,cupom:"MARINA5",entregas:"1 post no LinkedIn",views:6100,cliques:140,vendas:1,receita:380},ex),
+   Object.assign({id:id("pc"),influenciadorId:infs[0].id,campanha:"Kits didáticos 2027",status:"proposta",dataPublicacao:F(25),cache:900,cupom:"PROFLUCAS",entregas:"1 reels com experimento + 2 stories"},ex)];
+  const temas={f:["5 vidrarias que todo laboratório escolar precisa","Becker ou Erlenmeyer: quando usar cada um","Como calibrar o pHmetro em 4 passos","Kit didático com 80 reagentes: o que vem","Cuidados com a autoclave vertical","Meios de cultura: guia rápido de armazenamento","Bastidores: como separamos o seu pedido","Cliente conta: laboratório da Escola Santa Inês"],
+    r:["Teste rápido: pipeta volumétrica x graduada","Unboxing do microscópio biológico","Experimento de cor com indicador de pH","Por dentro do estoque InoveLabor"]};
+  const pil={f:["Educativo (como usar)","Educativo (como usar)","Educativo (como usar)","Produto e novidade","Educativo (como usar)","Educativo (como usar)","Bastidores e equipe","Prova social (clientes)"],r:["Educativo (como usar)","Produto e novidade","Educativo (como usar)","Bastidores e equipe"]};
+  const conteudos=[];const hoje=new Date();hoje.setHours(0,0,0,0);let nf=0,nr=0;
+  for(let d=-10;d<=40;d++){const x=new Date(hoje.getTime()+d*864e5),w=x.getDay();let t=null;
+    if([1,3,5].includes(w))t="f";else if([2,4].includes(w))t="r";if(!t)continue;
+    const n=t==="f"?nf++:nr++;const arr=temas[t];x.setHours(t==="f"?10:18,0,0,0);
+    const st=d<0?"publicado":d<=3?"agendado":d<=8?"aprovacao":d<=15?"producao":d<=22?"roteiro":"ideia";
+    const c={id:id("ct"),titulo:arr[n%arr.length],formato:t==="r"?"Reels":(n%3===2?"Foto":"Carrossel"),canal:"Instagram",status:st,pilar:pil[t][n%arr.length],data:x.toISOString()};
+    if(t==="r"&&n===1){c.influenciadorId=infs[1].id;c.campanha="Volta às aulas"}
+    if(d===-3)c.status="aprovacao";
+    conteudos.push(Object.assign(c,ex))}
+  [["Série: erros comuns na bancada","Carrossel","Educativo (como usar)"],["Live com professor parceiro sobre aulas práticas","Live","Datas e eventos"],["Post do recesso: voltamos em 05/01","Foto","Datas e eventos"]].forEach(([titulo,formato,pilar])=>conteudos.push(Object.assign({id:id("ct"),titulo,formato,canal:"Instagram",status:"ideia",pilar},ex)));
+  return {conteudos,influenciadores:infs,parcerias};
+}
+
 let raf=0;function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
-  const v=curView();const fn={inicio:vInicio,marketing:vMarketing,instagram:vInstagram,leads:vLeads,emails:vEmails,vendas:vVendas,produtos:vProdutos,pedidos:vPedidos,conferencia:vConferencia,estoque:vEstoque,conexoes:vConexoes,equipe:vEquipe}[v];
+  const v=curView();const fn={inicio:vInicio,marketing:vMarketing,instagram:vInstagram,calendario:vCalendario,influenciadores:vInfluenciadores,leads:vLeads,emails:vEmails,vendas:vVendas,produtos:vProdutos,pedidos:vPedidos,conferencia:vConferencia,estoque:vEstoque,conexoes:vConexoes,equipe:vEquipe}[v];
   const bv=(document.getElementById("bip")||{}).value||"";main.innerHTML=fn();const nb=document.getElementById("bip");if(nb&&bv)nb.value=bv;focoBip();renderNav();renderTop();const fo=main.querySelector(".funil.on");if(fo&&fo.parentNode.scrollWidth>fo.parentNode.clientWidth)fo.parentNode.scrollLeft=fo.offsetLeft-fo.parentNode.offsetLeft-4;})}
 
 /* ---------- formulários ---------- */
@@ -1059,6 +1243,7 @@ main.addEventListener("change",async e=>{
     if(a==="entradaQtd"){S.entradaQtd=Math.max(1,Math.round(N(t.value))||1);return}
     if(a==="statusLead")await upd("leads",id,{status:t.value});
     if(a==="etapaNeg")await moverNeg(id,t.value);
+    if(a==="etapaInf")await upd("influenciadores",id,{etapa:t.value});
   }catch(err){toast(err&&err.message&&err.message.length>12?err.message:"Não deu para salvar. Confira se você tem permissão para editar.");render()}
 });
 const pedFields=[{k:"cliente",l:"Cliente",req:1},{k:"itens",l:"Itens",area:1},{k:"valor",l:"Valor (R$)",t:"number",half:1},{k:"fase",l:"Etapa atual",opts:FASES,half:1},{k:"nf",l:"Nota fiscal",half:1},{k:"transportadora",l:"Envio (Correios, transportadora, retirada)",half:1},{k:"rastreio",l:"Código de rastreio"},{k:"dataPagamento",l:"Pago em",t:"date",half:1},{k:"dataSeparacao",l:"Separado em",t:"date",half:1},{k:"dataFaturamento",l:"Nota emitida em",t:"date",half:1},{k:"dataEnvio",l:"Despachado em",t:"date",half:1},{k:"previsaoEntrega",l:"Previsão de entrega",t:"date",half:1},{k:"dataEntrega",l:"Entregue em",t:"date",half:1},{k:"obs",l:"Observação"}];
@@ -1101,6 +1286,19 @@ main.addEventListener("click",e=>{
   const envFields=[{k:"assunto",l:"Assunto do e-mail",req:1},{k:"lista",l:"Para quem (lista)",half:1},{k:"status",l:"Situação",opts:["Rascunho","Agendado","Enviado"],half:1},{k:"enviadoEm",l:"Data do envio",t:"date",half:1},{k:"enviados",l:"Contatos na lista",t:"number",half:1},{k:"entregues",l:"Entregues",t:"number",half:1},{k:"aberturas",l:"Abriram",t:"number",half:1},{k:"cliques",l:"Clicaram",t:"number",half:1},{k:"descadastros",l:"Pediram para sair",t:"number",half:1},{k:"vendas",l:"Vendas geradas",t:"number",half:1},{k:"valorVendas",l:"Valor das vendas (R$)",t:"number",half:1}];
   if(a==="novoEnvio")openForm("Novo envio",envFields,{status:"Rascunho"},d=>add("envios",d));
   if(a==="editarEnvio"){const x=S.envios.find(y=>y.id===id);if(!x)return;openForm("Resultado do envio",envFields,Object.assign({},x,{enviadoEm:dIn(x.enviadoEm)}),d=>upd("envios",id,d))}
+  if(a==="calModo"){S.calModo=b.dataset.v;render();return}
+  if(a==="calMes"){const v=N(b.dataset.v);if(!v)S.calMes=mesAtual();else{const [y,m]=(S.calMes||mesAtual()).split("-").map(Number);const d=new Date(y,m-1+v,1);S.calMes=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}render();return}
+  if(a==="novoConteudo"){novoConteudo();return}
+  if(a==="novoConteudoDia"){const w=new Date(b.dataset.v+"T12:00:00").getDay(),r=[2,4].includes(w);novoConteudo({data:b.dataset.v,hora:r?"18:00":"10:00",formato:r?"Reels":"Carrossel"});return}
+  if(a==="editarConteudo"){editarConteudo(id);return}
+  if(a==="gradeMes"){if(!needDb())return;const n=gradeMes(false);if(!n){toast("A grade deste mês já está completa.");return}
+    if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Criar "+n+" espaços?";setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent="Preencher grade do mês"}},5000);return}
+    b.disabled=true;gradeMes(true).catch(()=>toast("Não deu para salvar."));return}
+  if(a==="infModo"){S.infModo=b.dataset.v;render();return}
+  if(a==="novoInf"){openForm("Novo influenciador",infFields(),{etapa:"prospeccao",plataforma:"Instagram"},d=>add("influenciadores",Object.assign(d,{criadoEm:now()})));return}
+  if(a==="editarInf"){const x=infDe(id);if(x)editarCom("influenciadores","Editar influenciador",infFields(),x,x);return}
+  if(a==="novaParc"){if(!S.influenciadores.length){toast("Cadastre um influenciador primeiro.");return}openForm("Nova parceria",parcFields(),{status:"proposta"},d=>add("parcerias",Object.assign(d,{criadoEm:now()})));return}
+  if(a==="editarParc"){const x=S.parcerias.find(p=>p.id===id);if(x)editarCom("parcerias","Editar parceria",parcFields(),x,Object.assign({},x,{dataPublicacao:dIn(x.dataPublicacao)}));return}
   if(a==="novaCampanha")openForm("Lançar números de campanha",[{k:"nome",l:"Nome da campanha",req:1},{k:"plataforma",l:"Onde",opts:["Meta Ads","Google Ads","Instagram (sem anúncio)"],half:1},{k:"mes",l:"Mês (AAAA-MM)",def:mesKey(now()),half:1},{k:"investimento",l:"Investido (R$)",t:"number",half:1},{k:"impressoes",l:"Alcance",t:"number",half:1},{k:"cliques",l:"Cliques",t:"number",half:1},{k:"leads",l:"Contatos gerados",t:"number",half:1}],null,d=>add("campanhas",d));
 });
 
@@ -1233,7 +1431,7 @@ window.addEventListener("resize",()=>{if(!$("login").hidden)drawGrain()});
 /* ---------- dados ---------- */
 try{const p=localStorage.getItem("rf_periodo");if(p)S.periodo=p;const f=localStorage.getItem("inove_funil");if(f)S.funil=f}catch(_){}
 function ligarDb(db){
-  S.db=db;const cols=["leads","negocios","pedidos","envios","campanhas","instagram","produtos","movimentos"];let got=0;
+  S.db=db;const cols=["leads","negocios","pedidos","envios","campanhas","instagram","produtos","movimentos","conteudos","influenciadores","parcerias"];let got=0;
   cols.forEach(c=>db.collection(c).onSnapshot(snap=>{S[c]=snap.docs.map(d=>Object.assign({id:d.id},d.data()));if(c==="negocios"&&S.rd&&S.rd.conectado&&S.rd.ultimaSync)S[c]=S[c].filter(n=>!n.exemplo);if(!S["_"+c]){S["_"+c]=1;got++}if(got>=cols.length){S.loaded=true;S.dbState="ok";clearTimeout(slow)}render()},()=>{S.dbState="slow";render()}));
   db.doc("config/geral").onSnapshot(s=>{S.config=s.exists?s.data():{};render()},()=>{});
 }
@@ -1341,6 +1539,7 @@ function localDb(){
   const KEY="inovelabor_painel_demo_v3";let data;
   try{data=JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){}
   if(!data){data=seedDemo();try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}}
+  if(!data.conteudos){Object.assign(data,seedMkt());try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}}
   const subs={};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}};
   const strip=d=>{const o=Object.assign({},d);delete o.id;return o};
   function emit(path){const fns=subs[path]||[];
