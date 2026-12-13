@@ -110,7 +110,7 @@ const orc = {
   cancelado: () => "Tudo bem, cancelei. Quando quiser, é só chamar.",
   paraAprovar: (p, painel) => junta([
     `📝 *ORÇAMENTO B2B PARA APROVAR · nº ${p.numero}*`, "",
-    "*Cliente*", p.contato || "—", p.cnpj ? `CNPJ ${p.cnpj}` : "⚠️ CNPJ não conferiu", p.email || null, `📞 ${p.telefone}`, "",
+    "*Cliente*", p.cliente && p.cliente !== p.contato ? p.cliente : null, p.contato || "—", p.cnpj ? `CNPJ ${p.cnpj}` : "⚠️ CNPJ não conferiu", p.email || null, `📞 ${p.telefone}`, "",
     "*Itens*", ...(p.itens || []).map(i => `• ${i.qtd}× ${i.nome}${i.sku ? ` _(${i.sku})_` : ""} · ${brl(i.preco)}${i.semB2B ? "  ⚠️ _sem preço B2B_" : ""}${i.semCadastro ? "  ⚠️ _sem cadastro_" : ""}`), "",
     `*Total:* ${brl(totalProp(p))}`, p.campanha ? `Campanha: ${p.campanha}` : null,
     painel ? `\n👉 Revisar e aprovar: ${painel}/#propostas` : null,
