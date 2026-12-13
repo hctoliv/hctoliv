@@ -7,4 +7,10 @@ async function enviar(numero, texto, instancia) {
   const r = await fetch(url, { method: "POST", headers: { apikey: process.env.EVOLUTION_API_KEY, "content-type": "application/json" }, body: JSON.stringify({ number: numero, text: texto }) });
   if (!r.ok) throw new Error(`WhatsApp ${r.status}: ${(await r.text()).slice(0, 200)}`);
 }
-module.exports = { ligado, numeros, enviar };
+async function enviarDocumento(numero, pdf, nomeArquivo, legenda, instancia) {
+  const url = `${process.env.EVOLUTION_URL.replace(/\/$/, "")}/message/sendMedia/${encodeURIComponent(instancia || process.env.EVOLUTION_INSTANCE)}`;
+  const r = await fetch(url, { method: "POST", headers: { apikey: process.env.EVOLUTION_API_KEY, "content-type": "application/json" },
+    body: JSON.stringify({ number: numero, mediatype: "document", mimetype: "application/pdf", fileName: nomeArquivo, caption: legenda || "", media: Buffer.from(pdf).toString("base64") }) });
+  if (!r.ok) throw new Error(`WhatsApp documento ${r.status}: ${(await r.text()).slice(0, 200)}`);
+}
+module.exports = { ligado, numeros, enviar, enviarDocumento };

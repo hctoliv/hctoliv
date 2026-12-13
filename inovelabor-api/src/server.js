@@ -9,6 +9,7 @@ const vhsys = require("./vhsys");
 const zap = require("./whatsapp");
 const frete = require("./frete");
 const orcamento = require("./orcamento");
+const pdf = require("./pdf");
 
 const PORTA = Number(process.env.PORT || 3100);
 const COLECOES = ["leads", "negocios", "pedidos", "envios", "campanhas", "instagram", "produtos", "movimentos", "clientes", "compras", "propostas", "conteudos", "influenciadores", "parcerias", "config"];
@@ -56,8 +57,17 @@ async function api(req, res, partes) {
     try { return json(res, 200, { opcoes: await frete.cotar(b) }); }
     catch (e) { log({ nivel: "erro", rota: "frete", erro: String(e.message) }); return json(res, 502, { erro: "Não deu para cotar agora: " + e.message }); }
   }
+  // PDF da proposta (o painel manda o HTML do documento; o Chromium roda sem rede e sem JavaScript)
+  if (rota === "pdf" && req.method === "POST") {
+    if (!pdf.ligado()) return json(res, 501, { erro: "O gerador de PDF não está instalado neste servidor." });
+    if (!/application\/json/.test(req.headers["content-type"] || "")) return json(res, 415, { erro: "Formato inválido." });
+    const b = JSON.parse((await lerCorpo(req, 3e6)) || "{}");
+    const arq = await pdf.gerar(String(b.html || ""));
+    res.writeHead(200, { "content-type": "application/pdf", "content-disposition": `inline; filename="${pdf.nomeArquivo({ numero: String(b.numero || "").replace(/\D/g, "") })}"`, "cache-control": "no-store" });
+    return res.end(arq);
+  }
   if (rota === "status") {
-    return json(res, 200, { integracoes: { tray: tray.ligado(), vhsys: vhsys.ligado(), whatsapp: zap.ligado(), frete: frete.ligado() }, fila: fila.resumo(), erros: fila.erros() });
+    return json(res, 200, { integracoes: { pdf: pdf.ligado(), tray: tray.ligado(), vhsys: vhsys.ligado(), whatsapp: zap.ligado(), frete: frete.ligado() }, fila: fila.resumo(), erros: fila.erros() });
   }
   if (!COLECOES.includes(rota)) return json(res, 404, { erro: "Não encontrado." });
   // escrita só com JSON (barra formulário de outro site)
@@ -100,7 +110,7 @@ function paginaOrcamento(res, token) {
   res.writeHead(200, {
     "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer", "x-robots-tag": "noindex",
     // página isolada: sem cookies do painel, sem chamadas para fora
-    "content-security-policy": "sandbox allow-scripts allow-modals; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:",
+    "content-security-policy": "sandbox allow-scripts allow-modals; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https:; img-src https: data:",
   });
   if (!p.vistoEm) docs.mesclar("propostas", p.id, { vistoEm: agora() });
   res.end(p.html);
@@ -118,6 +128,10 @@ const servidor = http.createServer(async (req, res) => {
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-frame-options": "DENY", "referrer-policy": "same-origin" });
       return res.end(painelHtml());
+    }
+    if (req.method === "GET" && partes[1] === "fontes" && /^poppins-\d{3}\.woff2$/.test(partes[2] || "") && fs.existsSync(PAINEL_DIR + "/fontes/" + partes[2])) {
+      res.writeHead(200, { "content-type": "font/woff2", "cache-control": "public, max-age=604800", "access-control-allow-origin": "*" });
+      return res.end(fs.readFileSync(PAINEL_DIR + "/fontes/" + partes[2]));
     }
     const nome = partes[1];
     if (req.method === "GET" && partes.length === 2 && ARQUIVOS[nome] && fs.existsSync(PAINEL_DIR + "/" + nome)) {

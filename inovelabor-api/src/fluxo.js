@@ -141,6 +141,7 @@ const tarefas = {
     await zap.enviar(d.numero, d.texto, d.instancia);
     if (d.marcar && docs.um("pedidos", d.marcar.pedidoId)) docs.mesclar("pedidos", d.marcar.pedidoId, { [d.marcar.campo]: agora() });
   },
+  async orcamento_cliente(d) { await require("./orcamento").enviarAoCliente(d); },
   async estoque_tray(d) {
     const p = docs.um("produtos", d.produtoId); if (!p || !tray.ligado()) return;
     const qtd = Math.max(0, Math.floor(Number(p.estoque) || 0));

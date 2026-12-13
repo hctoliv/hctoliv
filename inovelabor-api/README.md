@@ -65,7 +65,7 @@ O banco fica no volume `dados` e não se perde ao atualizar.
 | Robô cumprimenta pelo nome do WhatsApp, pergunta quantidade (se faltar), e-mail e CNPJ (confere os dígitos) | `src/orcamento.js` |
 | Monta a proposta com o **preço B2B** do produto (sem preço B2B usa o do site e marca ⚠️) e avisa quem aprova | `AVISO_APROVACAO_NUMEROS` |
 | Luisa revisa em **Vendas › Propostas B2B** e clica em aprovar | painel |
-| Cliente recebe no WhatsApp o resumo e o link `/orcamento/<código>` (documento com a marca, salva em PDF) | `ORCAMENTO_INSTANCE` |
+| Cliente recebe no WhatsApp a mensagem formal + a **proposta comercial em PDF** (A4, papel timbrado, gerada pelo Chromium do container). Sem Chromium, vai o link `/orcamento/<código>` | `ORCAMENTO_INSTANCE` |
 | Se o cliente responder, a resposta é repassada para quem aprova | robô |
 
 Ligar: crie (ou use) uma instância da Evolution **só para orçamentos** e, no webhook dela, coloque

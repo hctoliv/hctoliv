@@ -116,10 +116,11 @@ const orc = {
     painel ? `\n👉 Revisar e aprovar: ${painel}/#propostas` : null,
   ]),
   envioCliente: p => junta([
-    `Olá${primeiroNome(p.contato) ? ", " + primeiroNome(p.contato) : ""}! Seu orçamento *nº ${p.numero}* da InoveLabor está pronto. 📄`, "",
-    listaItens(p), "", `*Total:* ${brl(totalProp(p))}`, `Válido por ${Number(p.validadeDias) || 10} dias.`, "",
-    `Veja o documento completo (dá para salvar em PDF): ${p.link}`, "",
-    "Para aprovar, é só responder aqui. 😉", "_Equipe InoveLabor_",
+    `Olá${primeiroNome(p.contato) ? ", " + primeiroNome(p.contato) : ""}. Conforme solicitado, segue a *Proposta Comercial nº ${p.numero}* da InoveLabor${p.link ? "" : " em PDF"}.`, "",
+    `*Valor total:* ${brl(totalProp(p))}`, `*Validade:* ${Number(p.validadeDias) || 10} dias`, "",
+    p.link ? `Acesse a proposta (pode salvar em PDF): ${p.link}\n` : null,
+    "Para aprovar, basta responder esta mensagem. Ficamos à disposição para qualquer dúvida.", "",
+    "Atenciosamente,", "_Departamento Comercial · InoveLabor_",
   ]),
 };
 function clienteRespondeu(p, texto, painel) {

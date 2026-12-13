@@ -6,6 +6,7 @@ const crypto = require("node:crypto");
 const { docs, fila, kv, agora, novoId } = require("./db");
 const zap = require("./whatsapp");
 const msg = require("./mensagens");
+const pdf = require("./pdf");
 
 const VALIDADE_CONVERSA_H = 24;
 const PAGAMENTO_PADRAO = "Boleto 28 dias para CNPJ, ou Pix com 5% de desconto";
@@ -128,15 +129,27 @@ function depoisDeGravar(doc, antes) {
   let token = doc.token;
   if (!token) { token = crypto.randomBytes(16).toString("hex"); docs.mesclar("propostas", doc.id, { token }); }
   if (!zap.ligado() || !doc.telefone) return;
-  const link = `${painel()}/orcamento/${token}`;
-  const txt = msg.orc.envioCliente({ ...doc, link });
   const instancia = process.env.ORCAMENTO_INSTANCE || undefined;
   const modo = process.env.AVISO_CLIENTE;
-  if (modo === "teste") { for (const n of zap.numeros("AVISO_APROVACAO_NUMEROS")) fila.pôr("whatsapp", { numero: n, texto: "(TESTE: o cliente receberia)\n\n" + txt, instancia }, `teste-orc-${doc.id}-${n}`); return; }
-  if (modo !== "1") return;
-  const tel = so(doc.telefone); if (tel.length < 10) return;
-  fila.pôr("whatsapp", { numero: tel.startsWith("55") && tel.length >= 12 ? tel : "55" + tel, texto: txt, instancia }, `orc-cliente-${doc.id}`);
+  let destinos = [];
+  if (modo === "teste") destinos = zap.numeros("AVISO_APROVACAO_NUMEROS");
+  else if (modo === "1") { const tel = so(doc.telefone); if (tel.length >= 10) destinos = [tel.startsWith("55") && tel.length >= 12 ? tel : "55" + tel]; }
+  for (const n of destinos) fila.pôr("orcamento_cliente", { propostaId: doc.id, numero: n, teste: modo === "teste", instancia }, `orc-cliente-${doc.id}-${n}`);
+}
+// tarefa da fila: mensagem formal + PDF da proposta (sem Chromium, manda o link)
+async function enviarAoCliente(d) {
+  const p = docs.um("propostas", d.propostaId); if (!p) return;
+  const link = p.token ? `${painel()}/orcamento/${p.token}` : "";
+  const comPdf = pdf.ligado() && p.html;
+  let txt = msg.orc.envioCliente({ ...p, link: comPdf ? "" : link });
+  if (d.teste) txt = "(TESTE: o cliente receberia)\n\n" + txt;
+  if (comPdf) {
+    const arq = await pdf.gerar(p.html);
+    await zap.enviar(d.numero, txt, d.instancia);
+    await zap.enviarDocumento(d.numero, arq, pdf.nomeArquivo(p), `Proposta comercial nº ${p.numero}`, d.instancia);
+  } else await zap.enviar(d.numero, txt, d.instancia);
+  if (!d.teste) docs.mesclar("propostas", p.id, { pdfEnviadoEm: agora() });
 }
 const porToken = t => /^[a-f0-9]{32}$/.test(t || "") ? docs.todos("propostas").find(p => p.token === t) || null : null;
 
-module.exports = { mensagemRecebida, depoisDeGravar, porToken, lerPedido, cnpjValido, criarProposta };
+module.exports = { enviarAoCliente, mensagemRecebida, depoisDeGravar, porToken, lerPedido, cnpjValido, criarProposta };
