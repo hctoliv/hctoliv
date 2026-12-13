@@ -521,6 +521,76 @@ dialog label input,dialog label select,dialog label textarea,.lf input{border-ra
 .bip-in{border-radius:12px;font-size:1.2rem}
 .bip-in:focus{outline:3px solid color-mix(in srgb,var(--bronze) 35%,transparent);outline-offset:1px}
 .filtro{font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);min-width:0;width:min(320px,100%)}
+/* ===== padrão de navegação e listas tipo ERP (trilho de áreas + painel do módulo) ===== */
+:root{--bg:#F8F7F3;--surface-2:#F1EFE9;--line:#E6E3DB}
+.lg-escuro{display:none}
+:root[data-theme="dark"] .lg-claro{display:none}:root[data-theme="dark"] .lg-escuro{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lg-claro{display:none}:root:not([data-theme="light"]) .lg-escuro{display:block}}
+.side{display:flex;flex-direction:row;background:var(--bg);color:var(--ink);border-right:1px solid var(--line);padding:0}
+.rail{width:68px;flex:none;background:var(--graphite);margin:10px 0 10px 10px;border-radius:22px;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px;overflow-y:auto;scrollbar-width:none}
+.rmk img{width:38px;height:38px;border-radius:50%;display:block;background:#fff}
+.rail-g{display:flex;flex-direction:column;gap:6px;margin-top:16px}
+.rb{all:unset;box-sizing:border-box;cursor:pointer;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:rgba(234,242,240,.72);position:relative;transition:background .15s,color .15s}
+.rb svg{width:21px;height:21px}
+.rb span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.rb:hover{background:rgba(255,255,255,.08);color:#fff}
+.rb.on{background:#4AF2AA;color:#061312}
+.rb .dot{position:absolute;top:9px;right:9px;width:7px;height:7px;border-radius:50%;background:#F2784A;box-shadow:0 0 0 2px var(--graphite)}
+.rb.on .dot{box-shadow:0 0 0 2px #4AF2AA}
+.rb:focus-visible,.rmk:focus-visible{outline:2px solid #4AF2AA;outline-offset:2px}
+.panel-nav{flex:1;min-width:0;display:flex;flex-direction:column;overflow-y:auto}
+.side .side-top{padding:20px 16px 8px}
+.side .sidelogo{width:140px;margin-left:-4px}
+.side .ws{color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);margin:0 12px 4px;font-size:.78rem}
+.side .ws span{color:var(--ink-faint)}
+.grp-t{font-weight:600;font-size:1rem;padding:14px 12px 8px;color:var(--ink)}
+.side .nav{padding:4px 10px 14px}
+.side .nav a{color:var(--ink-soft);opacity:1;font-size:.875rem}
+.side .nav a:hover{background:var(--surface-2);color:var(--ink)}
+.side .nav a.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(6,19,18,.08);font-weight:500}
+.side .nav a.on svg{color:var(--bronze)}
+.side .nav a .badge{background:var(--bronze-soft);color:var(--bronze-ink)}
+.side .side-foot{margin-top:auto;border-top:1px solid var(--line)}
+.side .plan{border-color:var(--line);color:var(--ink-faint)}.side .plan b{color:var(--bronze-ink)}
+@media (min-width:901px){.app{grid-template-columns:300px minmax(0,1fr)}.topbar .crumb{visibility:hidden}}
+@media (max-width:900px){.side{width:min(330px,92vw)}}
+/* cabeçalho da página: caminho, título e ações à direita */
+.bc{display:flex;flex-wrap:wrap;gap:6px;font-size:.8rem;color:var(--ink-faint);margin-bottom:4px}
+.bc a{color:inherit;text-decoration:none}.bc a:hover{color:var(--bronze-ink)}
+.bc b{color:var(--ink);font-weight:500}
+.top h1{font-size:1.55rem}
+.btn,.btn.sm{border-radius:999px}
+.panel,.kpi,.lead,.proj,.mail{border-radius:16px}
+/* abas de texto com sublinhado */
+.chips-filter{background:transparent;padding:0;border-radius:0;gap:2px;border-bottom:1px solid var(--line);width:100%}
+.chips-filter button{border-radius:0;padding:10px 14px;background:transparent;box-shadow:none;color:var(--ink-faint);border-bottom:2px solid transparent;margin-bottom:-1px}
+.chips-filter button:hover{color:var(--ink)}
+.chips-filter button.on{background:transparent;color:var(--ink);border-bottom-color:var(--bronze);box-shadow:none;font-weight:600}
+/* barra de busca da lista */
+.ltb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.filtro{border-radius:999px;padding:9px 16px 9px 38px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371817F' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 14px 50%/16px;width:min(380px,100%);font-size:.875rem}
+/* abas de situação com bolinha e contador */
+.stabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin:4px 0 8px;scrollbar-width:thin}
+.stabs button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 14px 9px;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:.84rem;color:var(--ink-soft);white-space:nowrap}
+.stabs button span{display:flex;align-items:center}
+.stabs button i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sc,#8A9BA5);margin-right:6px}
+.stabs button small{font-size:.75rem;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+.stabs button:hover{color:var(--ink)}
+.stabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--bronze)}
+.stabs button:focus-visible{outline:2px solid var(--bronze);outline-offset:-2px;border-radius:6px}
+.sdot{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;white-space:nowrap}
+.sdot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sc,#8A9BA5)}
+/* seleção e ações em lote */
+th.ck,td.ck{width:38px;padding-right:0}
+.ck input,input.ck{width:16px;height:16px;accent-color:var(--bronze);cursor:pointer;margin:0}
+tbody tr.sel{background:color-mix(in srgb,var(--bronze-soft) 70%,transparent)}
+.bulk{position:sticky;bottom:16px;z-index:6;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 10px 8px 18px;box-shadow:0 12px 32px -10px rgba(6,19,18,.28);width:max-content;max-width:100%;margin:14px auto 0}
+.bulk b{font-size:.84rem;margin-right:4px}
+@media (max-width:900px){.bulk{border-radius:16px;width:100%}}
+.side .ws{display:none}
+.side .nav a{min-width:0;white-space:normal;line-height:1.3}
+.side .nav a span:not(.badge){flex:1;min-width:0}
+.side .nav a .badge{flex:none}
 </style>
 
 <section class="login" id="login" hidden>
@@ -550,10 +620,13 @@ dialog label input,dialog label select,dialog label textarea,.lf input{border-ra
 </section>
 <div class="app" id="app" hidden>
   <aside class="side" id="side">
-    <div class="side-top"><img class="sidelogo" src="logo-inovelabor-branco.png" alt="InoveLabor" width="170" height="73"></div>
+    <div class="rail"><a class="rmk" href="#inicio" aria-label="Início"><img src="favicon.png" alt="" width="38" height="38"></a><div class="rail-g" id="rail" role="tablist" aria-label="Áreas"></div></div>
+    <div class="panel-nav">
+    <div class="side-top"><img class="sidelogo lg-claro" src="logo-inovelabor.png" alt="InoveLabor" width="170" height="73"><img class="sidelogo lg-escuro" src="logo-inovelabor-branco.png" alt="InoveLabor" width="170" height="73"></div>
     <div class="ws"><i></i><div>Matriz São Paulo<br><span>Cidade Patriarca · vendas para todo o Brasil</span></div></div>
     <nav class="nav" id="nav" aria-label="Menu principal"></nav>
     <div class="side-foot"><div class="plan"><b>Plano Agência</b>Gestão de marketing por Hector Oliveira</div></div>
+    </div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <div class="shell">
@@ -622,7 +695,7 @@ const PAGAS=["Meta Ads","Google Ads"];
 const LEAD_STATUS=["Novo","Em conversa","Lista recebida","Virou cotação","Sem interesse"];
 const SEGMENTOS=["Escola","Universidade / pesquisa","Indústria / controle de qualidade","Microbiologia / análises","Saúde (hospital, clínica)","Estudante / pessoa física","Revenda"];
 const CATALOGO=[["Vidrarias",142],["Equipamentos",118],["Plásticos",62],["Inox e ferragens",58],["Kits didáticos",53],["Consumíveis",49],["Reagentes e meios de cultura",34],["Modelos anatômicos",9],["Porcelanas",9],["Termômetros",8]];
-const S={clientes:[],cliSel:null,conteudos:[],influenciadores:[],parcerias:[],calModo:"mes",calMes:null,infModo:"funil",produtos:[],movimentos:[],confPed:null,ultimoBip:null,entradaQtd:1,leads:[],negocios:[],pedidos:[],envios:[],campanhas:[],instagram:[],config:{},loaded:false,db:null,dbState:"loading",periodo:"90",leadFiltro:"Todos",funil:"direta"};
+const S={clientes:[],cliSel:null,conteudos:[],influenciadores:[],parcerias:[],calModo:"mes",calMes:null,infModo:"funil",ctSt:"todos",ctSel:new Set(),pcSt:"todos",infSt:"todos",navGrp:null,produtos:[],movimentos:[],confPed:null,ultimoBip:null,entradaQtd:1,leads:[],negocios:[],pedidos:[],envios:[],campanhas:[],instagram:[],config:{},loaded:false,db:null,dbState:"loading",periodo:"90",leadFiltro:"Todos",funil:"direta"};
 const main=document.getElementById("main"),nav=document.getElementById("nav");
 
 /* ---------- utilidades ---------- */
@@ -670,16 +743,24 @@ function veredCampanha(c){
 
 /* ---------- navegação ---------- */
 function curView(){const h=(location.hash||"").slice(1);return VIEWS.some(v=>v[0]===h)?h:"inicio"}
+const GRP_IC={"Principal":"inicio","Vendas":"vendas","Suprimentos":"estoque","Expedição":"pedidos","Marketing":"marketing","Relatórios":"produtos","Configurações":"conexoes"};
 function renderNav(){
-  const c=curView();
+  const c=curView();const cv=VIEWS.find(x=>x[0]===c)||VIEWS[0];
   const badge={leads:S.leads.filter(l=>l.status==="Novo").length,vendas:S.negocios.filter(n=>tp(n)==="entrada").length,pedidos:S.pedidos.filter(p=>p.fase!=="entregue").length};
-  nav.innerHTML=GRUPOS.map(([g,items])=>'<div class="grp">'+esc(g)+'</div>'+items.map(([k,l])=>'<a href="#'+k+'" class="'+(k===c?"on":"")+'"'+(k===c?' aria-current="page"':"")+'>'+svg(k)+'<span>'+esc(l)+'</span>'+(badge[k]?'<span class="badge">'+badge[k]+'</span>':"")+'</a>').join("")).join("");
-  const v=VIEWS.find(x=>x[0]===c);document.getElementById("crumb").innerHTML=esc(v[2])+' / <b>'+esc(v[1])+'</b>';
+  const g=S.navGrp&&GRUPOS.some(x=>x[0]===S.navGrp)?S.navGrp:cv[2];
+  const gb=gn=>((GRUPOS.find(x=>x[0]===gn)||[0,[]])[1]).reduce((a,[k])=>a+(N(badge[k])||0),0);
+  document.getElementById("rail").innerHTML=GRUPOS.map(([gn,its])=>{const ik=IC[GRP_IC[gn]]?GRP_IC[gn]:its[0][0];const nm=gn==="Principal"?"Início":gn;return '<button type="button" class="rb'+(gn===g?" on":"")+'" data-grp="'+esc(gn)+'" title="'+esc(nm)+'" aria-label="'+esc(nm)+'"'+(gn===cv[2]?' aria-current="true"':"")+'>'+svg(ik)+(gb(gn)?'<i class="dot"></i>':"")+'<span>'+esc(nm)+'</span></button>'}).join("");
+  const items=(GRUPOS.find(x=>x[0]===g)||GRUPOS[0])[1];
+  nav.innerHTML='<div class="grp-t">'+esc(g==="Principal"?"Início":g)+'</div>'+items.map(([k,l])=>'<a href="#'+k+'" class="'+(k===c?"on":"")+'"'+(k===c?' aria-current="page"':"")+'>'+svg(k)+'<span>'+esc(l)+'</span>'+(badge[k]?'<span class="badge">'+badge[k]+'</span>':"")+'</a>').join("");
+  document.getElementById("crumb").innerHTML=esc(cv[2])+' / <b>'+esc(cv[1])+'</b>';
 }
-window.addEventListener("hashchange",()=>{document.getElementById("app").classList.remove("open");renderNav();render();window.scrollTo(0,0)});
+document.getElementById("rail").addEventListener("click",e=>{const b=e.target.closest("[data-grp]");if(!b)return;const its=(GRUPOS.find(x=>x[0]===b.dataset.grp)||[0,[]])[1];
+  if(its.length===1){S.navGrp=null;location.hash=its[0][0];return}S.navGrp=b.dataset.grp;renderNav();const f=nav.querySelector("a");if(f&&e.detail===0)f.focus()});
+window.addEventListener("hashchange",()=>{S.navGrp=null;document.getElementById("app").classList.remove("open");renderNav();render();window.scrollTo(0,0)});
 
 function head(eyebrow,title,sub,actions){
-  return '<div class="top"><div><div class="eyebrow">'+esc(eyebrow)+'</div><h1>'+esc(title)+'</h1>'+(sub?'<p class="sub">'+esc(sub)+'</p>':"")+'</div><div class="controls">'+(actions||"")+'</div></div>';
+  const v=VIEWS.find(x=>x[0]===curView());const bc='<nav class="bc" aria-label="Você está em"><a href="#inicio">início</a>'+(v&&v[0]!=="inicio"?'<span aria-hidden="true">›</span><span>'+esc(v[2].toLowerCase())+'</span><span aria-hidden="true">›</span><b>'+esc(v[1].toLowerCase())+'</b>':"")+'</nav>';
+  return '<div class="top"><div>'+bc+'<h1>'+esc(title)+'</h1>'+(sub?'<p class="sub">'+esc(sub)+'</p>':"")+'</div><div class="controls">'+(actions||"")+'</div></div>';
 }
 function periodoSel(){return ""}
 function alertas(){
@@ -1122,6 +1203,7 @@ const CT_CANAIS=["Instagram","TikTok","Blog","E-mail","WhatsApp","YouTube"];
 const CT_PILARES=["Educativo (como usar)","Produto e novidade","Bastidores e equipe","Prova social (clientes)","Oferta e campanha","Datas e eventos"];
 const INF_ETAPAS=[["prospeccao","Prospecção","Achar o perfil e conferir público e engajamento"],["contato","Contato","Mandar a proposta (só com aprovação do Hector)"],["negociacao","Negociação","Fechar entregas, cachê, cupom e prazo"],["ativo","Ativo","Acompanhar publicação, link e cupom"],["encerrado","Encerrado","Registrar o resultado e se vale repetir"]];
 const PARC_STATUS=[["proposta","Proposta"],["aprovado","Aprovado"],["producao","Em produção"],["publicado","Publicado"],["pago","Pago"],["cancelado","Cancelado"]];
+const stabs=(opts,cur,act,cnt,cor)=>'<div class="stabs" role="tablist">'+opts.map(([k,l])=>'<button type="button" role="tab" aria-selected="'+(cur===k)+'" class="'+(cur===k?"on":"")+'" data-act="'+act+'" data-v="'+k+'"><span>'+(k!=="todos"&&cor?'<i style="--sc:'+(cor(k)||"#8A9BA5")+'"></i>':"")+esc(l.toLowerCase())+'</span><small>'+String(cnt(k)).padStart(2,"0")+'</small></button>').join("")+'</div>';
 const ctNome=k=>(CT_STATUS.find(s=>s[0]===k)||[k,k])[1];
 const infDe=id=>S.influenciadores.find(x=>x.id===id);
 const slug=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
@@ -1173,10 +1255,15 @@ function vCalendario(){
       +'<div class="cal"><div class="dw">Seg</div><div class="dw">Ter</div><div class="dw">Qua</div><div class="dw">Qui</div><div class="dw">Sex</div><div class="dw">Sáb</div><div class="dw">Dom</div>'+cells+'</div>'
       +'<p class="faint" style="margin-top:10px">Grade do plano do Instagram: feed seg, qua e sex às 10h; reels ter e qui às 18h; stories todo dia. ★ = com influenciador.</p>';
   }else{
-    const rows=modo==="ideias"?ideias:S.conteudos.filter(c=>c.data&&c.status!=="publicado"&&new Date(c.data).getTime()>Date.now()-864e5*7).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
-    corpo=rows.length?'<div class="tablewrap"><table><thead><tr>'+(modo==="ideias"?"":"<th>Quando</th>")+'<th>Conteúdo</th><th>Formato</th><th>Pilar</th><th>Situação</th><th></th></tr></thead><tbody>'
-      +rows.map(c=>{const inf=infDe(c.influenciadorId);return '<tr>'+(modo==="ideias"?"":'<td>'+esc(dtFull(c.data))+' '+esc(hhmm(c.data))+'</td>')+'<td><b>'+esc(c.titulo)+'</b>'+((c.campanha||inf)?'<div class="faint">'+esc([c.campanha,inf&&("com "+inf.nome)].filter(Boolean).join(" · "))+'</div>':"")+'</td><td>'+esc(c.formato)+'<div class="faint">'+esc(c.canal||"")+'</div></td><td>'+esc(c.pilar||"—")+'</td><td><span class="chip '+(ctAtrasado(c)?"bad":c.status==="agendado"?"good":"neutral")+'">'+(ctAtrasado(c)?"Atrasado":esc(ctNome(c.status)))+'</span></td><td class="r"><button class="btn sm" data-act="editarConteudo" data-id="'+esc(c.id)+'">Abrir</button></td></tr>'}).join("")+'</tbody></table></div>'
-      :'<div class="empty">'+(modo==="ideias"?"Nenhuma ideia guardada. Use “Novo conteúdo” sem data para guardar uma ideia.":"Nada programado para os próximos dias.")+'</div>';
+    const base=modo==="ideias"?ideias:S.conteudos.filter(c=>c.data&&new Date(c.data).getTime()>Date.now()-864e5*7).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+    const st=S.ctSt||"todos",cnt=k=>base.filter(c=>k==="todos"||c.status===k).length,rows=base.filter(c=>st==="todos"||c.status===st);
+    const sel=S.ctSel;[...sel].forEach(x=>{if(!rows.some(r=>r.id===x))sel.delete(x)});
+    corpo='<div class="ltb">'+filtroBox("Pesquise por tema, campanha ou influenciador")+'</div>'
+     +stabs([["todos","Todos"],...CT_STATUS].filter(([k])=>k==="todos"||modo!=="ideias"||cnt(k)),st,"ctSt",cnt,k=>CT_COR[k])
+     +(rows.length?'<div class="tablewrap"><table><thead><tr><th class="ck"><input type="checkbox" data-act="ctSelTodos" aria-label="Selecionar todos"'+(rows.every(r=>sel.has(r.id))?" checked":"")+'></th>'+(modo==="ideias"?"":"<th>Quando</th>")+'<th>Conteúdo</th><th>Formato</th><th>Pilar</th><th>Situação</th><th></th></tr></thead><tbody>'
+      +rows.map(c=>{const inf=infDe(c.influenciadorId);return '<tr data-busca="'+esc(chaveNome([c.titulo,c.campanha,c.pilar,c.formato,inf&&inf.nome].filter(Boolean).join(" ")))+'"'+(sel.has(c.id)?' class="sel"':"")+'><td class="ck"><input type="checkbox" data-act="ctSel" data-id="'+esc(c.id)+'" aria-label="Selecionar '+esc(c.titulo)+'"'+(sel.has(c.id)?" checked":"")+'></td>'+(modo==="ideias"?"":'<td>'+esc(dtFull(c.data))+' '+esc(hhmm(c.data))+'</td>')+'<td><b>'+esc(c.titulo)+'</b>'+((c.campanha||inf)?'<div class="faint">'+esc([c.campanha,inf&&("com "+inf.nome)].filter(Boolean).join(" · "))+'</div>':"")+'</td><td>'+esc(c.formato)+'<div class="faint">'+esc(c.canal||"")+'</div></td><td>'+esc(c.pilar||"—")+'</td><td><span class="sdot" style="--sc:'+(ctAtrasado(c)?"#B4382B":CT_COR[c.status])+'">'+(ctAtrasado(c)?"atrasado":esc(ctNome(c.status).toLowerCase()))+'</span></td><td class="r"><button class="btn sm" data-act="editarConteudo" data-id="'+esc(c.id)+'">Abrir</button></td></tr>'}).join("")+'</tbody></table></div>'
+      :'<div class="empty">'+(modo==="ideias"?"Nenhuma ideia guardada. Use “Novo conteúdo” sem data para guardar uma ideia.":"Nada nesta situação.")+'</div>')
+     +(sel.size?'<div class="bulk" role="toolbar" aria-label="Ações em lote"><b>'+sel.size+' selecionado'+(sel.size>1?"s":"")+'</b><button class="btn sm pri" data-act="ctBulk" data-v="agendado">Marcar como agendado</button><button class="btn sm" data-act="ctBulk" data-v="publicado">Marcar como publicado</button><button class="btn sm" data-act="ctBulk" data-v="aprovacao">Enviar para aprovação</button><button class="btn sm danger" data-act="ctBulkDel">Excluir</button><button class="btn sm" data-act="ctSelLimpar" aria-label="Limpar seleção">Limpar</button></div>':"");
   }
   return head("Marketing","Calendário de conteúdo","O que vai ao ar em cada dia, em que situação está e quem está junto.",'<button class="btn" data-act="gradeMes">Preencher grade do mês</button><button class="btn pri" data-act="novoConteudo">Novo conteúdo</button>')
    +stateMsg()+exemploBanner()
@@ -1227,16 +1314,18 @@ function vInfluenciadores(){
         +'<select data-act="etapaInf" data-id="'+esc(i.id)+'" aria-label="Mudar etapa">'+INF_ETAPAS.map(([ek,el])=>'<option value="'+ek+'"'+(ek===(i.etapa||"prospeccao")?" selected":"")+'>'+el+'</option>').join("")+'</select></div>'
         +'<button class="btn sm" data-act="editarInf" data-id="'+esc(i.id)+'">Abrir</button></div>'}).join("")+'</div>'}).join("")+'</div>';
   }else if(modo==="lista"){
-    const rows=inf.slice().sort((a,b)=>N(b.seguidores)-N(a.seguidores));
-    corpo=rows.length?'<div class="tablewrap"><table><thead><tr><th>Nome</th><th>Rede</th><th>Nicho</th><th class="r">Seguidores</th><th class="r">Engaj.</th><th class="r">Cachê ref.</th><th>Etapa</th><th></th></tr></thead><tbody>'
-      +rows.map(i=>'<tr><td><b>'+esc(i.nome)+'</b><div class="faint">'+esc([i.perfil,i.cidade].filter(Boolean).join(" · "))+'</div></td><td>'+esc(i.plataforma||"—")+'</td><td>'+esc(i.nicho||"—")+'</td><td class="r">'+fmtSeg(i.seguidores)+'</td><td class="r">'+(N(i.engajamento)?pct(N(i.engajamento)/100):"—")+'</td><td class="r">'+(N(i.cache)?brl(i.cache):"—")+'</td><td>'+esc((INF_ETAPAS.find(e=>e[0]===(i.etapa||"prospeccao"))||["",""])[1])+'</td><td class="r"><button class="btn sm" data-act="editarInf" data-id="'+esc(i.id)+'">Abrir</button></td></tr>').join("")+'</tbody></table></div>'
-      :'<div class="empty">Nenhum influenciador cadastrado.</div>';
+    const st=S.infSt||"todos",cnt=k=>inf.filter(i=>k==="todos"||(i.etapa||"prospeccao")===k).length;
+    const rows=inf.filter(i=>st==="todos"||(i.etapa||"prospeccao")===st).sort((a,b)=>N(b.seguidores)-N(a.seguidores));
+    corpo='<div class="ltb">'+filtroBox("Pesquise por nome, @, nicho ou cidade")+'</div>'+stabs([["todos","Todos"],...INF_ETAPAS],st,"infSt",cnt,k=>({prospeccao:"#8A9BA5",contato:"#3B5BA9",negociacao:"#B7791F",ativo:"#1E7A4E",encerrado:"#61706E"})[k])+(rows.length?'<div class="tablewrap"><table><thead><tr><th>Nome</th><th>Rede</th><th>Nicho</th><th class="r">Seguidores</th><th class="r">Engaj.</th><th class="r">Cachê ref.</th><th>Etapa</th><th></th></tr></thead><tbody>'
+      +rows.map(i=>'<tr data-busca="'+esc(chaveNome([i.nome,i.perfil,i.nicho,i.cidade,i.plataforma].join(" ")))+'"><td><b>'+esc(i.nome)+'</b><div class="faint">'+esc([i.perfil,i.cidade].filter(Boolean).join(" · "))+'</div></td><td>'+esc(i.plataforma||"—")+'</td><td>'+esc(i.nicho||"—")+'</td><td class="r">'+fmtSeg(i.seguidores)+'</td><td class="r">'+(N(i.engajamento)?pct(N(i.engajamento)/100):"—")+'</td><td class="r">'+(N(i.cache)?brl(i.cache):"—")+'</td><td>'+esc((INF_ETAPAS.find(e=>e[0]===(i.etapa||"prospeccao"))||["",""])[1])+'</td><td class="r"><button class="btn sm" data-act="editarInf" data-id="'+esc(i.id)+'">Abrir</button></td></tr>').join("")+'</tbody></table></div>'
+      :'<div class="empty">Nenhum influenciador nesta etapa.</div>');
   }else{
-    const rows=pc.slice().sort((a,b)=>String(b.dataPublicacao||"").localeCompare(String(a.dataPublicacao||"")));
-    corpo=rows.length?'<div class="tablewrap"><table><thead><tr><th>Parceria</th><th>Publicação</th><th>Situação</th><th class="r">Cachê</th><th class="r">Cliques</th><th class="r">Vendas</th><th class="r">Retorno</th><th></th></tr></thead><tbody>'
+    const st=S.pcSt||"todos",cnt=k=>pc.filter(p=>k==="todos"||p.status===k).length;
+    const rows=pc.filter(p=>st==="todos"||p.status===st).sort((a,b)=>String(b.dataPublicacao||"").localeCompare(String(a.dataPublicacao||"")));
+    corpo='<div class="ltb">'+filtroBox("Pesquise por criador, campanha ou cupom")+'</div>'+stabs([["todos","Todos"],...PARC_STATUS],st,"pcSt",cnt,k=>({proposta:"#8A9BA5",aprovado:"#3B5BA9",producao:"#B7791F",publicado:"#278787",pago:"#1E7A4E",cancelado:"#B4382B"})[k])+(rows.length?'<div class="tablewrap"><table><thead><tr><th>Parceria</th><th>Publicação</th><th>Situação</th><th class="r">Cachê</th><th class="r">Cliques</th><th class="r">Vendas</th><th class="r">Retorno</th><th></th></tr></thead><tbody>'
       +rows.map(p=>{const i=infDe(p.influenciadorId)||{};const r=N(p.cache)?N(p.receita)/N(p.cache):0;
-        return '<tr><td><b>'+esc(i.nome||"—")+'</b><div class="faint">'+esc([p.campanha,p.cupom&&("cupom "+p.cupom)].filter(Boolean).join(" · "))+'</div><div class="faint num" style="font-size:.7rem">'+esc(utmInf(p))+'</div></td><td>'+esc(p.dataPublicacao?dtFull(p.dataPublicacao):"—")+'</td><td><span class="chip '+(p.status==="cancelado"?"bad":["publicado","pago"].includes(p.status)?"good":"neutral")+'">'+esc((PARC_STATUS.find(s=>s[0]===p.status)||["",p.status])[1])+'</span></td><td class="r">'+brl(p.cache)+'</td><td class="r">'+int(p.cliques)+'</td><td class="r">'+int(p.vendas)+(N(p.receita)?'<div class="faint">'+brl(p.receita)+'</div>':"")+'</td><td class="r">'+(N(p.receita)&&N(p.cache)?'<span class="chip '+(r>=3?"good":r>=1?"mid":"bad")+'">'+r.toLocaleString("pt-BR",{maximumFractionDigits:1})+'x</span>':"—")+'</td><td class="r"><button class="btn sm" data-act="editarParc" data-id="'+esc(p.id)+'">Abrir</button></td></tr>'}).join("")+'</tbody></table></div>'
-      :'<div class="empty">Nenhuma parceria ainda. Cadastre o influenciador e depois a parceria.</div>';
+        return '<tr data-busca="'+esc(chaveNome([i.nome,i.perfil,p.campanha,p.cupom].filter(Boolean).join(" ")))+'"><td><b>'+esc(i.nome||"—")+'</b><div class="faint">'+esc([p.campanha,p.cupom&&("cupom "+p.cupom)].filter(Boolean).join(" · "))+'</div><div class="faint num" style="font-size:.7rem">'+esc(utmInf(p))+'</div></td><td>'+esc(p.dataPublicacao?dtFull(p.dataPublicacao):"—")+'</td><td><span class="chip '+(p.status==="cancelado"?"bad":["publicado","pago"].includes(p.status)?"good":"neutral")+'">'+esc((PARC_STATUS.find(s=>s[0]===p.status)||["",p.status])[1])+'</span></td><td class="r">'+brl(p.cache)+'</td><td class="r">'+int(p.cliques)+'</td><td class="r">'+int(p.vendas)+(N(p.receita)?'<div class="faint">'+brl(p.receita)+'</div>':"")+'</td><td class="r">'+(N(p.receita)&&N(p.cache)?'<span class="chip '+(r>=3?"good":r>=1?"mid":"bad")+'">'+r.toLocaleString("pt-BR",{maximumFractionDigits:1})+'x</span>':"—")+'</td><td class="r"><button class="btn sm" data-act="editarParc" data-id="'+esc(p.id)+'">Abrir</button></td></tr>'}).join("")+'</tbody></table></div>'
+      :'<div class="empty">Nenhuma parceria nesta situação.</div>');
   }
   return head("Marketing","Influenciadores","Quem prospectar, o que foi combinado e quanto cada parceria trouxe.",'<button class="btn" data-act="novaParc">Nova parceria</button><button class="btn pri" data-act="novoInf">Novo influenciador</button>')
    +stateMsg()+exemploBanner()
@@ -1344,7 +1433,7 @@ function seedClientes(data){
 
 let raf=0;function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
   const v=curView();const fn={inicio:vInicio,marketing:vMarketing,instagram:vInstagram,calendario:vCalendario,influenciadores:vInfluenciadores,leads:vLeads,emails:vEmails,vendas:vVendas,produtos:vProdutos,pedidos:vPedidos,clientes:vClientes,catalogo:vCatalogo,notas:vNotas,conferencia:vConferencia,estoque:vEstoque,conexoes:vConexoes,equipe:vEquipe}[v];
-  const bv=(document.getElementById("bip")||{}).value||"";main.innerHTML=fn();const nb=document.getElementById("bip");if(nb&&bv)nb.value=bv;focoBip();renderNav();renderTop();const fo=main.querySelector(".funil.on");if(fo&&fo.parentNode.scrollWidth>fo.parentNode.clientWidth)fo.parentNode.scrollLeft=fo.offsetLeft-fo.parentNode.offsetLeft-4;})}
+  const bv=(document.getElementById("bip")||{}).value||"";const fvo=main.querySelector(".filtro"),fv=fvo&&main.dataset.v===v?fvo.value:"";main.innerHTML=fn();main.dataset.v=v;const fvn=main.querySelector(".filtro");if(fvn&&fv){fvn.value=fv;fvn.dispatchEvent(new Event("input",{bubbles:true}))}const nb=document.getElementById("bip");if(nb&&bv)nb.value=bv;focoBip();renderNav();renderTop();const fo=main.querySelector(".funil.on");if(fo&&fo.parentNode.scrollWidth>fo.parentNode.clientWidth)fo.parentNode.scrollLeft=fo.offsetLeft-fo.parentNode.offsetLeft-4;})}
 
 /* ---------- formulários ---------- */
 const dlg=document.getElementById("dlg"),dlgForm=document.getElementById("dlgForm");
@@ -1458,7 +1547,15 @@ main.addEventListener("click",e=>{
   const envFields=[{k:"assunto",l:"Assunto do e-mail",req:1},{k:"lista",l:"Para quem (lista)",half:1},{k:"status",l:"Situação",opts:["Rascunho","Agendado","Enviado"],half:1},{k:"enviadoEm",l:"Data do envio",t:"date",half:1},{k:"enviados",l:"Contatos na lista",t:"number",half:1},{k:"entregues",l:"Entregues",t:"number",half:1},{k:"aberturas",l:"Abriram",t:"number",half:1},{k:"cliques",l:"Clicaram",t:"number",half:1},{k:"descadastros",l:"Pediram para sair",t:"number",half:1},{k:"vendas",l:"Vendas geradas",t:"number",half:1},{k:"valorVendas",l:"Valor das vendas (R$)",t:"number",half:1}];
   if(a==="novoEnvio")openForm("Novo envio",envFields,{status:"Rascunho"},d=>add("envios",d));
   if(a==="editarEnvio"){const x=S.envios.find(y=>y.id===id);if(!x)return;openForm("Resultado do envio",envFields,Object.assign({},x,{enviadoEm:dIn(x.enviadoEm)}),d=>upd("envios",id,d))}
-  if(a==="calModo"){S.calModo=b.dataset.v;render();return}
+  if(a==="calModo"){S.calModo=b.dataset.v;S.ctSt="todos";S.ctSel=new Set();render();return}
+  if(a==="ctSt"){S.ctSt=b.dataset.v;S.ctSel=new Set();render();return}
+  if(a==="infSt"){S.infSt=b.dataset.v;render();return}
+  if(a==="pcSt"){S.pcSt=b.dataset.v;render();return}
+  if(a==="ctSel"){S.ctSel.has(id)?S.ctSel.delete(id):S.ctSel.add(id);render();return}
+  if(a==="ctSelTodos"){const ids=[...main.querySelectorAll('input[data-act="ctSel"]')].filter(x=>x.closest("tr").style.display!=="none").map(x=>x.dataset.id);const all=ids.every(x=>S.ctSel.has(x));ids.forEach(x=>all?S.ctSel.delete(x):S.ctSel.add(x));render();return}
+  if(a==="ctSelLimpar"){S.ctSel=new Set();render();return}
+  if(a==="ctBulk"){if(!needDb())return;const ids=[...S.ctSel],n=ids.length;Promise.all(ids.map(x=>S.db.collection("conteudos").doc(x).update({status:b.dataset.v}))).then(()=>{S.ctSel=new Set();toast(n+(n>1?" conteúdos atualizados":" conteúdo atualizado"));render()}).catch(()=>toast("Não deu para salvar."));return}
+  if(a==="ctBulkDel"){if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Sim, excluir "+S.ctSel.size;return}if(!needDb())return;const ids=[...S.ctSel];Promise.all(ids.map(x=>S.db.collection("conteudos").doc(x).delete())).then(()=>{S.ctSel=new Set();toast("Excluído");render()}).catch(()=>toast("Não deu para excluir."));return}
   if(a==="calMes"){const v=N(b.dataset.v);if(!v)S.calMes=mesAtual();else{const [y,m]=(S.calMes||mesAtual()).split("-").map(Number);const d=new Date(y,m-1+v,1);S.calMes=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}render();return}
   if(a==="novoConteudo"){novoConteudo();return}
   if(a==="novoConteudoDia"){const w=new Date(b.dataset.v+"T12:00:00").getDay(),r=[2,4].includes(w);novoConteudo({data:b.dataset.v,hora:r?"18:00":"10:00",formato:r?"Reels":"Carrossel"});return}
