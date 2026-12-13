@@ -476,10 +476,12 @@ const IC={
 const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+IC[k]+'</svg>';
 const GRUPOS=[
  ["Principal",[["inicio","Visão geral"]]],
+ ["Vendas",[["leads","Leads do WhatsApp"],["vendas","Orçamentos"],["pedidos","Pedidos de venda"]]],
+ ["Suprimentos",[["estoque","Estoque"]]],
+ ["Expedição",[["conferencia","Separação e conferência"]]],
  ["Marketing",[["marketing","Anúncios"],["instagram","Instagram"],["emails","E-mail marketing"]]],
- ["Comercial",[["leads","Leads do WhatsApp"],["vendas","Cotações"],["produtos","Mais cotados"]]],
- ["Operação",[["pedidos","Pedidos e entregas"],["conferencia","Conferência por bip"],["estoque","Estoque"]]],
- ["Conta",[["conexoes","Integrações"],["equipe","Equipe e acessos"]]]];
+ ["Relatórios",[["produtos","Mais cotados"]]],
+ ["Configurações",[["conexoes","Integrações"],["equipe","Equipe e acessos"]]]];
 const VIEWS=GRUPOS.flatMap(g=>g[1].map(v=>[v[0],v[1],g[0]]));
 const FUNIS=[
  {k:"direta",nome:"Venda direta",curto:"Direta",cor:"#0E7C86",para:"Empresas, escolas particulares, laboratórios e pessoa física",regra:"Responder a lista no mesmo dia e ligar 3 dias depois da cotação.",
@@ -757,7 +759,7 @@ function vVendas(){
      +'<div class="meta"><span class="faint">'+(t==="ganho"?"fechou "+esc(dt(n.fechadoEm)):"mexido "+esc(ago(n.atualizadoEm)))+'</span>'
      +'<select data-act="etapaNeg" data-id="'+esc(n.id)+'" aria-label="Mudar etapa">'+F.etapas.map(([k,l])=>'<option value="'+k+'"'+(k===n.etapa?" selected":"")+'>'+l+'</option>').join("")+'</select></div>'
      +(t==="ganho"&&!temPed?'<button class="btn sm" data-act="abrirPedido" data-id="'+esc(n.id)+'">Abrir pedido</button>':"")+'</div>'};
-  return head("Cotações","Pipelines de venda","Cada tipo de venda tem o seu caminho. Escolha o pipeline, mude a etapa no cartão ou arraste."+(rd?" O que você muda aqui também muda no RD Station.":""),(rd?'<button class="btn" data-act="rdSync">Atualizar do RD</button>':"")+'<button class="btn pri" data-act="novoNegocio">Nova cotação</button>')
+  return head("Orçamentos","Pipelines de venda","Cada tipo de venda tem o seu caminho. Escolha o pipeline, mude a etapa no cartão ou arraste."+(rd?" O que você muda aqui também muda no RD Station.":""),(rd?'<button class="btn" data-act="rdSync">Atualizar do RD</button>':"")+'<button class="btn pri" data-act="novoNegocio">Nova cotação</button>')
    +stateMsg()+exemploBanner()
    +(rd?'<p class="faint" style="margin:-6px 0 14px">'+(rd.erro?'<span class="chip bad">RD Station com problema</span> '+esc(rd.erro):'<span class="chip good">Ligado ao RD Station CRM</span> '+(rd.ultimaSync?'atualizado '+esc(ago(rd.ultimaSync))+' · '+int(rd.total)+' negócios':'buscando os negócios…'))+'</p>':"")
    +tabs
@@ -786,7 +788,7 @@ function vPedidos(){
   const ord=k=>FASES.findIndex(f=>f[0]===k);
   const ps=S.pedidos.slice().sort((a,b)=>ord(a.fase)-ord(b.fase)||String(a.previsaoEntrega).localeCompare(String(b.previsaoEntrega)));
   const cont=k=>S.pedidos.filter(p=>p.fase===k).length;
-  return head("Pedidos e entregas","Pedidos em andamento","Do pagamento até a entrega. Itens em estoque saem em 1 a 2 dias úteis: avance a etapa quando ela terminar.",'<button class="btn pri" data-act="novoPedido">Novo pedido</button>')
+  return head("Pedidos de venda","Pedidos em andamento","Do pagamento até a entrega. Itens em estoque saem em 1 a 2 dias úteis: avance a etapa quando ela terminar.",'<button class="btn pri" data-act="novoPedido">Novo pedido</button>')
    +stateMsg()+exemploBanner()
    +'<div class="kpis">'+kpi("Aguardando pagamento",int(cont("pagamento")),"pedidos")+kpi("Em separação",int(cont("separacao")),"pedidos")+kpi("Nota emitida",int(cont("faturado")),"prontos para sair")+kpi("Em trânsito",int(cont("transito")),"com rastreio")+kpi("Entregues",int(cont("entregue")),"no total","accent")+'</div>'
    +(ps.length?ps.map(p=>{const i=ord(p.fase);
@@ -918,7 +920,7 @@ function vConferencia(){
   if(!p){S.confPed=null;
     const fila=S.pedidos.filter(x=>(x.fase==="separacao"||x.fase==="pagamento")&&!x.conferidoEm).sort((a,b)=>(a.fase==="separacao"?0:1)-(b.fase==="separacao"?0:1)||String(a.criadoEm).localeCompare(String(b.criadoEm)));
     const semNf=S.pedidos.filter(x=>x.conferidoEm&&!x.chaveNfe&&!x.nf);
-    return head("Operação","Conferência por bip","Abra o pedido, bipe cada item que vai na caixa e o painel avisa na hora se algo está errado ou faltando. No fim, bipe o DANFE para ligar a nota ao pedido.","")
+    return head("Expedição","Separação e conferência","Abra o pedido, bipe cada item que vai na caixa e o painel avisa na hora se algo está errado ou faltando. No fim, bipe o DANFE para ligar a nota ao pedido.","")
      +stateMsg()+exemploBanner()
      +'<div class="kpis">'+kpi("Para conferir",int(fila.length),"pedidos")+kpi("Conferidos sem nota",int(semNf.length),"falta bipar o DANFE")+kpi("Abaixo do mínimo",int(S.produtos.filter(x=>N(x.estoque)<N(x.minimo)).length),"produtos","accent")+'</div>'
      +'<section class="panel"><div class="panel-h"><h2>Pedidos para conferir</h2></div>'
@@ -931,7 +933,7 @@ function vConferencia(){
     const st=livre?["good","Bipado"]:b===q?["good","Completo"]:b>0?["mid","Faltam "+(q-b)]:["neutral","Falta bipar"];
     return '<tr><td><b>'+esc(pr.nome)+'</b>'+(pr.local?'<div class="faint">'+esc(pr.local)+'</div>':"")+'</td><td class="num">'+esc(pr.codigoBarras||pr.sku||"—")+'</td><td class="r">'+int(livre?b:q)+'</td><td class="r"><b>'+int(b)+'</b></td><td><span class="chip '+st[0]+'">'+esc(st[1])+'</span></td></tr>'}).join("");
   const feito=!!p.conferidoEm;
-  return head("Conferência por bip",p.cliente,(p.itens||"")+(p.valor?" · "+brl(p.valor):""),'<button class="btn" data-act="sairConf">Voltar à lista</button>')
+  return head("Separação e conferência",p.cliente,(p.itens||"")+(p.valor?" · "+brl(p.valor):""),'<button class="btn" data-act="sairConf">Voltar à lista</button>')
    +bipBox(feito?(p.chaveNfe?"Pedido conferido e com nota ligada":"Bipe o código de barras do DANFE (a chave de 44 números)"):"Bipe cada item que vai na caixa")
    +(feito?'<section class="panel"><div class="panel-h"><h2>'+(p.chaveNfe?"Nota fiscal "+esc(p.nf)+" ligada":"Conferido "+esc(ago(p.conferidoEm)))+'</h2></div><p class="faint">'+(p.chaveNfe?'Chave <span class="num">'+esc(p.chaveNfe)+'</span>. O pedido já está em “Nota emitida” e pode ser despachado.':'O estoque destes itens já foi baixado. Emita a NF no VHSYS, imprima o DANFE e bipe o código de barras dele aqui.')+'</p></section>':"")
    +'<section class="panel"><div class="panel-h"><h2>'+(livre?"Itens bipados":"Itens do pedido")+'</h2><span class="faint">'+(livre?int(Object.values(cf).reduce((a,b)=>a+N(b),0))+" unidades":int(r.lidos)+" de "+int(r.total)+" unidades"+(r.sobra?" · "+int(r.sobra)+" a mais":""))+'</span></div>'
@@ -944,7 +946,7 @@ function vEstoque(){
   const ps=S.produtos.slice().sort((a,b)=>(N(a.estoque)<N(a.minimo)?0:1)-(N(b.estoque)<N(b.minimo)?0:1)||String(a.nome).localeCompare(String(b.nome)));
   const baixo=ps.filter(x=>N(x.estoque)<N(x.minimo));const movs=S.movimentos.slice().sort((a,b)=>String(b.em).localeCompare(String(a.em))).slice(0,12);
   const hoje=S.movimentos.filter(m=>daysAgo(m.em)<1);
-  return head("Operação","Estoque","Saldo de cada produto, o que está abaixo do mínimo e a entrada de mercadoria por bip.",'<button class="btn pri" data-act="novoProduto">Novo produto</button>')
+  return head("Suprimentos","Estoque","Saldo de cada produto, o que está abaixo do mínimo e a entrada de mercadoria por bip.",'<button class="btn pri" data-act="novoProduto">Novo produto</button>')
    +stateMsg()+exemploBanner()
    +'<div class="kpis">'+kpi("Produtos",int(ps.length),"cadastrados")+kpi("Abaixo do mínimo",int(baixo.length),"comprar")+kpi("Unidades",int(ps.reduce((a,x)=>a+Math.max(0,N(x.estoque)),0)),"em estoque")+kpi("Movimentos hoje",int(hoje.length),"entradas e saídas","accent")+'</div>'
    +'<section class="panel"><div class="panel-h"><h2>Entrada de mercadoria</h2><label class="faint" style="display:flex;align-items:center;gap:8px">Quantidade por leitura <input type="number" min="1" step="1" value="'+esc(S.entradaQtd||1)+'" data-act="entradaQtd" style="width:72px"></label></div>'
