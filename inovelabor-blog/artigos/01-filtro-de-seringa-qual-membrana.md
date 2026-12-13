@@ -6,6 +6,13 @@ termo_principal: filtro de seringa qual membrana
 categoria: Guias de compra
 publicacao: 05/01/2027
 origem: e-mail 03 (04/12/2026)
+autor: Equipe InoveLabor
+produtos:
+  - https://www.inovelabor.com.br/consumiveis/filtro-de-seringa-pes-nao-esteril-diam-25mm-poro-0-22um-caixa-com-100-unidades
+  - https://www.inovelabor.com.br/consumiveis/filtro-de-seringa-nylon-nao-esteril-diam-25mm-poro-0-45um-caixa-com-100-unidades
+  - https://www.inovelabor.com.br/consumiveis/filtro-de-seringa-mce-nao-esteril-diametro-25mm-poro-0-45um-caixa-com-100-unidades
+  - https://www.inovelabor.com.br/consumiveis/filtro-para-seringa-ptfe-nao-esteril-caixa-com-100-unidades
+  - https://www.inovelabor.com.br/equipamentos/bomba-de-vacuo-tipo-membrana-vac26-bi
 ---
 
 # Nylon, PES, MCE ou PTFE: qual filtro de seringa usar

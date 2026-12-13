@@ -6,6 +6,14 @@ termo_principal: como calibrar phmetro
 categoria: Como fazer
 publicacao: 12/01/2027
 origem: e-mail 02 (03/12/2026)
+autor: Equipe InoveLabor
+produtos:
+  - https://www.inovelabor.com.br/equipamentos/phmetro-de-bancada-0-14-com-atc-k39-phb
+  - https://www.inovelabor.com.br/equipamentos/phmetro-de-bolso-com-compensacao-automatica-de-temperatura-k39-0014pa
+  - https://www.inovelabor.com.br/reagentes-e-meios-de-cultura/solucao-tampao-buffer-ph-7-00-500ml-dinamica
+  - https://www.inovelabor.com.br/reagentes-e-meios-de-cultura/solucao-tampao-buffer-ph-4-00-500ml-dinamica
+  - https://www.inovelabor.com.br/reagentes-e-meios-de-cultura/solucao-tampao-buffer-ph-10-00-500ml-dinamica
+  - https://www.inovelabor.com.br/equipamentos/eletrodo-de-vidro-ph-combinado-universal-com-conexao-bnc-sc09
 ---
 
 # Como calibrar o pHmetro: 2 ou 3 pontos?

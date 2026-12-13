@@ -40,27 +40,30 @@
     <p class="etiqueta">Blog InoveLabor</p>
     <h1>Guias práticos para quem trabalha no laboratório</h1>
     <p class="sub">Como escolher, usar e cuidar de vidrarias, equipamentos e reagentes. Respostas diretas, com o produto certo ao lado.</p>
-    <ul class="categorias" aria-label="Categorias"><li><span>Guias de compra</span> <b>2</b></li><li><span>Como fazer</span> <b>1</b></li></ul>
+    <ul class="categorias" aria-label="Categorias"><li><button type="button" data-filtro="" aria-pressed="true">Todos <b>3</b></button></li><li><button type="button" data-filtro="guias-de-compra" aria-pressed="false">Guias de compra <b>2</b></button></li><li><button type="button" data-filtro="como-fazer" aria-pressed="false">Como fazer <b>1</b></button></li></ul>
   </div>
 </section>
 <section class="wrap lista">
-  <article class="cartao destaque">
+  <article class="cartao destaque" data-cat="guias-de-compra">
     <a href="ponteira-com-filtro/">
+      <img src="assets/produtos/ponteira-20-200ul-com-filtro-esteril-pacote-com-1000-unidades.webp" alt="" width="260" height="260">
       <p class="tag">Guias de compra</p>
       <h2>Ponteira com filtro ou sem filtro: quando usar cada uma</h2>
       <p>Entenda quando a ponteira com filtro é necessária (PCR, RNA, amostras voláteis ou infecciosas) e quando a ponteira comum resolve, com economia.</p>
       <p class="meta"><time datetime="2027-01-19">19 de janeiro de 2027</time> · 2 min de leitura</p>
     </a>
   </article>
-  <div class="grade"><article class="cartao">
+  <div class="grade"><article class="cartao" data-cat="como-fazer">
   <a href="como-calibrar-phmetro/">
+    <img src="assets/produtos/phmetro-de-bancada-0-14-com-atc-k39-phb.webp" alt="" width="120" height="120" loading="lazy">
     <p class="tag">Como fazer</p>
     <h3>Como calibrar o pHmetro: 2 ou 3 pontos?</h3>
     <p>Passo a passo para calibrar o pHmetro com tampões pH 4, 7 e 10, quando usar 2 ou 3 pontos e como saber se o eletrodo está bom pela inclinação.</p>
     <p class="meta"><time datetime="2027-01-12">12 de janeiro de 2027</time> · 3 min de leitura</p>
   </a>
-</article><article class="cartao">
+</article><article class="cartao" data-cat="guias-de-compra">
   <a href="filtro-de-seringa-qual-membrana/">
+    <img src="assets/produtos/filtro-de-seringa-pes-nao-esteril-diam-25mm-poro-0-22um-caixa-com-100-unidades.webp" alt="" width="120" height="120" loading="lazy">
     <p class="tag">Guias de compra</p>
     <h3>Nylon, PES, MCE ou PTFE: qual filtro de seringa usar</h3>
     <p>Veja qual membrana de filtro de seringa usar para cada amostra: Nylon, PES, MCE ou PTFE, poro 0,22 ou 0,45 µm e diâmetro de 13 ou 25 mm.</p>
@@ -68,6 +71,15 @@
   </a>
 </article></div>
 </section>
+<script>
+document.querySelectorAll('[data-filtro]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var f = b.dataset.filtro;
+    document.querySelectorAll('[data-filtro]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    document.querySelectorAll('.lista .cartao').forEach(function (c) { c.hidden = f && c.dataset.cat !== f; });
+  });
+});
+</script>
 </main>
 <footer class="rodape">
   <div class="wrap rodape-grid">

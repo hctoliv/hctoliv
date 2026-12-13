@@ -6,6 +6,13 @@ termo_principal: ponteira com filtro
 categoria: Guias de compra
 publicacao: 19/01/2027
 origem: e-mail 06 (07/12/2026)
+autor: Equipe InoveLabor
+produtos:
+  - https://www.inovelabor.com.br/plasticos/ponteira-20-200ul-com-filtro-esteril-pacote-com-1000-unidades
+  - https://www.inovelabor.com.br/plasticos/ponteira-100-1000ul-com-filtro-esteril-pacote-com-1000-unidades
+  - https://www.inovelabor.com.br/consumiveis/ponteira-0-1-10ul-com-filtro-esteril-pacote-com-1000-unidades
+  - https://www.inovelabor.com.br/plasticos/ponteira-tipo-gilson-universal-amarela-200ul-1000-unpct
+  - https://www.inovelabor.com.br/equipamentos/micropipeta-monocanal-basic
 ---
 
 # Ponteira com filtro ou sem filtro: quando usar cada uma
