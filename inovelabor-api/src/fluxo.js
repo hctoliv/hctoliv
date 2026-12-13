@@ -91,9 +91,9 @@ async function pedidoTray(idTray) {
     const painel = (process.env.PAINEL_URL || "").replace(/\/$/, "");
     // 1) equipe
     const txt = msg.pedidoNovo({ ...dados, link: painel ? `${painel}/#pedidos` : "" });
-    for (const n of zap.numeros()) fila.pôr("whatsapp", { numero: n, texto: txt }, `aviso-pedido-${o.id}-${n}`);
+    for (const n of zap.numeros()) fila.pôr("whatsapp", { numero: n, texto: txt, marcar: { pedidoId: id, campo: "avisoEquipeEm" } }, `aviso-pedido-${o.id}-${n}`);
     // 2) cliente: confirmação do pedido
-    paraCliente(dados, msg.pedidoConfirmado(dados), `cliente-confirma-${o.id}`);
+    paraCliente({ ...dados, id }, msg.pedidoConfirmado(dados), `cliente-confirma-${o.id}`, "msgConfirmacaoEm");
     // 3) comprador: itens sem estoque
     const faltas = itensDetalhe.filter(i => i.falta);
     if (faltas.length) {
@@ -105,20 +105,21 @@ async function pedidoTray(idTray) {
 
 // aviso de envio com rastreio, para o CLIENTE.
 // AVISO_CLIENTE=1 manda ao cliente; =teste manda o mesmo texto só para a equipe; outro valor: desligado.
-function paraCliente(p, txt, chave) {
+function paraCliente(p, txt, chave, campo) {
+  const marcar = campo && p.id ? { pedidoId: p.id, campo } : undefined;
   const modo = process.env.AVISO_CLIENTE;
   if (modo === "teste") {
-    for (const n of zap.numeros()) fila.pôr("whatsapp", { numero: n, texto: "(TESTE: o cliente receberia)\n\n" + txt }, `teste-${chave}-${n}`);
+    for (const n of zap.numeros()) fila.pôr("whatsapp", { numero: n, texto: "(TESTE: o cliente receberia)\n\n" + txt, marcar }, `teste-${chave}-${n}`);
     return;
   }
   if (modo !== "1") return;
   const tel = String(p.telefone || "").replace(/\D/g, "");
   if (tel.length < 10) return;
   const numCli = tel.startsWith("55") && tel.length >= 12 ? tel : "55" + tel;
-  fila.pôr("whatsapp", { numero: numCli, texto: txt, instancia: process.env.EVOLUTION_INSTANCE_CLIENTE || undefined }, chave);
+  fila.pôr("whatsapp", { numero: numCli, texto: txt, instancia: process.env.EVOLUTION_INSTANCE_CLIENTE || undefined, marcar }, chave);
 }
 function avisoEnvio(p) {
-  paraCliente(p, msg.pedidoEnviado(p), `cliente-envio-${p.id}`);
+  paraCliente(p, msg.pedidoEnviado(p), `cliente-envio-${p.id}`, "msgRastreioEm");
 }
 
 // chamado pelo servidor quando o painel grava algo
@@ -135,7 +136,10 @@ function depoisDeGravar(col, doc, antes) {
 
 const tarefas = {
   async tray_evento(d) { if (/order/i.test(d.scope_name || "") && d.scope_id) await pedidoTray(d.scope_id); },
-  async whatsapp(d) { await zap.enviar(d.numero, d.texto, d.instancia); },
+  async whatsapp(d) {
+    await zap.enviar(d.numero, d.texto, d.instancia);
+    if (d.marcar && docs.um("pedidos", d.marcar.pedidoId)) docs.mesclar("pedidos", d.marcar.pedidoId, { [d.marcar.campo]: agora() });
+  },
   async estoque_tray(d) {
     const p = docs.um("produtos", d.produtoId); if (!p || !tray.ligado()) return;
     const qtd = Math.max(0, Math.floor(Number(p.estoque) || 0));
