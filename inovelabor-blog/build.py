@@ -37,6 +37,14 @@ def data_br(d):
     return f"{d.day} de {MESES[d.month - 1]} de {d.year}"
 
 
+PRODUTOS = json.loads((AQUI / "produtos.json").read_text(encoding="utf-8"))
+SITE_ORIGEM = AQUI.parent / "docs" / "inovelabor-site"
+
+
+def utm(url, campanha, meio="artigo"):
+    return f"{url}?utm_source=blog&amp;utm_medium={meio}&amp;utm_campaign={campanha}"
+
+
 def ler_artigos():
     artigos = []
     for f in sorted((AQUI / "artigos").glob("*.md")):
@@ -56,7 +64,12 @@ def ler_artigos():
             for q, a in re.findall(r"\*\*(.+?\?)\*\*\s+(.+)", trecho):
                 faq.append((q.strip(), re.sub(r"\[(.+?)\]\(.+?\)", r"\1", a.strip())))
         palavras = len(re.findall(r"\w+", corpo))
-        artigos.append(dict(meta=meta, titulo=titulo, corpo=corpo, slug=slug, data=d, faq=faq,
+        prods = [PRODUTOS[u] for u in meta.get("produtos", []) if u in PRODUTOS]
+        faltando = [u for u in meta.get("produtos", []) if u not in PRODUTOS]
+        if faltando:
+            print("AVISO: produtos fora do catálogo:", faltando)
+        capa = ("assets/" + prods[0]["imagem"].split("assets/", 1)[1]) if prods else None
+        artigos.append(dict(meta=meta, titulo=titulo, corpo=corpo, slug=slug, data=d, faq=faq, prods=prods, capa=capa,
                             minutos=max(2, round(palavras / 200)), resumo=meta["descricao"]))
     artigos.sort(key=lambda a: a["data"], reverse=True)
     return artigos
@@ -75,6 +88,26 @@ def md_html(corpo):
     return h
 
 
+def cartoes_produtos(prods, campanha):
+    itens = "".join(
+        f'<li><a href="{utm(p["url"], campanha)}" target="_blank" rel="noopener">'
+        f'<img src="../assets/{p["imagem"].split("assets/", 1)[1]}" alt="" width="160" height="160" loading="lazy">'
+        f'<span class="marca">{html.escape(p.get("marca") or "InoveLabor")}</span>'
+        f'<span class="nome">{html.escape(p["nome"])}</span><span class="ver">Ver na loja →</span></a></li>'
+        for p in prods)
+    return f'<ul class="vitrine">{itens}</ul>'
+
+
+def sumario(h):
+    itens = re.findall(r'<h2 id="([^"]+)">(.+?)</h2>', h)
+    itens = [(i, t) for i, t in itens if "Produtos usados" not in t]
+    if len(itens) < 3:
+        return h
+    lis = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in itens)
+    caixa = f'<nav class="sumario" aria-label="Neste guia"><p>Neste guia</p><ol>{lis}</ol></nav>'
+    return h.replace('<h2 id=', caixa + '<h2 id=', 1)
+
+
 def ids_titulos(h):
     vistos = set()
     def troca(m):
@@ -89,7 +122,7 @@ def ids_titulos(h):
 ICONE_WHATS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M8.8 8.5c.3 2.6 2.1 4.5 4.6 5.4l1.3-1.3 2 1-.4 1.6c-3.8.2-7.6-3.4-7.6-7.3l1.6-.4 1 2z"/></svg>'
 
 
-def pagina(titulo, descricao, canonical, corpo, raiz, jsonld, tipo="website"):
+def pagina(titulo, descricao, canonical, corpo, raiz, jsonld, tipo="website", imagem=None):
     blocos_ld = "\n".join(
         f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in jsonld)
     return f"""<!DOCTYPE html>
@@ -106,7 +139,7 @@ def pagina(titulo, descricao, canonical, corpo, raiz, jsonld, tipo="website"):
 <meta property="og:url" content="{canonical}">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Blog InoveLabor">
-<meta property="og:image" content="{DOMINIO}/assets/logo.png">
+<meta property="og:image" content="{imagem or DOMINIO + "/assets/logo.png"}">
 <meta name="theme-color" content="#003F3C">
 <link rel="icon" href="{raiz}assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="{raiz}assets/apple-touch-icon.png">
@@ -156,8 +189,10 @@ def pagina(titulo, descricao, canonical, corpo, raiz, jsonld, tipo="website"):
 
 
 def cartao(a, raiz):
-    return f"""<article class="cartao">
+    img = f'<img src="{raiz}{a["capa"]}" alt="" width="120" height="120" loading="lazy">' if a["capa"] else ""
+    return f"""<article class="cartao" data-cat="{slugify(a['meta']['categoria'])}">
   <a href="{raiz}{a['slug']}/">
+    {img}
     <p class="tag">{html.escape(a['meta']['categoria'])}</p>
     <h3>{html.escape(a['titulo'])}</h3>
     <p>{html.escape(a['resumo'])}</p>
@@ -172,6 +207,11 @@ def gerar():
         shutil.rmtree(SAIDA)
     shutil.copytree(AQUI / "static", SAIDA)
     (SAIDA / ".nojekyll").write_text("")
+    (SAIDA / "assets" / "produtos").mkdir(parents=True, exist_ok=True)
+    for a in artigos:
+        for p in a["prods"]:
+            rel = p["imagem"]
+            shutil.copy(SITE_ORIGEM / rel, SAIDA / "assets" / "produtos" / Path(rel).name)
     (SAIDA / "CNAME").write_text("blog.inovelabor.com.br\n")
 
     org = {"@type": "Organization", "name": "InoveLabor", "url": LOJA,
@@ -181,18 +221,26 @@ def gerar():
 
     for a in artigos:
         url = f"{DOMINIO}/{a['slug']}/"
-        corpo_html = ids_titulos(md_html(a["corpo"]))
+        corpo_html = sumario(ids_titulos(md_html(a["corpo"])))
+        if a["prods"]:
+            corpo_html = re.sub(r'(<aside class="produtos"><h2[^>]*>.*?</h2>)<ul>.*?</ul>',
+                                lambda m: m.group(1) + cartoes_produtos(a["prods"], a["slug"]), corpo_html, flags=re.S)
         outros = [o for o in artigos if o is not a][:3]
         relacionados = ""
         if outros:
             relacionados = ('<section class="wrap relacionados"><h2>Leia também</h2><div class="grade">'
                             + "".join(cartao(o, "../") for o in outros) + "</div></section>")
         conteudo = f"""<article class="artigo">
-  <header class="wrap artigo-topo">
-    <nav class="trilha" aria-label="Você está em"><a href="../">Blog</a> <span>/</span> {html.escape(a['meta']['categoria'])}</nav>
-    <p class="tag">{html.escape(a['meta']['categoria'])}</p>
-    <h1>{html.escape(a['titulo'])}</h1>
-    <p class="meta">Por InoveLabor · <time datetime="{a['data'].isoformat()}">{data_br(a['data'])}</time> · {a['minutos']} min de leitura</p>
+  <header class="artigo-capa">
+    <div class="wrap artigo-topo">
+      <div>
+        <nav class="trilha" aria-label="Você está em"><a href="../">Blog</a> <span>/</span> {html.escape(a['meta']['categoria'])}</nav>
+        <p class="tag">{html.escape(a['meta']['categoria'])}</p>
+        <h1>{html.escape(a['titulo'])}</h1>
+        <p class="meta">Por {html.escape(a['meta'].get('autor', 'Equipe InoveLabor'))} · <time datetime="{a['data'].isoformat()}">{data_br(a['data'])}</time> · {a['minutos']} min de leitura</p>
+      </div>
+      {f'<img class="capa-img" src="../{a["capa"]}" alt="" width="320" height="320">' if a["capa"] else ''}
+    </div>
   </header>
   <div class="wrap texto">
 {corpo_html}
@@ -210,7 +258,7 @@ def gerar():
              "description": a["resumo"], "datePublished": a["data"].isoformat(),
              "dateModified": a["data"].isoformat(), "inLanguage": "pt-BR",
              "mainEntityOfPage": url, "author": {"@type": "Organization", "name": "InoveLabor", "url": LOJA},
-             "publisher": org, "image": f"{DOMINIO}/assets/logo.png",
+             "publisher": org, "image": f"{DOMINIO}/{a['capa']}" if a["capa"] else f"{DOMINIO}/assets/logo.png",
              "keywords": a["meta"]["termo_principal"], "articleSection": a["meta"]["categoria"]},
             {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "Blog", "item": f"{DOMINIO}/"},
@@ -223,10 +271,12 @@ def gerar():
         pasta = SAIDA / a["slug"]
         pasta.mkdir(parents=True)
         (pasta / "index.html").write_text(
-            pagina(a["meta"]["titulo_seo"], a["resumo"], url, conteudo, "../", ld, "article"), encoding="utf-8")
+            pagina(a["meta"]["titulo_seo"], a["resumo"], url, conteudo, "../", ld, "article",
+                   f"{DOMINIO}/{a['capa']}" if a["capa"] else None), encoding="utf-8")
 
-    filtros = "".join(f'<li><span>{html.escape(c)}</span> <b>{sum(1 for a in artigos if a["meta"]["categoria"] == c)}</b></li>'
-                      for c in CATEGORIAS if any(a["meta"]["categoria"] == c for a in artigos))
+    filtros = '<li><button type="button" data-filtro="" aria-pressed="true">Todos <b>' + str(len(artigos)) + '</b></button></li>' + "".join(
+        f'<li><button type="button" data-filtro="{slugify(c)}" aria-pressed="false">{html.escape(c)} <b>{sum(1 for a in artigos if a["meta"]["categoria"] == c)}</b></button></li>'
+        for c in CATEGORIAS if any(a["meta"]["categoria"] == c for a in artigos))
     destaque, resto = artigos[0], artigos[1:]
     home = f"""<section class="capa">
   <div class="wrap">
@@ -237,8 +287,9 @@ def gerar():
   </div>
 </section>
 <section class="wrap lista">
-  <article class="cartao destaque">
+  <article class="cartao destaque" data-cat="{slugify(destaque['meta']['categoria'])}">
     <a href="{destaque['slug']}/">
+      {f'<img src="{destaque["capa"]}" alt="" width="260" height="260">' if destaque["capa"] else ''}
       <p class="tag">{html.escape(destaque['meta']['categoria'])}</p>
       <h2>{html.escape(destaque['titulo'])}</h2>
       <p>{html.escape(destaque['resumo'])}</p>
@@ -246,7 +297,16 @@ def gerar():
     </a>
   </article>
   <div class="grade">{''.join(cartao(a, '') for a in resto)}</div>
-</section>"""
+</section>
+<script>
+document.querySelectorAll('[data-filtro]').forEach(function (b) {{
+  b.addEventListener('click', function () {{
+    var f = b.dataset.filtro;
+    document.querySelectorAll('[data-filtro]').forEach(function (x) {{ x.setAttribute('aria-pressed', x === b); }});
+    document.querySelectorAll('.lista .cartao').forEach(function (c) {{ c.hidden = f && c.dataset.cat !== f; }});
+  }});
+}});
+</script>"""
     ld_home = [{"@context": "https://schema.org", "@type": "Blog", "name": "Blog InoveLabor",
                 "url": f"{DOMINIO}/", "inLanguage": "pt-BR", "publisher": org,
                 "blogPost": [{"@type": "BlogPosting", "headline": a["titulo"], "url": f"{DOMINIO}/{a['slug']}/",
