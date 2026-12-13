@@ -84,20 +84,45 @@ async function pedidoTray(idTray) {
   }
 }
 
+function linkRastreio(cod) {
+  return /^[A-Z]{2}\d{9}[A-Z]{2}$/i.test(cod || "") ? `https://rastreamento.correios.com.br/app/index.php?objeto=${cod}` : "";
+}
+// aviso de envio: sempre para a equipe; para o cliente só com AVISO_CLIENTE=1
+function avisoEnvio(p) {
+  const num = p.numero ? " #" + p.numero : "";
+  const linhas = [
+    `🚚 *Pedido enviado*${num}`, `Cliente: ${p.cliente || "-"}`,
+    p.transportadora ? `Transportadora: ${p.transportadora}` : "",
+    p.rastreio ? `Rastreio: ${p.rastreio}` : "Rastreio: ainda sem código",
+    linkRastreio(p.rastreio) ? `Acompanhe: ${linkRastreio(p.rastreio)}` : "",
+    p.nf ? `Nota fiscal: ${p.nf}` : "",
+  ].filter(Boolean).join("\n");
+  for (const n of zap.numeros()) fila.pôr("whatsapp", { numero: n, texto: linhas }, `aviso-envio-${p.id}-${n}`);
+  const tel = String(p.telefone || "").replace(/\D/g, "");
+  if (process.env.AVISO_CLIENTE === "1" && tel.length >= 10) {
+    const numCli = tel.startsWith("55") ? tel : "55" + tel;
+    const txt = [`Olá! Seu pedido${num} da InoveLabor foi enviado. 🚚`,
+      p.rastreio ? `Código de rastreio: ${p.rastreio}` : "", linkRastreio(p.rastreio) ? `Acompanhe aqui: ${linkRastreio(p.rastreio)}` : "",
+      "Qualquer dúvida, é só responder esta mensagem."].filter(Boolean).join("\n");
+    fila.pôr("whatsapp", { numero: numCli, texto: txt, instancia: process.env.EVOLUTION_INSTANCE_CLIENTE }, `cliente-envio-${p.id}`);
+  }
+}
+
 // chamado pelo servidor quando o painel grava algo
 function depoisDeGravar(col, doc, antes) {
   if (col === "movimentos" && doc.produtoId && ["entrada", "saida", "ajuste"].includes(doc.tipo)) {
     fila.pôr("estoque_tray", { produtoId: doc.produtoId }, null, 3); // manda o saldo atual (absoluto)
     fila.pôr("estoque_vhsys", { movId: doc.id }, `vhsys-mov-${doc.id}`);
   }
-  if (col === "pedidos" && doc.trayId && doc.fase === "transito" && antes?.fase !== "transito") {
-    fila.pôr("pedido_enviado", { pedidoId: doc.id }, `enviado-${doc.id}`);
+  if (col === "pedidos" && doc.fase === "transito" && antes?.fase !== "transito") {
+    if (doc.trayId) fila.pôr("pedido_enviado", { pedidoId: doc.id }, `enviado-${doc.id}`);
+    if (zap.ligado()) avisoEnvio(doc);
   }
 }
 
 const tarefas = {
   async tray_evento(d) { if (/order/i.test(d.scope_name || "") && d.scope_id) await pedidoTray(d.scope_id); },
-  async whatsapp(d) { await zap.enviar(d.numero, d.texto); },
+  async whatsapp(d) { await zap.enviar(d.numero, d.texto, d.instancia); },
   async estoque_tray(d) {
     const p = docs.um("produtos", d.produtoId); if (!p || !tray.ligado()) return;
     const qtd = Math.max(0, Math.floor(Number(p.estoque) || 0));

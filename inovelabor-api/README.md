@@ -8,7 +8,7 @@ Liga a loja Tray, o painel interno, o VHSYS e o WhatsApp:
 | Pagamento confirmado na Tray | Pedido vai para "Separação" (a fase nunca volta se o painel já avançou) |
 | Conferência por bip no painel | Baixa o estoque no painel, lança a saída no VHSYS e manda o saldo novo para a Tray |
 | Recebimento de compra / contagem | Lança a entrada ou ajuste no VHSYS e atualiza o saldo na Tray |
-| Pedido passa para "Em trânsito" | Marca como ENVIADO na Tray, com o código de rastreio |
+| Pedido passa para "Em trânsito" | Marca como ENVIADO na Tray (com rastreio) e avisa a equipe no WhatsApp; o cliente só com `AVISO_CLIENTE=1` |
 
 O estoque "oficial" é o do painel. Cada integração só liga quando as chaves dela estão no `.env`;
 sem chave, aquele passo é pulado e o resto funciona.
