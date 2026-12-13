@@ -394,6 +394,18 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 .card select{font-size:.78rem;padding:6px 24px 6px 8px;text-overflow:ellipsis}
 @media (max-width:900px){.funis{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-4px;padding:2px 4px 6px}.funil{flex:0 0 74%;scroll-snap-align:start}}
 @media (max-width:900px){.board{grid-auto-columns:82%!important;scroll-snap-type:x mandatory}.board .col{scroll-snap-align:start}}
+.bipbox{display:flex;flex-direction:column;gap:8px}
+.bip-l{font-size:.85rem;color:var(--ink-soft);font-weight:600}
+.bip-row{display:flex;gap:8px}
+.bip-in{flex:1;min-width:0;font:500 1.15rem var(--f-mono);padding:12px 14px;border:2px solid var(--bronze);border-radius:var(--r);background:var(--surface);color:var(--ink)}
+.bip-in:focus{outline:3px solid var(--bronze-soft)}
+.bip-row .btn{display:inline-flex;align-items:center;gap:6px}
+.bip-msg{padding:10px 14px;border-radius:var(--r);font-weight:600;font-size:.95rem}
+.cam-ov{position:fixed;inset:0;z-index:100;background:rgba(4,18,26,.92);display:flex;align-items:center;justify-content:center;padding:16px}
+.cam-box{position:relative;width:min(560px,100%);display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.cam-box video{width:100%;border-radius:var(--r);background:#000;aspect-ratio:3/4;object-fit:cover}
+.cam-mira{position:absolute;left:10%;right:10%;top:38%;height:18%;border:2px solid #4AF2AA;border-radius:6px;pointer-events:none}
+.cam-msg{color:#F1F6F6;text-align:center;font-weight:600}
 </style>
 
 <section class="login" id="login" hidden>
@@ -457,6 +469,8 @@ const IC={
  vendas:'<path d="M7 4h10M8 4v4M16 4v4M6 8h12v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M9 12h6M9 16h4"/>',
  produtos:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
  pedidos:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
+ conferencia:'<path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2"/><path d="M8 9v6M11 9v6M13.5 9v6M16 9v6"/>',
+ estoque:'<path d="M3 9l9-5 9 5v10H3z"/><path d="M7 19v-6h10v6M7 16h10"/>',
  conexoes:'<path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5"/>',
  equipe:'<circle cx="9" cy="9" r="3.5"/><path d="M3 19c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5"/><path d="M16 5.5a3 3 0 0 1 0 6M18 14.8c1.5.6 2.6 2 3 4.2"/>'};
 const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+IC[k]+'</svg>';
@@ -464,7 +478,7 @@ const GRUPOS=[
  ["Principal",[["inicio","Visão geral"]]],
  ["Marketing",[["marketing","Anúncios"],["instagram","Instagram"],["emails","E-mail marketing"]]],
  ["Comercial",[["leads","Leads do WhatsApp"],["vendas","Cotações"],["produtos","Mais cotados"]]],
- ["Operação",[["pedidos","Pedidos e entregas"]]],
+ ["Operação",[["pedidos","Pedidos e entregas"],["conferencia","Conferência por bip"],["estoque","Estoque"]]],
  ["Conta",[["conexoes","Integrações"],["equipe","Equipe e acessos"]]]];
 const VIEWS=GRUPOS.flatMap(g=>g[1].map(v=>[v[0],v[1],g[0]]));
 const FUNIS=[
@@ -485,7 +499,7 @@ const PAGAS=["Meta Ads","Google Ads"];
 const LEAD_STATUS=["Novo","Em conversa","Lista recebida","Virou cotação","Sem interesse"];
 const SEGMENTOS=["Escola","Universidade / pesquisa","Indústria / controle de qualidade","Microbiologia / análises","Saúde (hospital, clínica)","Estudante / pessoa física","Revenda"];
 const CATALOGO=[["Vidrarias",142],["Equipamentos",118],["Plásticos",62],["Inox e ferragens",58],["Kits didáticos",53],["Consumíveis",49],["Reagentes e meios de cultura",34],["Modelos anatômicos",9],["Porcelanas",9],["Termômetros",8]];
-const S={leads:[],negocios:[],pedidos:[],envios:[],campanhas:[],instagram:[],config:{},loaded:false,db:null,dbState:"loading",periodo:"90",leadFiltro:"Todos",funil:"direta"};
+const S={produtos:[],movimentos:[],confPed:null,ultimoBip:null,entradaQtd:1,leads:[],negocios:[],pedidos:[],envios:[],campanhas:[],instagram:[],config:{},loaded:false,db:null,dbState:"loading",periodo:"90",leadFiltro:"Todos",funil:"direta"};
 const main=document.getElementById("main"),nav=document.getElementById("nav");
 
 /* ---------- utilidades ---------- */
@@ -555,6 +569,8 @@ function alertas(){
   S.pedidos.filter(p=>(p.fase==="pagamento"||p.fase==="separacao")&&p.dataPagamento&&daysAgo(p.dataPagamento)>2).forEach(p=>al.push(["bad","Pedido de "+esc(p.cliente)+" foi pago "+esc(ago(p.dataPagamento))+" e ainda não saiu. O prazo prometido é de 1 a 2 dias úteis.","pedidos"]));
   S.pedidos.filter(p=>p.fase==="transito"&&p.previsaoEntrega&&daysAgo(p.previsaoEntrega)>0).forEach(p=>al.push(["mid","Pedido de "+esc(p.cliente)+" passou da previsão de entrega ("+esc(dtFull(p.previsaoEntrega))+"). Confira o rastreio.","pedidos"]));
   S.negocios.filter(n=>tp(n)==="enviado"&&n.validade&&daysAgo(n.validade)>-2&&daysAgo(n.validade)<1).forEach(n=>al.push(["mid","A cotação de "+esc(n.cliente)+" vence em "+esc(dtFull(n.validade))+". Confirme com o cliente antes que o preço mude.","vendas"]));
+  S.produtos.filter(x=>N(x.estoque)<N(x.minimo)).forEach(x=>al.push([N(x.estoque)<=0?"bad":"mid",esc(x.nome)+" está com "+int(x.estoque)+" em estoque (mínimo "+int(x.minimo)+"). Hora de comprar.","estoque"]));
+  S.pedidos.filter(p=>p.conferidoEm&&!p.nf&&daysAgo(p.conferidoEm)>1/12).forEach(p=>al.push(["mid","Pedido de "+esc(p.cliente)+" foi conferido "+esc(ago(p.conferidoEm))+" e ainda está sem nota fiscal.","conferencia"]));
   const rc=recompra().length;if(rc)al.push(["mid",rc+" cliente"+(rc>1?"s":"")+" sem pedido há mais de 60 dias. Hora de oferecer reposição.","produtos"]);
   S.envios.forEach(e=>{const v=veredEmail(e);if(v&&v.nivel==="bad"&&daysAgo(e.enviadoEm)<60)al.push(["bad","O e-mail “"+esc(e.assunto)+"” teve resultado fraco.","emails"])});
   return al;
@@ -566,7 +582,7 @@ function renderTop(){
   sel.innerHTML=[["30","Últimos 30 dias"],["90","Últimos 90 dias"],["tudo","Todo o histórico"]].map(([v,l])=>'<option value="'+v+'"'+(S.periodo===v?" selected":"")+'>'+l+'</option>').join("");
 }
 function exemploBanner(){
-  const tem=[...S.leads,...S.negocios,...S.pedidos,...S.envios,...S.campanhas].some(x=>x.exemplo);
+  const tem=[...S.leads,...S.negocios,...S.pedidos,...S.envios,...S.campanhas,...S.produtos].some(x=>x.exemplo);
   return tem?'<div class="banner"><b>Dados de exemplo.</b><span>Os números abaixo são ilustrativos. Eles serão trocados pelos dados reais quando o WhatsApp, a loja, o RD Station, o Meta, o Google e o e-mail forem conectados.</span></div>':"";
 }
 function stateMsg(){
@@ -829,10 +845,154 @@ function vConexoes(){
    +'</div>';
 }
 
+
+/* ---------- estoque e conferência por bip ---------- */
+/* Leitor USB funciona como teclado: digita o código e aperta Enter. A câmera usa o BarcodeDetector do navegador ou, se não houver, a biblioteca ZXing. */
+const prodDe=id=>S.produtos.find(x=>x.id===id);
+const limpaCod=v=>String(v||"").replace(/[^\x21-\x7E]/g,"").trim();
+const acharProd=cod=>{const c=limpaCod(cod).toLowerCase();if(!c)return null;return S.produtos.find(p=>String(p.codigoBarras||"").toLowerCase()===c||String(p.sku||"").toLowerCase()===c)||null};
+const ehChaveNfe=c=>/^\d{44}$/.test(c);
+const nfDaChave=c=>({serie:String(Number(c.slice(22,25))),numero:Number(c.slice(25,34)).toLocaleString("pt-BR")});
+let audioCtx=null;
+function bipSom(ok){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="square";o.frequency.value=ok?1320:220;g.gain.value=.06;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(ok?.09:.35))}catch(_){}try{navigator.vibrate&&navigator.vibrate(ok?40:[90,60,90])}catch(_){}}
+function avisoBip(nivel,txt){S.ultimoBip={nivel,txt,em:Date.now()};bipSom(nivel==="good");render()}
+const itensDo=p=>Array.isArray(p&&p.itensLista)?p.itensLista:[];
+const confDo=p=>(p&&p.conf)||{};
+function resumoConf(p){const it=itensDo(p),cf=confDo(p);let falta=0,sobra=0,total=0,lidos=0;
+  it.forEach(i=>{const q=N(i.qtd),b=N(cf[i.produtoId]);total+=q;lidos+=Math.min(b,q);if(b<q)falta+=q-b;if(b>q)sobra+=b-q});
+  Object.keys(cf).forEach(k=>{if(!it.some(i=>i.produtoId===k))sobra+=N(cf[k])});
+  return {falta,sobra,total,lidos,ok:it.length>0&&falta===0&&sobra===0}}
+
+async function bipConferencia(cod){
+  const p=S.pedidos.find(x=>x.id===S.confPed);if(!p)return;
+  if(ehChaveNfe(cod)){const nf=nfDaChave(cod);
+    if(!p.conferidoEm){avisoBip("bad","Esse é o código de uma nota fiscal. Termine de bipar os produtos antes.");return}
+    await upd("pedidos",p.id,{nf:nf.numero,serieNf:nf.serie,chaveNfe:cod,fase:"faturado",dataFaturamento:p.dataFaturamento||now()});
+    avisoBip("good","Nota fiscal "+nf.numero+" ligada ao pedido de "+p.cliente+".");return}
+  if(p.conferidoEm){avisoBip("mid","Este pedido já foi conferido. Bipe o código de barras do DANFE para ligar a nota.");return}
+  const prod=acharProd(cod);
+  if(!prod){avisoBip("bad","Código "+cod+" não está cadastrado no estoque. Separe o item e confira o cadastro.");return}
+  const livre=!itensDo(p).length&&p.modoLivre;
+  const item=itensDo(p).find(i=>i.produtoId===prod.id);
+  if(!item&&!livre){avisoBip("bad",prod.nome+" não faz parte deste pedido. Tire da caixa.");return}
+  const cf=Object.assign({},confDo(p));const n=N(cf[prod.id])+1;
+  if(item&&n>N(item.qtd)){avisoBip("bad",prod.nome+": o pedido pede "+N(item.qtd)+" e esta seria a unidade "+n+". Tire uma da caixa.");return}
+  cf[prod.id]=n;const hist=(p.confHist||[]).concat([prod.id]).slice(-200);
+  await S.db.collection("pedidos").doc(p.id).update({conf:cf,confHist:hist,confInicio:p.confInicio||now()});
+  avisoBip("good",prod.nome+(item?" · "+n+" de "+N(item.qtd):" · "+n+" bipado"+(n>1?"s":"")))}
+
+async function bipEntrada(cod){
+  if(ehChaveNfe(cod)){avisoBip("mid","Esse é o código de uma nota fiscal. Para entrada, bipe o código do produto.");return}
+  const prod=acharProd(cod);const q=Math.max(1,N(S.entradaQtd)||1);
+  if(!prod){bipSom(false);novoProduto(limpaCod(cod));return}
+  await S.db.collection("produtos").doc(prod.id).update({estoque:N(prod.estoque)+q,atualizadoEm:now()});
+  await S.db.collection("movimentos").add({produtoId:prod.id,produto:prod.nome,tipo:"entrada",qtd:q,origem:"bip",em:now()});
+  avisoBip("good","+"+q+" "+prod.nome+" · saldo "+int(N(prod.estoque)+q))}
+
+function lerCodigo(cod){cod=limpaCod(cod);if(!cod)return;const v=curView();
+  if(v==="conferencia"&&S.confPed)return bipConferencia(cod).catch(e=>toast(e&&e.message||"Não deu para salvar."));
+  if(v==="estoque")return bipEntrada(cod).catch(e=>toast(e&&e.message||"Não deu para salvar."));
+  if(v==="conferencia")avisoBip("mid","Escolha o pedido antes de bipar.")}
+
+const prodFields=[{k:"nome",l:"Produto",req:1},{k:"codigoBarras",l:"Código de barras",half:1},{k:"sku",l:"Código interno (SKU)",half:1},{k:"estoque",l:"Saldo em estoque",t:"number",half:1},{k:"minimo",l:"Estoque mínimo",t:"number",half:1},{k:"local",l:"Onde fica (prateleira)"}];
+function novoProduto(cod){openForm(cod?"Código novo: cadastrar produto":"Novo produto",prodFields,{codigoBarras:cod||"",estoque:0,minimo:0},
+  async d=>{if(d.codigoBarras&&acharProd(d.codigoBarras))throw new Error("Já existe um produto com esse código.");await add("produtos",Object.assign(d,{criadoEm:now()}));if(N(d.estoque)>0)await S.db.collection("movimentos").add({produto:d.nome,tipo:"entrada",qtd:N(d.estoque),origem:"cadastro",em:now()})})}
+
+async function concluirConf(p){
+  const it=itensDo(p).length?itensDo(p):Object.entries(confDo(p)).map(([produtoId,qtd])=>({produtoId,qtd}));
+  for(const i of it){const pr=prodDe(i.produtoId);if(!pr)continue;
+    await S.db.collection("produtos").doc(pr.id).update({estoque:N(pr.estoque)-N(i.qtd),atualizadoEm:now()});
+    await S.db.collection("movimentos").add({produtoId:pr.id,produto:pr.nome,tipo:"saida",qtd:N(i.qtd),pedidoId:p.id,cliente:p.cliente,origem:"conferência",em:now()})}
+  await S.db.collection("pedidos").doc(p.id).update({conferidoEm:now(),itensLista:it,dataSeparacao:p.dataSeparacao||now(),fase:p.fase==="pagamento"?"separacao":p.fase});
+  S.ultimoBip={nivel:"good",txt:"Conferência concluída e estoque baixado. Emita a NF no VHSYS e bipe o código de barras do DANFE.",em:Date.now()};toast("Conferência concluída")}
+
+function bipBox(ph){
+  const u=S.ultimoBip&&Date.now()-S.ultimoBip.em<15000?S.ultimoBip:null;
+  return '<div class="bipbox"><label for="bip" class="bip-l">'+esc(ph)+'</label><div class="bip-row"><input id="bip" class="bip-in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Bipe ou digite o código e aperte Enter">'
+   +'<button class="btn" data-act="abrirCam" type="button">'+svgCam+'<span>Câmera</span></button></div>'
+   +(u?'<div class="bip-msg '+u.nivel+'" role="status">'+esc(u.txt)+'</div>':'<div class="bip-msg neutral" role="status">Pronto para ler. O leitor USB funciona como teclado; no celular, use a câmera.</div>')+'</div>'}
+const svgCam='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+
+function vConferencia(){
+  const p=S.pedidos.find(x=>x.id===S.confPed);
+  if(!p){S.confPed=null;
+    const fila=S.pedidos.filter(x=>(x.fase==="separacao"||x.fase==="pagamento")&&!x.conferidoEm).sort((a,b)=>(a.fase==="separacao"?0:1)-(b.fase==="separacao"?0:1)||String(a.criadoEm).localeCompare(String(b.criadoEm)));
+    const semNf=S.pedidos.filter(x=>x.conferidoEm&&!x.chaveNfe&&!x.nf);
+    return head("Operação","Conferência por bip","Abra o pedido, bipe cada item que vai na caixa e o painel avisa na hora se algo está errado ou faltando. No fim, bipe o DANFE para ligar a nota ao pedido.","")
+     +stateMsg()+exemploBanner()
+     +'<div class="kpis">'+kpi("Para conferir",int(fila.length),"pedidos")+kpi("Conferidos sem nota",int(semNf.length),"falta bipar o DANFE")+kpi("Abaixo do mínimo",int(S.produtos.filter(x=>N(x.estoque)<N(x.minimo)).length),"produtos","accent")+'</div>'
+     +'<section class="panel"><div class="panel-h"><h2>Pedidos para conferir</h2></div>'
+     +(fila.length?'<div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Itens</th><th>Etapa</th><th class="r">Unidades</th><th></th></tr></thead><tbody>'
+       +fila.map(x=>{const r=resumoConf(x);return '<tr><td><b>'+esc(x.cliente)+'</b></td><td>'+esc(x.itens||"")+'</td><td>'+esc((FASES.find(f=>f[0]===x.fase)||[0,x.fase])[1])+'</td><td class="r">'+(itensDo(x).length?int(r.lidos)+" de "+int(r.total):"lista livre")+'</td><td class="r"><button class="btn sm pri" data-act="conferir" data-id="'+esc(x.id)+'">'+(r.lidos?"Continuar":"Conferir")+'</button></td></tr>'}).join("")+'</tbody></table></div>'
+       :'<div class="empty">Nenhum pedido esperando conferência.</div>')+'</section>'
+     +(semNf.length?'<section class="panel"><div class="panel-h"><h2>Conferidos, esperando a nota</h2></div><div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Conferido</th><th></th></tr></thead><tbody>'+semNf.map(x=>'<tr><td><b>'+esc(x.cliente)+'</b></td><td>'+esc(ago(x.conferidoEm))+'</td><td class="r"><button class="btn sm" data-act="conferir" data-id="'+esc(x.id)+'">Bipar DANFE</button></td></tr>').join("")+'</tbody></table></div></section>':"")}
+  const it=itensDo(p),cf=confDo(p),r=resumoConf(p),livre=!it.length;
+  const linhas=(livre?Object.keys(cf).map(k=>({produtoId:k,qtd:cf[k]})):it).map(i=>{const pr=prodDe(i.produtoId)||{nome:"Produto removido"};const b=N(cf[i.produtoId]),q=N(i.qtd);
+    const st=livre?["good","Bipado"]:b===q?["good","Completo"]:b>0?["mid","Faltam "+(q-b)]:["neutral","Falta bipar"];
+    return '<tr><td><b>'+esc(pr.nome)+'</b>'+(pr.local?'<div class="faint">'+esc(pr.local)+'</div>':"")+'</td><td class="num">'+esc(pr.codigoBarras||pr.sku||"—")+'</td><td class="r">'+int(livre?b:q)+'</td><td class="r"><b>'+int(b)+'</b></td><td><span class="chip '+st[0]+'">'+esc(st[1])+'</span></td></tr>'}).join("");
+  const feito=!!p.conferidoEm;
+  return head("Conferência por bip",p.cliente,(p.itens||"")+(p.valor?" · "+brl(p.valor):""),'<button class="btn" data-act="sairConf">Voltar à lista</button>')
+   +bipBox(feito?(p.chaveNfe?"Pedido conferido e com nota ligada":"Bipe o código de barras do DANFE (a chave de 44 números)"):"Bipe cada item que vai na caixa")
+   +(feito?'<section class="panel"><div class="panel-h"><h2>'+(p.chaveNfe?"Nota fiscal "+esc(p.nf)+" ligada":"Conferido "+esc(ago(p.conferidoEm)))+'</h2></div><p class="faint">'+(p.chaveNfe?'Chave <span class="num">'+esc(p.chaveNfe)+'</span>. O pedido já está em “Nota emitida” e pode ser despachado.':'O estoque destes itens já foi baixado. Emita a NF no VHSYS, imprima o DANFE e bipe o código de barras dele aqui.')+'</p></section>':"")
+   +'<section class="panel"><div class="panel-h"><h2>'+(livre?"Itens bipados":"Itens do pedido")+'</h2><span class="faint">'+(livre?int(Object.values(cf).reduce((a,b)=>a+N(b),0))+" unidades":int(r.lidos)+" de "+int(r.total)+" unidades"+(r.sobra?" · "+int(r.sobra)+" a mais":""))+'</span></div>'
+   +(linhas?'<div class="tablewrap"><table><thead><tr><th>Produto</th><th>Código</th><th class="r">Pedido</th><th class="r">Bipado</th><th>Situação</th></tr></thead><tbody>'+linhas+'</tbody></table></div>'
+     :'<div class="empty">'+(livre?(p.modoLivre?"Bipe o primeiro item. Cada leitura entra na lista deste pedido.":'Este pedido não tem a lista de itens cadastrada. Você pode montar a lista bipando o que vai na caixa. <div style="margin-top:10px"><button class="btn sm pri" data-act="modoLivre" data-id="'+esc(p.id)+'">Montar a lista bipando</button></div>'):"")+'</div>')
+   +(!feito?'<div class="controls" style="justify-content:flex-end;gap:8px">'+((p.confHist||[]).length?'<button class="btn" data-act="desfazerBip" data-id="'+esc(p.id)+'">Desfazer o último</button>':"")+'<button class="btn pri" data-act="concluirConf" data-id="'+esc(p.id)+'"'+((livre?Object.keys(cf).length:r.ok)?"":" disabled")+'>Concluir e baixar estoque</button></div>':"")+'</section>';
+}
+
+function vEstoque(){
+  const ps=S.produtos.slice().sort((a,b)=>(N(a.estoque)<N(a.minimo)?0:1)-(N(b.estoque)<N(b.minimo)?0:1)||String(a.nome).localeCompare(String(b.nome)));
+  const baixo=ps.filter(x=>N(x.estoque)<N(x.minimo));const movs=S.movimentos.slice().sort((a,b)=>String(b.em).localeCompare(String(a.em))).slice(0,12);
+  const hoje=S.movimentos.filter(m=>daysAgo(m.em)<1);
+  return head("Operação","Estoque","Saldo de cada produto, o que está abaixo do mínimo e a entrada de mercadoria por bip.",'<button class="btn pri" data-act="novoProduto">Novo produto</button>')
+   +stateMsg()+exemploBanner()
+   +'<div class="kpis">'+kpi("Produtos",int(ps.length),"cadastrados")+kpi("Abaixo do mínimo",int(baixo.length),"comprar")+kpi("Unidades",int(ps.reduce((a,x)=>a+Math.max(0,N(x.estoque)),0)),"em estoque")+kpi("Movimentos hoje",int(hoje.length),"entradas e saídas","accent")+'</div>'
+   +'<section class="panel"><div class="panel-h"><h2>Entrada de mercadoria</h2><label class="faint" style="display:flex;align-items:center;gap:8px">Quantidade por leitura <input type="number" min="1" step="1" value="'+esc(S.entradaQtd||1)+'" data-act="entradaQtd" style="width:72px"></label></div>'
+   +bipBox("Bipe o produto que chegou: cada leitura soma no saldo. Código novo abre o cadastro.")+'</section>'
+   +'<section class="panel"><div class="panel-h"><h2>Produtos</h2></div>'
+   +(ps.length?'<div class="tablewrap"><table><thead><tr><th>Produto</th><th>Código de barras</th><th>Onde fica</th><th class="r">Saldo</th><th class="r">Mínimo</th><th>Situação</th><th></th></tr></thead><tbody>'
+     +ps.map(x=>{const b=N(x.estoque)<N(x.minimo),z=N(x.estoque)<=0;return '<tr><td><b>'+esc(x.nome)+'</b>'+(x.sku?'<div class="faint">'+esc(x.sku)+'</div>':"")+'</td><td class="num">'+esc(x.codigoBarras||"—")+'</td><td>'+esc(x.local||"—")+'</td><td class="r"><b>'+int(x.estoque)+'</b></td><td class="r">'+int(x.minimo)+'</td><td><span class="chip '+(z?"bad":b?"mid":"good")+'">'+(z?"Sem estoque":b?"Comprar":"Ok")+'</span></td><td class="r"><button class="btn sm" data-act="editarProduto" data-id="'+esc(x.id)+'">Editar</button></td></tr>'}).join("")+'</tbody></table></div>'
+     :'<div class="empty">Nenhum produto cadastrado. Bipe um código acima para cadastrar.</div>')+'</section>'
+   +'<section class="panel"><div class="panel-h"><h2>Últimos movimentos</h2></div>'
+   +(movs.length?'<div class="tablewrap"><table><thead><tr><th>Quando</th><th>Produto</th><th>Tipo</th><th class="r">Qtd.</th><th>Origem</th></tr></thead><tbody>'+movs.map(m=>'<tr><td>'+esc(ago(m.em))+'</td><td>'+esc(m.produto||(prodDe(m.produtoId)||{}).nome||"")+'</td><td><span class="chip '+(m.tipo==="entrada"?"good":"neutral")+'">'+(m.tipo==="entrada"?"Entrada":"Saída")+'</span></td><td class="r">'+(m.tipo==="entrada"?"+":"−")+int(m.qtd)+'</td><td>'+esc(m.cliente?m.origem+" · "+m.cliente:m.origem||"")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Nenhum movimento ainda.</div>')+'</section>';
+}
+
+/* câmera: fica fora do <main> para não ser apagada a cada atualização da tela */
+let camStop=null,camUltimo={c:"",t:0};
+function camAchou(c){const t=Date.now();if(c===camUltimo.c&&t-camUltimo.t<1800)return;camUltimo={c,t};lerCodigo(c)}
+function fecharCam(){try{camStop&&camStop()}catch(_){}camStop=null;const o=document.getElementById("camOv");if(o)o.remove()}
+function carregarZxing(){return window.ZXingBrowser?Promise.resolve():new Promise((ok,erro)=>{const s=document.createElement("script");s.src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js";s.onload=ok;s.onerror=()=>erro(new Error("Não deu para carregar o leitor da câmera."));document.head.appendChild(s)})}
+async function abrirCam(){
+  fecharCam();const ov=document.createElement("div");ov.id="camOv";ov.className="cam-ov";
+  ov.innerHTML='<div class="cam-box"><video playsinline muted autoplay></video><div class="cam-mira"></div><div class="cam-msg">Aponte para o código de barras</div><button class="btn pri" type="button" id="camFechar">Fechar câmera</button></div>';
+  document.body.appendChild(ov);document.getElementById("camFechar").onclick=fecharCam;const video=ov.querySelector("video"),msg=ov.querySelector(".cam-msg");
+  try{
+    if("BarcodeDetector" in window){
+      const fmts=await window.BarcodeDetector.getSupportedFormats().catch(()=>[]);const quer=["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf","qr_code"].filter(f=>!fmts.length||fmts.includes(f));
+      const det=new window.BarcodeDetector({formats:quer});const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});video.srcObject=st;await video.play();
+      let vivo=true;camStop=()=>{vivo=false;st.getTracks().forEach(t=>t.stop())};
+      const loop=async()=>{if(!vivo)return;try{const r=await det.detect(video);if(r&&r[0])camAchou(r[0].rawValue)}catch(_){}setTimeout(loop,200)};loop();
+    }else{
+      msg.textContent="Carregando o leitor…";await carregarZxing();msg.textContent="Aponte para o código de barras";
+      const rd=new window.ZXingBrowser.BrowserMultiFormatReader();
+      const ctl=await rd.decodeFromConstraints({video:{facingMode:"environment"}},video,(res)=>{if(res)camAchou(res.getText())});camStop=()=>ctl.stop();
+    }
+  }catch(e){msg.textContent=(e&&e.name==="NotAllowedError")?"O navegador bloqueou a câmera. Libere o acesso nas permissões do site.":(e&&e.message)||"Não deu para abrir a câmera."}
+}
+
+/* leitor USB com o foco fora do campo: junta as teclas digitadas em sequência rápida */
+let kb={s:"",t:0};
+document.addEventListener("keydown",e=>{const v=curView();if(v!=="conferencia"&&v!=="estoque")return;const el=document.activeElement;
+  if(el&&(el.id==="bip"||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))||document.getElementById("dlg").open)return;
+  const t=Date.now();if(t-kb.t>80)kb.s="";kb.t=t;
+  if(e.key==="Enter"){if(kb.s.length>=4){e.preventDefault();lerCodigo(kb.s)}kb.s="";return}
+  if(e.key.length===1)kb.s+=e.key});
+function focoBip(){const b=document.getElementById("bip");if(!b||document.getElementById("dlg").open)return;const el=document.activeElement;if(!el||el===document.body||el.id==="bip"||el.closest&&el.closest("#main button"))b.focus({preventScroll:true})}
+
 /* ---------- render ---------- */
 let raf=0;function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
-  const v=curView();const fn={inicio:vInicio,marketing:vMarketing,instagram:vInstagram,leads:vLeads,emails:vEmails,vendas:vVendas,produtos:vProdutos,pedidos:vPedidos,conexoes:vConexoes,equipe:vEquipe}[v];
-  main.innerHTML=fn();renderNav();renderTop();const fo=main.querySelector(".funil.on");if(fo&&fo.parentNode.scrollWidth>fo.parentNode.clientWidth)fo.parentNode.scrollLeft=fo.offsetLeft-fo.parentNode.offsetLeft-4;})}
+  const v=curView();const fn={inicio:vInicio,marketing:vMarketing,instagram:vInstagram,leads:vLeads,emails:vEmails,vendas:vVendas,produtos:vProdutos,pedidos:vPedidos,conferencia:vConferencia,estoque:vEstoque,conexoes:vConexoes,equipe:vEquipe}[v];
+  const bv=(document.getElementById("bip")||{}).value||"";main.innerHTML=fn();const nb=document.getElementById("bip");if(nb&&bv)nb.value=bv;focoBip();renderNav();renderTop();const fo=main.querySelector(".funil.on");if(fo&&fo.parentNode.scrollWidth>fo.parentNode.clientWidth)fo.parentNode.scrollLeft=fo.offsetLeft-fo.parentNode.offsetLeft-4;})}
 
 /* ---------- formulários ---------- */
 const dlg=document.getElementById("dlg"),dlgForm=document.getElementById("dlgForm");
@@ -889,10 +1049,12 @@ main.addEventListener("dragend",e=>{arrastando=null;main.querySelectorAll(".drag
 main.addEventListener("dragover",e=>{const col=e.target.closest&&e.target.closest(".col[data-col]");if(!col||!arrastando)return;e.preventDefault();main.querySelectorAll(".alvo").forEach(x=>x!==col&&x.classList.remove("alvo"));col.classList.add("alvo")});
 main.addEventListener("drop",async e=>{const col=e.target.closest&&e.target.closest(".col[data-col]");if(!col||!arrastando)return;e.preventDefault();const id=arrastando;arrastando=null;
   try{await moverNeg(id,col.dataset.col)}catch(err){toast(err&&err.message&&err.message.length>12?err.message:"Não deu para mover.");render()}});
+main.addEventListener("keydown",e=>{if(e.target&&e.target.id==="bip"&&e.key==="Enter"){e.preventDefault();const v=e.target.value;e.target.value="";lerCodigo(v)}});
 main.addEventListener("change",async e=>{
   const t=e.target;
   const a=t.dataset.act,id=t.dataset.id;
   try{
+    if(a==="entradaQtd"){S.entradaQtd=Math.max(1,Math.round(N(t.value))||1);return}
     if(a==="statusLead")await upd("leads",id,{status:t.value});
     if(a==="etapaNeg")await moverNeg(id,t.value);
   }catch(err){toast(err&&err.message&&err.message.length>12?err.message:"Não deu para salvar. Confira se você tem permissão para editar.");render()}
@@ -907,6 +1069,15 @@ main.addEventListener("click",e=>{
   if(a==="filtroLead"){S.leadFiltro=b.dataset.v;render();return}
   if(a==="funil"){S.funil=b.dataset.v;try{localStorage.setItem("inove_funil",S.funil)}catch(_){}if(b.dataset.go&&location.hash!=="#vendas"){location.hash="vendas";return}render();return}
   if(a==="abrirNeg"){editarNeg(id);return}
+  if(a==="conferir"){S.confPed=id;S.ultimoBip=null;render();return}
+  if(a==="sairConf"){S.confPed=null;S.ultimoBip=null;fecharCam();render();return}
+  if(a==="abrirCam"){abrirCam();return}
+  if(a==="modoLivre"){upd("pedidos",id,{modoLivre:true}).catch(()=>toast("Não deu para salvar."));return}
+  if(a==="desfazerBip"){const p=S.pedidos.find(x=>x.id===id);if(!p||!(p.confHist||[]).length)return;const h=p.confHist.slice();const k=h.pop();const cf=Object.assign({},confDo(p));cf[k]=Math.max(0,N(cf[k])-1);if(!cf[k])delete cf[k];
+    S.db.collection("pedidos").doc(id).update({conf:cf,confHist:h}).then(()=>avisoBip("mid","Desfeito: "+((prodDe(k)||{}).nome||"item")+" saiu da conferência.")).catch(()=>toast("Não deu para salvar."));return}
+  if(a==="concluirConf"){const p=S.pedidos.find(x=>x.id===id);if(!p||!needDb())return;b.disabled=true;concluirConf(p).catch(e=>{toast(e&&e.message||"Não deu para salvar.");b.disabled=false});return}
+  if(a==="novoProduto"){novoProduto("");return}
+  if(a==="editarProduto"){const x=S.produtos.find(y=>y.id===id);if(!x)return;openForm("Editar produto",prodFields,x,d=>upd("produtos",id,Object.assign(d,{atualizadoEm:now()})));return}
   if(a==="paraReposicao"){const n=S.negocios.find(x=>x.id===id);if(!n)return;add("negocios",{funil:"reposicao",etapa:"repor",cliente:n.cliente,segmento:n.segmento||"",origem:"Cliente antigo",itens:n.itens||"",valor:N(n.valor),telefone:n.telefone||"",ultimaCompra:n.fechadoEm,criadoEm:now(),atualizadoEm:now()}).then(()=>{S.funil="reposicao";toast("Foi para o pipeline de reposição")});return}
   if(a==="rdSync"){b.disabled=true;b.textContent="Atualizando…";fetch("/api/rd/sincronizar",{method:"POST",headers:{"content-type":"application/json"},body:"{}"}).then(r=>r.json().then(j=>{toast(r.ok?"RD Station atualizado":(j.erro||"Não deu para falar com o RD"));return S.db&&S.db._refresh&&S.db._refresh()})).catch(()=>toast("Não deu para falar com o RD")).finally(()=>render());return}
   if(a==="novoLead")openForm("Adicionar contato",[{k:"nome",l:"Nome",req:1},{k:"instituicao",l:"Instituição ou empresa"},{k:"telefone",l:"WhatsApp",half:1},{k:"segmento",l:"Segmento",opts:SEGMENTOS,half:1},{k:"origem",l:"De onde veio",opts:ORIGENS,half:1},{k:"campanha",l:"Campanha (se souber)",half:1},{k:"resumoIA",l:"Resumo da conversa",area:1}],null,
@@ -1060,7 +1231,7 @@ window.addEventListener("resize",()=>{if(!$("login").hidden)drawGrain()});
 /* ---------- dados ---------- */
 try{const p=localStorage.getItem("rf_periodo");if(p)S.periodo=p;const f=localStorage.getItem("inove_funil");if(f)S.funil=f}catch(_){}
 function ligarDb(db){
-  S.db=db;const cols=["leads","negocios","pedidos","envios","campanhas","instagram"];let got=0;
+  S.db=db;const cols=["leads","negocios","pedidos","envios","campanhas","instagram","produtos","movimentos"];let got=0;
   cols.forEach(c=>db.collection(c).onSnapshot(snap=>{S[c]=snap.docs.map(d=>Object.assign({id:d.id},d.data()));if(c==="negocios"&&S.rd&&S.rd.conectado&&S.rd.ultimaSync)S[c]=S[c].filter(n=>!n.exemplo);if(!S["_"+c]){S["_"+c]=1;got++}if(got>=cols.length){S.loaded=true;S.dbState="ok";clearTimeout(slow)}render()},()=>{S.dbState="slow";render()}));
   db.doc("config/geral").onSnapshot(s=>{S.config=s.exists?s.data():{};render()},()=>{});
 }
@@ -1153,10 +1324,19 @@ function seedDemo(){
    {assunto:"Reposição do trimestre: consumíveis",lista:"Clientes que já compraram",status:"Rascunho",enviados:640}
   ].map(e=>Object.assign({id:id()},e,ex));
   const ig=[[5,1102,9800,610,10],[4,1149,11200,702,12],[3,1196,12900,744,11],[2,1248,14100,830,13],[1,1301,15800,912,12],[0,1343,9600,540,6]].map(([m,seguidores,alcance,interacoes,posts])=>({id:id(),mes:M(m),seguidores,alcance,interacoes,posts}));
-  return {leads,negocios:negs,pedidos:peds,envios:envs,campanhas:camps,instagram:ig,config:[]};
+  const ean=b=>{const d=String(b).split("").map(Number);const sm=d.reduce((a,x,i)=>a+x*(i%2?3:1),0);return b+String((10-sm%10)%10)};
+  const prods=[["Becker forma baixa 250 ml","VID-BK250",48,20,"A1"],["Erlenmeyer 500 ml","VID-ER500",22,12,"A1"],["Proveta graduada 100 ml","VID-PR100",31,15,"A2"],["Balão volumétrico 100 ml","VID-BV100",9,10,"A2"],["Bureta 50 ml com torneira","VID-BU50",14,6,"A3"],["Pipeta volumétrica 10 ml","VID-PV10",40,20,"A3"],["Gral com pistilo 180 ml","POR-GR180",7,4,"B1"],["Placa de Petri 90 mm (pacote 10)","PLA-PT90",65,30,"B2"],["Ponteira 200 µl (pacote 1000)","PLA-PO200",12,10,"B2"],["Ágar MacConkey 500 g","REA-MAC500",3,4,"C1 (seco)"],["Agitador magnético com aquecimento","EQP-AGM10",4,2,"D1"],["Estufa de secagem 40 L","EQP-ES40",1,1,"D2"],["Microscópio biológico binocular","EQP-MIC-B",5,2,"D3"]]
+   .map(([nome,sku,estoque,minimo,local],k)=>Object.assign({id:id(),nome,sku,codigoBarras:ean("2000000"+String(1001+k).padStart(5,"0")),estoque,minimo,local,criadoEm:D(120)},ex));
+  const pid=s=>(prods.find(p=>p.sku===s)||{}).id;
+  const abc=peds.find(p=>p.cliente==="Faculdade de Farmácia ABC");if(abc)abc.itensLista=[["VID-BK250",10],["VID-BV100",6],["POR-GR180",4],["VID-BU50",5],["VID-ER500",8]].map(([s,q])=>({produtoId:pid(s),qtd:q}));
+  const fer=peds.find(p=>p.cliente==="Dra. Fernanda Lima");if(fer)fer.itensLista=[{produtoId:pid("EQP-MIC-B"),qtd:1}];
+  const tec=peds.find(p=>p.cliente==="Tecnolab Indústria");if(tec){tec.itensLista=[{produtoId:pid("EQP-AGM10"),qtd:1},{produtoId:pid("EQP-ES40"),qtd:1}];tec.conferidoEm=D(0,3)}
+  const movs=[["EQP-AGM10","saida",1,0.13,"conferência","Tecnolab Indústria"],["EQP-ES40","saida",1,0.13,"conferência","Tecnolab Indústria"],["VID-PV10","entrada",20,1,"bip"],["PLA-PT90","entrada",30,2,"bip"]]
+   .map(([s,tipo,qtd,d,origem,cliente])=>Object.assign({id:id(),produtoId:pid(s),produto:(prods.find(p=>p.sku===s)||{}).nome,tipo,qtd,origem,cliente:cliente||"",em:D(d)},ex));
+  return {leads,negocios:negs,pedidos:peds,envios:envs,campanhas:camps,instagram:ig,produtos:prods,movimentos:movs,config:[]};
 }
 function localDb(){
-  const KEY="inovelabor_painel_demo_v2";let data;
+  const KEY="inovelabor_painel_demo_v3";let data;
   try{data=JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){}
   if(!data){data=seedDemo();try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}}
   const subs={};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}};
