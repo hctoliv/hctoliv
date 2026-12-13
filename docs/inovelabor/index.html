@@ -695,7 +695,7 @@ const PAGAS=["Meta Ads","Google Ads"];
 const LEAD_STATUS=["Novo","Em conversa","Lista recebida","Virou cotação","Sem interesse"];
 const SEGMENTOS=["Escola","Universidade / pesquisa","Indústria / controle de qualidade","Microbiologia / análises","Saúde (hospital, clínica)","Estudante / pessoa física","Revenda"];
 const CATALOGO=[["Vidrarias",142],["Equipamentos",118],["Plásticos",62],["Inox e ferragens",58],["Kits didáticos",53],["Consumíveis",49],["Reagentes e meios de cultura",34],["Modelos anatômicos",9],["Porcelanas",9],["Termômetros",8]];
-const S={clientes:[],cliSel:null,conteudos:[],influenciadores:[],parcerias:[],calModo:"mes",calMes:null,infModo:"funil",ctSt:"todos",ctSel:new Set(),pcSt:"todos",infSt:"todos",navGrp:null,produtos:[],movimentos:[],confPed:null,ultimoBip:null,entradaQtd:1,leads:[],negocios:[],pedidos:[],envios:[],campanhas:[],instagram:[],config:{},loaded:false,db:null,dbState:"loading",periodo:"90",leadFiltro:"Todos",funil:"direta"};
+const S={pedSt:"abertos",pedSel:new Set(),cliSt:"todos",cliSelSet:new Set(),prodSt:"todos",nfSt:"todos",clientes:[],cliSel:null,conteudos:[],influenciadores:[],parcerias:[],calModo:"mes",calMes:null,infModo:"funil",ctSt:"todos",ctSel:new Set(),pcSt:"todos",infSt:"todos",navGrp:null,produtos:[],movimentos:[],confPed:null,ultimoBip:null,entradaQtd:1,leads:[],negocios:[],pedidos:[],envios:[],campanhas:[],instagram:[],config:{},loaded:false,db:null,dbState:"loading",periodo:"90",leadFiltro:"Todos",funil:"direta"};
 const main=document.getElementById("main"),nav=document.getElementById("nav");
 
 /* ---------- utilidades ---------- */
@@ -988,21 +988,25 @@ function resumoFunis(){
 }
 
 function vPedidos(){
+  const FCOR={pagamento:"var(--mid)",separacao:"#5B6CC9",faturado:"#278787",transito:"#B7791F",entregue:"var(--good)"};
   const ord=k=>FASES.findIndex(f=>f[0]===k);
-  const ps=S.pedidos.slice().sort((a,b)=>ord(a.fase)-ord(b.fase)||String(a.previsaoEntrega).localeCompare(String(b.previsaoEntrega)));
-  const cont=k=>S.pedidos.filter(p=>p.fase===k).length;
-  return head("Pedidos de venda","Pedidos em andamento","Do pagamento até a entrega. Itens em estoque saem em 1 a 2 dias úteis: avance a etapa quando ela terminar.",'<button class="btn pri" data-act="novoPedido">Novo pedido</button>')
+  const st=S.pedSt||"abertos",cnt=k=>S.pedidos.filter(p=>k==="todos"||(k==="abertos"?p.fase!=="entregue":p.fase===k)).length;
+  const ps=S.pedidos.filter(p=>st==="todos"||(st==="abertos"?p.fase!=="entregue":p.fase===st)).sort((a,b)=>ord(a.fase)-ord(b.fase)||String(a.previsaoEntrega).localeCompare(String(b.previsaoEntrega)));
+  const sel=S.pedSel;[...sel].forEach(x=>{if(!ps.some(p=>p.id===x))sel.delete(x)});
+  const prox={pagamento:"Confirmar pagamento",separacao:"Concluir separação",faturado:"Despachar",transito:"Confirmar entrega"};
+  return head("Pedidos de venda","Pedidos de venda","Do pagamento até a entrega. Itens em estoque saem em 1 a 2 dias úteis.",'<button class="btn pri" data-act="novoPedido">Novo pedido</button>')
    +stateMsg()+exemploBanner()
-   +'<div class="kpis">'+kpi("Aguardando pagamento",int(cont("pagamento")),"pedidos")+kpi("Em separação",int(cont("separacao")),"pedidos")+kpi("Nota emitida",int(cont("faturado")),"prontos para sair")+kpi("Em trânsito",int(cont("transito")),"com rastreio")+kpi("Entregues",int(cont("entregue")),"no total","accent")+'</div>'
-   +(ps.length?ps.map(p=>{const i=ord(p.fase);
-     const datas={pagamento:p.dataPagamento,separacao:p.dataSeparacao,faturado:p.dataFaturamento,transito:p.dataEnvio,entregue:p.dataEntrega};
-     return '<article class="proj"><div class="proj-h"><div><h3>'+esc(p.cliente)+'</h3><div class="faint">'+esc(p.itens||"")+' · '+brl(p.valor)+(p.nf?' · NF '+esc(p.nf):"")+(p.obs?' · '+esc(p.obs):"")+'</div>'
-      +(p.rastreio||p.transportadora?'<div class="rast">'+esc([p.transportadora,p.rastreio].filter(Boolean).join(" · "))+'</div>':"")+'</div>'
-      +'<div class="controls"><span class="faint">Previsão <b class="num">'+esc(dtFull(p.previsaoEntrega))+'</b></span>'
-      +(p.fase!=="entregue"?'<button class="btn sm pri" data-act="avancarPed" data-id="'+esc(p.id)+'">'+({pagamento:"Confirmar pagamento",separacao:"Concluir separação",faturado:"Despachar",transito:"Confirmar entrega"}[p.fase]||"Avançar")+'</button>':'<span class="chip good">Entregue</span>')
-      +'<button class="btn sm" data-act="editarPed" data-id="'+esc(p.id)+'">Editar</button></div></div>'
-      +'<div class="steps">'+FASES.map(([k,l],j)=>'<div class="step '+(j<i||p.fase==="entregue"?"done":j===i?"now":"todo")+'"><div class="ln"></div><b>'+l+'</b><span class="faint num">'+(datas[k]?esc(dtFull(datas[k])):"—")+'</span></div>').join("")+'</div></article>'}).join("")
-    :'<div class="empty">Nenhum pedido ainda. Quando uma cotação fechar, use “Abrir pedido” no quadro de cotações.</div>');
+   +'<section class="panel"><div class="ltb">'+filtroBox("Pesquise por cliente, itens, NF ou rastreio")+'</div>'
+   +stabs([["abertos","Em aberto"],["todos","Todos"],...FASES],st,"pedSt",cnt,k=>FCOR[k])
+   +(ps.length?'<div class="tablewrap"><table><thead><tr><th class="ck"><input type="checkbox" data-act="pedSelTodos" aria-label="Selecionar todos"'+(ps.every(p=>sel.has(p.id))?" checked":"")+'></th><th>Cliente e itens</th><th>Situação</th><th>NF</th><th>Envio</th><th>Previsão</th><th class="r">Valor</th><th></th></tr></thead><tbody>'
+     +ps.map(p=>'<tr data-busca="'+esc(chaveNome([p.cliente,p.itens,p.nf,p.rastreio,p.transportadora].join(" ")))+'"'+(sel.has(p.id)?' class="sel"':"")+'><td class="ck"><input type="checkbox" data-act="pedSel" data-id="'+esc(p.id)+'" aria-label="Selecionar '+esc(p.cliente)+'"'+(sel.has(p.id)?" checked":"")+'></td>'
+       +'<td><b>'+esc(p.cliente)+'</b><div class="faint">'+esc([p.itens,p.obs].filter(Boolean).join(" · "))+'</div></td>'
+       +'<td><span class="sdot" style="--sc:'+FCOR[p.fase]+'">'+esc((FASES.find(f=>f[0]===p.fase)||[0,p.fase])[1])+'</span>'+(p.conferidoEm&&p.fase==="separacao"?'<div class="faint">conferido</div>':"")+'</td>'
+       +'<td class="num">'+esc(p.nf||"—")+'</td><td>'+esc(p.transportadora||"—")+(p.rastreio?'<div class="faint num">'+esc(p.rastreio)+'</div>':"")+'</td><td>'+esc(dtFull(p.previsaoEntrega))+'</td><td class="r">'+brl(p.valor)+'</td>'
+       +'<td class="r" style="white-space:nowrap">'+(p.fase!=="entregue"?'<button class="btn sm pri" data-act="avancarPed" data-id="'+esc(p.id)+'" title="'+esc(prox[p.fase]||"Avançar")+'">Avançar</button> ':"")+'<button class="btn sm" data-act="editarPed" data-id="'+esc(p.id)+'">Editar</button></td></tr>').join("")+'</tbody></table></div>'
+     :'<div class="empty">Nenhum pedido nesta situação.</div>')
+   +(sel.size?'<div class="bulk" role="toolbar" aria-label="Ações em lote"><b>'+sel.size+' selecionado'+(sel.size>1?"s":"")+'</b><button class="btn sm pri" data-act="pedBulkAvancar">Avançar etapa</button><button class="btn sm" data-act="pedSelLimpar">Limpar seleção</button></div>':"")
+   +'</section>';
 }
 
 function recompra(){
@@ -1375,54 +1379,68 @@ function histCliente(c){const k=chaveNome(c.nome);
 const filtroBox=ph=>'<input type="search" class="filtro" data-filtro placeholder="'+esc(ph)+'" aria-label="'+esc(ph)+'">';
 const cliFields=[{k:"nome",l:"Cliente ou instituição",req:1},{k:"tipo",l:"Tipo",opts:["Empresa (CNPJ)","Órgão público","Pessoa física (CPF)"],half:1},{k:"documento",l:"CNPJ ou CPF",half:1},{k:"segmento",l:"Segmento",opts:["",...SEGMENTOS],half:1},{k:"contato",l:"Pessoa de contato",half:1},{k:"telefone",l:"WhatsApp",half:1},{k:"email",l:"E-mail",t:"email",half:1},{k:"cidade",l:"Cidade",half:1},{k:"uf",l:"UF",half:1},{k:"obs",l:"Observações",area:1}];
 
-function vClientes(){
-  const c=S.clientes.find(x=>x.id===S.cliSel);
-  if(c){const h=histCliente(c);
+function fichaCliente(c){const h=histCliente(c);
     return head("Cadastros",c.nome,[c.tipo,c.documento,c.segmento].filter(Boolean).join(" · "),'<button class="btn" data-act="cliVoltar">Voltar</button><button class="btn pri" data-act="editarCliente" data-id="'+esc(c.id)+'">Editar</button>')
      +'<div class="kpis">'+kpi("Comprado",brl(h.total),"em pedidos pagos")+kpi("Pedidos",int(h.peds.length),"no total")+kpi("Cotações",int(h.negs.length),"no total")+kpi("Último pedido",h.ultimo?ago(h.ultimo):"—",h.ultimo?dtFull(h.ultimo):"nenhum ainda","accent")+'</div>'
      +'<section class="panel"><div class="panel-h"><h2>Contato</h2></div><div class="tablewrap"><table><tbody>'
        +[["Pessoa de contato",c.contato],["WhatsApp",c.telefone],["E-mail",c.email],["Cidade",[c.cidade,c.uf].filter(Boolean).join(" / ")],["Observações",c.obs]].map(([l,v])=>'<tr><th style="width:180px">'+esc(l)+'</th><td>'+esc(v||"—")+'</td></tr>').join("")+'</tbody></table></div></section>'
      +'<section class="panel"><div class="panel-h"><h2>Pedidos</h2></div>'+(h.peds.length?'<div class="tablewrap"><table><thead><tr><th>Data</th><th>Itens</th><th>Etapa</th><th>NF</th><th class="r">Valor</th></tr></thead><tbody>'+h.peds.map(p=>'<tr><td>'+esc(dtFull(p.dataPagamento||p.criadoEm))+'</td><td>'+esc(p.itens||"")+'</td><td>'+esc((FASES.find(f=>f[0]===p.fase)||[0,p.fase])[1])+'</td><td>'+esc(p.nf||"—")+'</td><td class="r">'+brl(p.valor)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Nenhum pedido deste cliente.</div>')+'</section>'
      +'<section class="panel"><div class="panel-h"><h2>Cotações</h2></div>'+(h.negs.length?'<div class="tablewrap"><table><thead><tr><th>Data</th><th>Itens</th><th>Etapa</th><th class="r">Valor</th></tr></thead><tbody>'+h.negs.map(n=>'<tr><td>'+esc(dtFull(n.criadoEm))+'</td><td>'+esc(n.itens||"")+'</td><td>'+esc(funilDe(n).curto+" · "+etapaNome(n.etapa))+'</td><td class="r">'+(N(n.valor)?brl(n.valor):"—")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Nenhuma cotação deste cliente.</div>')+'</section>'}
+function vClientes(){
+  const c=S.clientes.find(x=>x.id===S.cliSel);
+  if(c)return fichaCliente(c);
   S.cliSel=null;
-  const cs=S.clientes.map(x=>Object.assign({h:histCliente(x)},x)).sort((a,b)=>b.h.total-a.h.total||String(a.nome).localeCompare(String(b.nome)));
-  const ativos=cs.filter(x=>x.h.ultimo&&daysAgo(x.h.ultimo)<=90).length,parados=cs.filter(x=>x.h.ultimo&&daysAgo(x.h.ultimo)>60).length;
+  const SC={ativos:"var(--good)",parados:"var(--mid)",nunca:"#8A9BA5"};
+  const sit=x=>!x.h.ultimo?"nunca":daysAgo(x.h.ultimo)>60?"parados":"ativos";
+  const all=S.clientes.map(x=>Object.assign({h:histCliente(x)},x));
+  const st=S.cliSt||"todos",cnt=k=>all.filter(x=>k==="todos"||sit(x)===k).length;
+  const cs=all.filter(x=>st==="todos"||sit(x)===st).sort((a,b)=>b.h.total-a.h.total||String(a.nome).localeCompare(String(b.nome)));
+  const sel=S.cliSelSet;[...sel].forEach(x=>{if(!cs.some(r=>r.id===x))sel.delete(x)});
   return head("Cadastros","Clientes","Ficha única de cada cliente, com contato, documento e o histórico de cotações e pedidos.",'<button class="btn pri" data-act="novoCliente">Novo cliente</button>')
    +stateMsg()+exemploBanner()
-   +'<div class="kpis">'+kpi("Clientes",int(cs.length),"cadastrados")+kpi("Compraram",int(ativos),"nos últimos 90 dias")+kpi("Sem comprar",int(parados),"há mais de 60 dias")+kpi("Vendido",brl(cs.reduce((a,x)=>a+x.h.total,0)),"em pedidos pagos","accent")+'</div>'
-   +'<section class="panel"><div class="panel-h"><h2>Todos os clientes</h2>'+filtroBox("Buscar por nome, cidade ou documento")+'</div>'
-   +(cs.length?'<div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Segmento</th><th>WhatsApp</th><th>Cidade</th><th class="r">Pedidos</th><th class="r">Comprado</th><th>Último pedido</th><th></th></tr></thead><tbody>'
-     +cs.map(x=>'<tr data-busca="'+esc(chaveNome([x.nome,x.cidade,x.documento,x.segmento,x.contato].join(" ")))+'"><td><b>'+esc(x.nome)+'</b>'+(x.documento?'<div class="faint num">'+esc(x.documento)+'</div>':"")+'</td><td>'+esc(x.segmento||"—")+'</td><td class="num">'+esc(x.telefone||"—")+'</td><td>'+esc([x.cidade,x.uf].filter(Boolean).join(" / ")||"—")+'</td><td class="r">'+int(x.h.peds.length)+'</td><td class="r">'+brl(x.h.total)+'</td><td>'+esc(x.h.ultimo?ago(x.h.ultimo):"—")+'</td><td class="r"><button class="btn sm" data-act="verCliente" data-id="'+esc(x.id)+'">Abrir</button></td></tr>').join("")+'</tbody></table></div>'
-     :'<div class="empty">Nenhum cliente cadastrado.</div>')+'</section>';
+   +'<div class="kpis">'+kpi("Clientes",int(all.length),"cadastrados")+kpi("Compraram",int(cnt("ativos")),"nos últimos 60 dias")+kpi("Sem comprar",int(cnt("parados")),"há mais de 60 dias")+kpi("Vendido",brl(all.reduce((a,x)=>a+x.h.total,0)),"em pedidos pagos","accent")+'</div>'
+   +'<section class="panel"><div class="ltb">'+filtroBox("Pesquise por nome, cidade ou documento")+'</div>'
+   +stabs([["todos","Todos"],["ativos","Compraram"],["parados","Sem comprar"],["nunca","Nunca compraram"]],st,"cliSt",cnt,k=>SC[k])
+   +(cs.length?'<div class="tablewrap"><table><thead><tr><th class="ck"><input type="checkbox" data-act="cliSelTodos" aria-label="Selecionar todos"'+(cs.every(x=>sel.has(x.id))?" checked":"")+'></th><th>Cliente</th><th>Segmento</th><th>WhatsApp</th><th>Cidade</th><th>Situação</th><th class="r">Comprado</th><th></th></tr></thead><tbody>'
+     +cs.map(x=>{const s=sit(x);return '<tr data-busca="'+esc(chaveNome([x.nome,x.cidade,x.documento,x.segmento,x.contato].join(" ")))+'"'+(sel.has(x.id)?' class="sel"':"")+'><td class="ck"><input type="checkbox" data-act="cliSel" data-id="'+esc(x.id)+'" aria-label="Selecionar '+esc(x.nome)+'"'+(sel.has(x.id)?" checked":"")+'></td><td><b>'+esc(x.nome)+'</b>'+(x.documento?'<div class="faint num">'+esc(x.documento)+'</div>':"")+'</td><td>'+esc(x.segmento||"—")+'</td><td class="num">'+esc(x.telefone||"—")+'</td><td>'+esc([x.cidade,x.uf].filter(Boolean).join(" / ")||"—")+'</td><td><span class="sdot" style="--sc:'+SC[s]+'">'+(s==="nunca"?"Nunca comprou":"Último pedido "+esc(ago(x.h.ultimo)))+'</span></td><td class="r">'+brl(x.h.total)+'</td><td class="r"><button class="btn sm" data-act="verCliente" data-id="'+esc(x.id)+'">Abrir</button></td></tr>'}).join("")+'</tbody></table></div>'
+     :'<div class="empty">Nenhum cliente nesta situação.</div>')
+   +(sel.size?'<div class="bulk" role="toolbar" aria-label="Ações em lote"><b>'+sel.size+' selecionado'+(sel.size>1?"s":"")+'</b><button class="btn sm pri" data-act="cliBulkRepor">Abrir oferta de reposição</button><button class="btn sm" data-act="cliSelLimpar">Limpar seleção</button></div>':"")
+   +'</section>';
 }
 
 function vCatalogo(){
-  const ps=S.produtos.slice().sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
-  const semCod=ps.filter(x=>!x.codigoBarras).length,semPreco=ps.filter(x=>!N(x.preco)).length;
-  return head("Cadastros","Produtos","Cadastro de cada item: código de barras, SKU, preço e onde fica. O saldo e a entrada por bip ficam em Estoque.",'<button class="btn pri" data-act="novoProduto">Novo produto</button>')
+  const SC={ok:"var(--good)",comprar:"var(--mid)",zerado:"var(--bad)",semcod:"#8A9BA5"};
+  const sit=x=>N(x.estoque)<=0?"zerado":N(x.estoque)<N(x.minimo)?"comprar":"ok";
+  const all=S.produtos.slice().sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
+  const st=S.prodSt||"todos",cnt=k=>all.filter(x=>k==="todos"||(k==="semcod"?!x.codigoBarras:sit(x)===k)).length;
+  const ps=all.filter(x=>st==="todos"||(st==="semcod"?!x.codigoBarras:sit(x)===st));
+  return head("Cadastros","Produtos","Cadastro de cada item: código de barras, SKU, preço e onde fica. A entrada por bip fica em Estoque.",'<button class="btn pri" data-act="novoProduto">Novo produto</button>')
    +stateMsg()+exemploBanner()
-   +'<div class="kpis">'+kpi("Produtos",int(ps.length),"cadastrados")+kpi("Sem código de barras",int(semCod),"não dá para bipar")+kpi("Sem preço",int(semPreco),"completar o cadastro")+kpi("Valor em estoque",brl(ps.reduce((a,x)=>a+Math.max(0,N(x.estoque))*N(x.preco),0)),"pelo preço de venda","accent")+'</div>'
-   +'<section class="panel"><div class="panel-h"><h2>Catálogo</h2>'+filtroBox("Buscar por nome, SKU ou código")+'</div>'
-   +(ps.length?'<div class="tablewrap"><table><thead><tr><th>Produto</th><th>SKU</th><th>Código de barras</th><th>Marca</th><th>NCM</th><th class="r">Preço</th><th class="r">Saldo</th><th></th></tr></thead><tbody>'
-     +ps.map(x=>'<tr data-busca="'+esc(chaveNome([x.nome,x.sku,x.codigoBarras,x.marca].join(" ")))+'"><td><b>'+esc(x.nome)+'</b>'+(x.local?'<div class="faint">'+esc(x.local)+'</div>':"")+'</td><td class="num">'+esc(x.sku||"—")+'</td><td class="num">'+(x.codigoBarras?esc(x.codigoBarras):'<span class="chip mid">Falta</span>')+'</td><td>'+esc(x.marca||"—")+'</td><td class="num">'+esc(x.ncm||"—")+'</td><td class="r">'+(N(x.preco)?brl2(x.preco):"—")+'</td><td class="r">'+int(x.estoque)+'</td><td class="r"><button class="btn sm" data-act="editarProduto" data-id="'+esc(x.id)+'">Editar</button></td></tr>').join("")+'</tbody></table></div>'
-     :'<div class="empty">Nenhum produto cadastrado.</div>')+'</section>';
+   +'<div class="kpis">'+kpi("Produtos",int(all.length),"cadastrados")+kpi("Sem código de barras",int(cnt("semcod")),"não dá para bipar")+kpi("Sem preço",int(all.filter(x=>!N(x.preco)).length),"completar o cadastro")+kpi("Valor em estoque",brl(all.reduce((a,x)=>a+Math.max(0,N(x.estoque))*N(x.preco),0)),"pelo preço de venda","accent")+'</div>'
+   +'<section class="panel"><div class="ltb">'+filtroBox("Pesquise por nome, SKU ou código")+'</div>'
+   +stabs([["todos","Todos"],["ok","Em estoque"],["comprar","Comprar"],["zerado","Sem estoque"],["semcod","Sem código"]],st,"prodSt",cnt,k=>SC[k])
+   +(ps.length?'<div class="tablewrap"><table><thead><tr><th>Produto</th><th>SKU</th><th>Código de barras</th><th>Marca</th><th>NCM</th><th>Situação</th><th class="r">Preço</th><th class="r">Saldo</th><th></th></tr></thead><tbody>'
+     +ps.map(x=>{const s=sit(x);return '<tr data-busca="'+esc(chaveNome([x.nome,x.sku,x.codigoBarras,x.marca].join(" ")))+'"><td><b>'+esc(x.nome)+'</b>'+(x.local?'<div class="faint">'+esc(x.local)+'</div>':"")+'</td><td class="num" style="white-space:nowrap">'+esc(x.sku||"—")+'</td><td class="num">'+(x.codigoBarras?esc(x.codigoBarras):'<span class="sdot" style="--sc:'+SC.semcod+'">Falta</span>')+'</td><td>'+esc(x.marca||"—")+'</td><td class="num">'+esc(x.ncm||"—")+'</td><td><span class="sdot" style="--sc:'+SC[s]+'">'+({ok:"Em estoque",comprar:"Comprar",zerado:"Sem estoque"}[s])+'</span></td><td class="r">'+(N(x.preco)?brl2(x.preco):"—")+'</td><td class="r">'+int(x.estoque)+'</td><td class="r"><button class="btn sm" data-act="editarProduto" data-id="'+esc(x.id)+'">Editar</button></td></tr>'}).join("")+'</tbody></table></div>'
+     :'<div class="empty">Nenhum produto nesta situação.</div>')+'</section>';
 }
 
 function vNotas(){
-  const nfs=S.pedidos.filter(p=>p.nf).map(p=>({p,data:p.dataFaturamento||p.dataEnvio||p.criadoEm})).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
-  const pend=S.pedidos.filter(p=>!p.nf&&(p.conferidoEm||p.fase==="faturado"));
-  const mes=mesKey(now()),doMes=nfs.filter(x=>mesKey(x.data)===mes);
+  const SC={emitida:"var(--good)",esperando:"var(--mid)"};
+  const linhas=S.pedidos.filter(p=>p.nf||p.conferidoEm||p.fase==="faturado").map(p=>({p,s:p.nf?"emitida":"esperando",data:p.dataFaturamento||p.conferidoEm||p.criadoEm})).sort((a,b)=>(a.s===b.s?0:a.s==="esperando"?-1:1)||String(b.data).localeCompare(String(a.data)));
+  const st=S.nfSt||"todos",cnt=k=>linhas.filter(x=>k==="todos"||x.s===k).length,rows=linhas.filter(x=>st==="todos"||x.s===st);
+  const mes=mesKey(now()),doMes=linhas.filter(x=>x.s==="emitida"&&mesKey(x.data)===mes);
   return head("Vendas","Notas fiscais","Notas emitidas e pedidos que ainda esperam nota. A emissão continua no VHSYS; bipar o DANFE na conferência liga a nota ao pedido.","")
    +stateMsg()+exemploBanner()
    +'<div class="banner"><b>De onde vem a lista.</b><span>Por enquanto, das notas ligadas aos pedidos aqui no painel. Quando o VHSYS for conectado, a lista vem direto de lá, com o status da SEFAZ.</span></div>'
-   +'<div class="kpis">'+kpi("Notas no mês",int(doMes.length),"emitidas")+kpi("Faturado no mês",brl(doMes.reduce((a,x)=>a+N(x.p.valor),0)),"valor dos pedidos")+kpi("Esperando nota",int(pend.length),"pedidos conferidos","accent")+'</div>'
-   +(pend.length?'<section class="panel"><div class="panel-h"><h2>Esperando nota</h2></div><div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Conferido</th><th class="r">Valor</th><th></th></tr></thead><tbody>'+pend.map(p=>'<tr><td><b>'+esc(p.cliente)+'</b></td><td>'+esc(p.conferidoEm?ago(p.conferidoEm):"—")+'</td><td class="r">'+brl(p.valor)+'</td><td class="r"><button class="btn sm" data-act="irConferir" data-id="'+esc(p.id)+'">Bipar DANFE</button></td></tr>').join("")+'</tbody></table></div></section>':"")
-   +'<section class="panel"><div class="panel-h"><h2>Notas emitidas</h2>'+filtroBox("Buscar por número, cliente ou chave")+'</div>'
-   +(nfs.length?'<div class="tablewrap"><table><thead><tr><th>Número</th><th>Série</th><th>Cliente</th><th>Emissão</th><th>Chave de acesso</th><th class="r">Valor</th><th>Situação</th></tr></thead><tbody>'
-     +nfs.map(({p,data})=>'<tr data-busca="'+esc(chaveNome([p.nf,p.cliente,p.chaveNfe].join(" ")))+'"><td class="num"><b>'+esc(p.nf)+'</b></td><td class="num">'+esc(p.serieNf||"1")+'</td><td>'+esc(p.cliente)+'</td><td>'+esc(dtFull(data))+'</td><td class="num">'+(p.chaveNfe?'<span title="'+esc(p.chaveNfe)+'">'+esc(p.chaveNfe.slice(0,4)+"…"+p.chaveNfe.slice(-6))+'</span>':'<span class="faint">não bipada</span>')+'</td><td class="r">'+brl(p.valor)+'</td><td><span class="chip good">Emitida</span></td></tr>').join("")+'</tbody></table></div>'
-     :'<div class="empty">Nenhuma nota ligada a pedidos ainda.</div>')+'</section>';
+   +'<div class="kpis">'+kpi("Notas no mês",int(doMes.length),"emitidas")+kpi("Faturado no mês",brl(doMes.reduce((a,x)=>a+N(x.p.valor),0)),"valor dos pedidos")+kpi("Esperando nota",int(cnt("esperando")),"pedidos conferidos","accent")+'</div>'
+   +'<section class="panel"><div class="ltb">'+filtroBox("Pesquise por número, cliente ou chave")+'</div>'
+   +stabs([["todos","Todas"],["esperando","Esperando nota"],["emitida","Emitidas"]],st,"nfSt",cnt,k=>SC[k])
+   +(rows.length?'<div class="tablewrap"><table><thead><tr><th>Número</th><th>Série</th><th>Cliente</th><th>Data</th><th>Chave de acesso</th><th>Situação</th><th class="r">Valor</th><th></th></tr></thead><tbody>'
+     +rows.map(({p,s,data})=>'<tr data-busca="'+esc(chaveNome([p.nf,p.cliente,p.chaveNfe].join(" ")))+'"><td class="num"><b>'+esc(p.nf||"—")+'</b></td><td class="num">'+esc(p.nf?(p.serieNf||"1"):"—")+'</td><td>'+esc(p.cliente)+'</td><td>'+esc(dtFull(data))+'</td><td class="num">'+(p.chaveNfe?'<span title="'+esc(p.chaveNfe)+'">'+esc(p.chaveNfe.slice(0,4)+"…"+p.chaveNfe.slice(-6))+'</span>':'<span class="faint">'+(p.nf?"não bipada":"—")+'</span>')+'</td><td><span class="sdot" style="--sc:'+SC[s]+'">'+(s==="emitida"?"Emitida":"Esperando nota")+'</span></td><td class="r">'+brl(p.valor)+'</td><td class="r">'+(s==="esperando"?'<button class="btn sm pri" data-act="irConferir" data-id="'+esc(p.id)+'">Bipar DANFE</button>':"")+'</td></tr>').join("")+'</tbody></table></div>'
+     :'<div class="empty">Nenhuma nota nesta situação.</div>')+'</section>';
 }
 
+function proxFase(p){const i=FASES.findIndex(f=>f[0]===p.fase);const prox=FASES[i+1];if(!prox)return {};const campo={pagamento:"dataPagamento",separacao:"dataSeparacao",faturado:"dataFaturamento",transito:"dataEnvio"}[p.fase];const d={fase:prox[0]};if(campo&&!p[campo])d[campo]=now();if(prox[0]==="entregue")d.dataEntrega=now();return d}
 function seedClientes(data){
   const vistos={},out=[];let i=0;
   const pega=(nome,o)=>{const k=chaveNome(nome);if(!k)return;if(!vistos[k]){vistos[k]={id:"cl"+(++i),nome:String(nome).trim(),exemplo:true,criadoEm:o.criadoEm||new Date().toISOString()};out.push(vistos[k])}const c=vistos[k];["telefone","segmento","email"].forEach(f=>{if(!c[f]&&o[f])c[f]=o[f]})};
@@ -1512,6 +1530,17 @@ main.addEventListener("click",e=>{
   if(a==="filtroLead"){S.leadFiltro=b.dataset.v;render();return}
   if(a==="funil"){S.funil=b.dataset.v;try{localStorage.setItem("inove_funil",S.funil)}catch(_){}if(b.dataset.go&&location.hash!=="#vendas"){location.hash="vendas";return}render();return}
   if(a==="abrirNeg"){editarNeg(id);return}
+  if(a==="pedSt"){S.pedSt=b.dataset.v;S.pedSel=new Set();render();return}
+  if(a==="cliSt"){S.cliSt=b.dataset.v;S.cliSelSet=new Set();render();return}
+  if(a==="prodSt"){S.prodSt=b.dataset.v;render();return}
+  if(a==="nfSt"){S.nfSt=b.dataset.v;render();return}
+  if(a==="pedSel"){S.pedSel.has(id)?S.pedSel.delete(id):S.pedSel.add(id);render();return}
+  if(a==="cliSel"){S.cliSelSet.has(id)?S.cliSelSet.delete(id):S.cliSelSet.add(id);render();return}
+  if(a==="pedSelTodos"||a==="cliSelTodos"){const set=a==="pedSelTodos"?S.pedSel:S.cliSelSet,k=a==="pedSelTodos"?"pedSel":"cliSel";const ids=[...main.querySelectorAll('input[data-act="'+k+'"]')].filter(x=>x.closest("tr").style.display!=="none").map(x=>x.dataset.id);const all=ids.every(x=>set.has(x));ids.forEach(x=>all?set.delete(x):set.add(x));render();return}
+  if(a==="pedSelLimpar"){S.pedSel=new Set();render();return}
+  if(a==="cliSelLimpar"){S.cliSelSet=new Set();render();return}
+  if(a==="pedBulkAvancar"){if(!needDb())return;const ps=[...S.pedSel].map(x=>S.pedidos.find(p=>p.id===x)).filter(p=>p&&p.fase!=="entregue");Promise.all(ps.map(p=>S.db.collection("pedidos").doc(p.id).update(proxFase(p)))).then(()=>{S.pedSel=new Set();toast(ps.length+(ps.length>1?" pedidos avançaram":" pedido avançou"));render()}).catch(()=>toast("Não deu para salvar."));return}
+  if(a==="cliBulkRepor"){if(!needDb())return;const cs=[...S.cliSelSet].map(x=>S.clientes.find(c=>c.id===x)).filter(Boolean);Promise.all(cs.map(c=>{const h=histCliente(c);const ult=h.peds[0]||h.negs[0]||{};return S.db.collection("negocios").add({funil:"reposicao",etapa:"repor",cliente:c.nome,segmento:c.segmento||"",telefone:c.telefone||"",origem:"Cliente antigo",itens:ult.itens||"",valor:0,criadoEm:now(),atualizadoEm:now()})})).then(()=>{S.cliSelSet=new Set();toast(cs.length+(cs.length>1?" ofertas abertas":" oferta aberta")+" em Orçamentos › Reposição")}).catch(()=>toast("Não deu para salvar."));return}
   if(a==="novoCliente"){openForm("Novo cliente",cliFields,{tipo:"Empresa (CNPJ)"},d=>{if(S.clientes.some(x=>chaveNome(x.nome)===chaveNome(d.nome)))throw new Error("Já existe um cliente com esse nome.");return add("clientes",Object.assign(d,{criadoEm:now()}))});return}
   if(a==="editarCliente"){const x=S.clientes.find(y=>y.id===id);if(!x)return;openForm("Editar cliente",cliFields,x,d=>upd("clientes",id,d));return}
   if(a==="verCliente"){S.cliSel=id;render();window.scrollTo(0,0);return}
@@ -1808,7 +1837,7 @@ function localDb(){
   const KEY="inovelabor_painel_demo_v3";let data;
   try{data=JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){}
   if(!data){data=seedDemo();try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}}
-  if(!data.clientes){data.clientes=seedClientes(data);const pr={"VID-BK250":[18.9,"Vidrolabor"],"VID-ER500":[34.5,"Vidrolabor"],"VID-PR100":[29.9,"Vidrolabor"],"VID-BV100":[42,"Vidrolabor"],"VID-BU50":[96,"Vidrolabor"],"VID-PV10":[24.8,"Vidrolabor"],"POR-GR180":[58,"Chiarotti"],"PLA-PT90":[21.5,"Cralplast"],"PLA-PO200":[39.9,"Kasvi"],"REA-MAC500":[389,"Kasvi"],"EQP-AGM10":[1290,"Kasvi"],"EQP-ES40":[2890,"Solab"],"EQP-MIC-B":[1390,"Bioval"]};(data.produtos||[]).forEach(p=>{if(p.exemplo&&pr[p.sku]&&!p.preco){p.preco=pr[p.sku][0];p.marca=pr[p.sku][1];p.unidade="un"}});try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}}
+  if(!data.clientes){data.clientes=seedClientes(data);const pr={"VID-BK250":[18.9,""],"VID-ER500":[34.5,""],"VID-PR100":[29.9,""],"VID-BV100":[42,""],"VID-BU50":[96,""],"VID-PV10":[24.8,""],"POR-GR180":[58,""],"PLA-PT90":[21.5,""],"PLA-PO200":[39.9,""],"REA-MAC500":[389,""],"EQP-AGM10":[1290,""],"EQP-ES40":[2890,""],"EQP-MIC-B":[1390,""]};(data.produtos||[]).forEach(p=>{if(p.exemplo&&pr[p.sku]&&!p.preco){p.preco=pr[p.sku][0];p.marca=pr[p.sku][1];p.unidade="un"}});try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}}
   if(!data.conteudos){Object.assign(data,seedMkt());try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}}
   const subs={};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}};
   const strip=d=>{const o=Object.assign({},d);delete o.id;return o};
