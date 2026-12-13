@@ -633,6 +633,18 @@ body{background:var(--bg)}
 :root[data-theme="light"] .lg-claro{display:block}:root[data-theme="light"] .lg-escuro{display:none}
 .tema-btn svg{width:18px;height:18px}
 .tema-btn .sol{display:none}:root[data-theme="dark"] .tema-btn .sol{display:block}:root[data-theme="dark"] .tema-btn .lua{display:none}
+.cprog{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden;flex:1;min-width:80px}
+.cprog i{display:block;height:100%;background:var(--bronze);border-radius:999px;transition:width .25s}
+.cprog.sm{height:6px;margin-bottom:4px}
+.cprog-l{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 2px}
+.cprog-l b{font-size:1.1rem}
+tbody tr.prox{box-shadow:inset 3px 0 0 var(--bronze)}
+tbody tr.flash{background:color-mix(in srgb,var(--good-bg) 90%,transparent)}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:999px;padding:3px;gap:2px}
+.seg button{all:unset;cursor:pointer;padding:6px 14px;border-radius:999px;font-size:.85rem;color:var(--ink-soft)}
+.seg button.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg button:focus-visible{outline:2px solid var(--bronze)}
+@media (prefers-reduced-motion:reduce){.cprog i{transition:none}}
 </style>
 
 <section class="login" id="login" hidden>
@@ -738,7 +750,7 @@ const PAGAS=["Meta Ads","Google Ads"];
 const LEAD_STATUS=["Novo","Em conversa","Lista recebida","Virou cotação","Sem interesse"];
 const SEGMENTOS=["Escola","Universidade / pesquisa","Indústria / controle de qualidade","Microbiologia / análises","Saúde (hospital, clínica)","Estudante / pessoa física","Revenda"];
 const CATALOGO=[["Vidrarias",142],["Equipamentos",118],["Plásticos",62],["Inox e ferragens",58],["Kits didáticos",53],["Consumíveis",49],["Reagentes e meios de cultura",34],["Modelos anatômicos",9],["Porcelanas",9],["Termômetros",8]];
-const S={pedSt:"abertos",pedSel:new Set(),cliSt:"todos",cliSelSet:new Set(),prodSt:"todos",nfSt:"todos",clientes:[],cliSel:null,conteudos:[],influenciadores:[],parcerias:[],calModo:"mes",calMes:null,infModo:"funil",ctSt:"todos",ctSel:new Set(),pcSt:"todos",infSt:"todos",navGrp:null,produtos:[],movimentos:[],confPed:null,ultimoBip:null,entradaQtd:1,leads:[],negocios:[],pedidos:[],envios:[],campanhas:[],instagram:[],config:{},loaded:false,db:null,dbState:"loading",periodo:"90",leadFiltro:"Todos",funil:"direta"};
+const S={estModo:"entrada",estSt:"todos",ultimoProd:null,contagem:(()=>{try{return JSON.parse(localStorage.getItem("inove_contagem")||"{}")||{}}catch(_){return {}}})(),pedSt:"abertos",pedSel:new Set(),cliSt:"todos",cliSelSet:new Set(),prodSt:"todos",nfSt:"todos",clientes:[],cliSel:null,conteudos:[],influenciadores:[],parcerias:[],calModo:"mes",calMes:null,infModo:"funil",ctSt:"todos",ctSel:new Set(),pcSt:"todos",infSt:"todos",navGrp:null,produtos:[],movimentos:[],confPed:null,ultimoBip:null,entradaQtd:1,leads:[],negocios:[],pedidos:[],envios:[],campanhas:[],instagram:[],config:{},loaded:false,db:null,dbState:"loading",periodo:"90",leadFiltro:"Todos",funil:"direta"};
 const main=document.getElementById("main"),nav=document.getElementById("nav");
 
 /* ---------- utilidades ---------- */
@@ -1115,32 +1127,50 @@ function resumoConf(p){const it=itensDo(p),cf=confDo(p);let falta=0,sobra=0,tota
   Object.keys(cf).forEach(k=>{if(!it.some(i=>i.produtoId===k))sobra+=N(cf[k])});
   return {falta,sobra,total,lidos,ok:it.length>0&&falta===0&&sobra===0}}
 
-async function bipConferencia(cod){
+const reservadoDe=pid=>S.pedidos.filter(p=>!p.conferidoEm&&p.fase!=="entregue").reduce((a,p)=>a+itensDo(p).filter(i=>i.produtoId===pid).reduce((b,i)=>b+N(i.qtd),0),0);
+const saida30=pid=>S.movimentos.filter(m=>m.produtoId===pid&&m.tipo==="saida"&&daysAgo(m.em)<=30).reduce((a,m)=>a+N(m.qtd),0);
+const coberturaDe=x=>{const d=saida30(x.id)/30;return d>0?Math.floor(Math.max(0,N(x.estoque)-reservadoDe(x.id))/d):null};
+const partirQtd=c=>{const m=/^(\d{1,4})\s*[*xX]\s*(.+)$/.exec(c);return m&&N(m[1])>0?{q:N(m[1]),cod:limpaCod(m[2])}:{q:1,cod:c}};
+const ERRO_TIPO={errado:"Item que não é do pedido",amais:"Quantidade a mais",desconhecido:"Código não cadastrado"};
+async function erroConf(p,tipo,cod,txt){avisoBip("bad",txt);try{const e=(p.confErros||[]).concat([{tipo,cod,em:now()}]).slice(-50);await S.db.collection("pedidos").doc(p.id).update({confErros:e})}catch(_){}}
+async function aplicarContagem(){
+  const ids=Object.keys(S.contagem);if(!ids.length||!needDb())return;let certos=0,aj=0;
+  for(const pid of ids){const pr=prodDe(pid);if(!pr)continue;const dif=N(S.contagem[pid])-N(pr.estoque);
+    if(!dif){certos++;continue}aj++;
+    await S.db.collection("produtos").doc(pid).update({estoque:N(S.contagem[pid]),atualizadoEm:now(),contadoEm:now()});
+    await S.db.collection("movimentos").add({produtoId:pid,produto:pr.nome,tipo:"ajuste",qtd:dif,origem:"contagem",em:now()})}
+  const tot=certos+aj;S.contagem={};try{localStorage.removeItem("inove_contagem")}catch(_){}
+  S.estModo="entrada";S.ultimoBip={nivel:aj?"mid":"good",txt:"Contagem aplicada: "+certos+" de "+tot+" produtos batiam ("+pct(tot?certos/tot:1,0)+" de acurácia). "+aj+" ajuste"+(aj===1?"":"s")+" lançado"+(aj===1?"":"s")+".",em:Date.now()};render()}
+async function bipConferencia(raw){
   const p=S.pedidos.find(x=>x.id===S.confPed);if(!p)return;
-  if(ehChaveNfe(cod)){const nf=nfDaChave(cod);
+  if(ehChaveNfe(raw)){const nf=nfDaChave(raw);
     if(!p.conferidoEm){avisoBip("bad","Esse é o código de uma nota fiscal. Termine de bipar os produtos antes.");return}
-    await upd("pedidos",p.id,{nf:nf.numero,serieNf:nf.serie,chaveNfe:cod,fase:"faturado",dataFaturamento:p.dataFaturamento||now()});
+    await upd("pedidos",p.id,{nf:nf.numero,serieNf:nf.serie,chaveNfe:raw,fase:"faturado",dataFaturamento:p.dataFaturamento||now()});
     avisoBip("good","Nota fiscal "+nf.numero+" ligada ao pedido de "+p.cliente+".");return}
   if(p.conferidoEm){avisoBip("mid","Este pedido já foi conferido. Bipe o código de barras do DANFE para ligar a nota.");return}
-  const prod=acharProd(cod);
-  if(!prod){avisoBip("bad","Código "+cod+" não está cadastrado no estoque. Separe o item e confira o cadastro.");return}
+  const {q,cod}=partirQtd(raw);const prod=acharProd(cod);
+  if(!prod){await erroConf(p,"desconhecido",cod,"Código "+cod+" não está cadastrado. Separe o item e confira o cadastro.");return}
   const livre=!itensDo(p).length&&p.modoLivre;
   const item=itensDo(p).find(i=>i.produtoId===prod.id);
-  if(!item&&!livre){avisoBip("bad",prod.nome+" não faz parte deste pedido. Tire da caixa.");return}
-  const cf=Object.assign({},confDo(p));const n=N(cf[prod.id])+1;
-  if(item&&n>N(item.qtd)){avisoBip("bad",prod.nome+": o pedido pede "+N(item.qtd)+" e esta seria a unidade "+n+". Tire uma da caixa.");return}
-  cf[prod.id]=n;const hist=(p.confHist||[]).concat([prod.id]).slice(-200);
+  if(!item&&!livre){await erroConf(p,"errado",cod,prod.nome+" não faz parte deste pedido. Tire da caixa.");return}
+  const cf=Object.assign({},confDo(p));const n=N(cf[prod.id])+q;
+  if(item&&n>N(item.qtd)){await erroConf(p,"amais",cod,prod.nome+": o pedido pede "+N(item.qtd)+" e já foram bipados "+N(cf[prod.id])+". "+(q>1?"Não cabem mais "+q+".":"Tire uma da caixa."));return}
+  cf[prod.id]=n;const hist=(p.confHist||[]).concat(Array(q).fill(prod.id)).slice(-300);S.ultimoProd=prod.id;
   await S.db.collection("pedidos").doc(p.id).update({conf:cf,confHist:hist,confInicio:p.confInicio||now()});
-  avisoBip("good",prod.nome+(item?" · "+n+" de "+N(item.qtd):" · "+n+" bipado"+(n>1?"s":"")))}
-
-async function bipEntrada(cod){
-  if(ehChaveNfe(cod)){avisoBip("mid","Esse é o código de uma nota fiscal. Para entrada, bipe o código do produto.");return}
-  const prod=acharProd(cod);const q=Math.max(1,N(S.entradaQtd)||1);
+  const r=resumoConf(Object.assign({},p,{conf:cf}));
+  avisoBip("good",(q>1?q+"× ":"")+prod.nome+(item?" · "+n+" de "+N(item.qtd):" · "+n+" bipado"+(n>1?"s":""))+(item&&r.ok?". Pedido completo: pode concluir.":""))}
+async function bipEntrada(raw){
+  if(ehChaveNfe(raw)){avisoBip("mid","Esse é o código de uma nota fiscal. Aqui, bipe o código do produto.");return}
+  const {q:q0,cod}=partirQtd(raw);const prod=acharProd(cod);
+  if(S.estModo==="contagem"){
+    if(!prod){avisoBip("bad","Código "+cod+" não está cadastrado. Separe o item para cadastrar depois.");return}
+    S.contagem[prod.id]=N(S.contagem[prod.id])+q0;S.ultimoProd=prod.id;try{localStorage.setItem("inove_contagem",JSON.stringify(S.contagem))}catch(_){}
+    avisoBip("good",(q0>1?q0+"× ":"")+prod.nome+" · contados "+int(S.contagem[prod.id]));return}
+  const q=q0>1?q0:Math.max(1,N(S.entradaQtd)||1);
   if(!prod){bipSom(false);novoProduto(limpaCod(cod));return}
   await S.db.collection("produtos").doc(prod.id).update({estoque:N(prod.estoque)+q,atualizadoEm:now()});
   await S.db.collection("movimentos").add({produtoId:prod.id,produto:prod.nome,tipo:"entrada",qtd:q,origem:"bip",em:now()});
-  avisoBip("good","+"+q+" "+prod.nome+" · saldo "+int(N(prod.estoque)+q))}
-
+  S.ultimoProd=prod.id;avisoBip("good","+"+q+" "+prod.nome+" · saldo "+int(N(prod.estoque)+q))}
 function lerCodigo(cod){cod=limpaCod(cod);if(!cod)return;const v=curView();
   if(v==="conferencia"&&S.confPed)return bipConferencia(cod).catch(e=>toast(e&&e.message||"Não deu para salvar."));
   if(v==="estoque")return bipEntrada(cod).catch(e=>toast(e&&e.message||"Não deu para salvar."));
@@ -1170,45 +1200,60 @@ function vConferencia(){
   if(!p){S.confPed=null;
     const fila=S.pedidos.filter(x=>(x.fase==="separacao"||x.fase==="pagamento")&&!x.conferidoEm).sort((a,b)=>(a.fase==="separacao"?0:1)-(b.fase==="separacao"?0:1)||String(a.criadoEm).localeCompare(String(b.criadoEm)));
     const semNf=S.pedidos.filter(x=>x.conferidoEm&&!x.chaveNfe&&!x.nf);
+    const conf30=S.pedidos.filter(x=>x.conferidoEm&&daysAgo(x.conferidoEm)<=30),semErro=conf30.filter(x=>!(x.confErros||[]).length).length;
+    const erros30=S.pedidos.flatMap(x=>(x.confErros||[]).filter(e=>daysAgo(e.em)<=30).map(e=>Object.assign({cliente:x.cliente},e))).sort((a,b)=>String(b.em).localeCompare(String(a.em)));
     return head("Expedição","Separação e conferência","Abra o pedido, bipe cada item que vai na caixa e o painel avisa na hora se algo está errado ou faltando. No fim, bipe o DANFE para ligar a nota ao pedido.","")
      +stateMsg()+exemploBanner()
-     +'<div class="kpis">'+kpi("Para conferir",int(fila.length),"pedidos")+kpi("Conferidos sem nota",int(semNf.length),"falta bipar o DANFE")+kpi("Abaixo do mínimo",int(S.produtos.filter(x=>N(x.estoque)<N(x.minimo)).length),"produtos","accent")+'</div>'
+     +'<div class="kpis">'+kpi("Para conferir",int(fila.length),"pedidos")+kpi("Conferidos sem nota",int(semNf.length),"falta bipar o DANFE")+kpi("Pedidos sem erro",conf30.length?pct(semErro/conf30.length,0):"—",conf30.length?semErro+" de "+conf30.length+" nos últimos 30 dias":"nenhuma conferência ainda")+kpi("Erros pegos no bip",int(erros30.length),"nos últimos 30 dias","accent")+'</div>'
      +'<section class="panel"><div class="panel-h"><h2>Pedidos para conferir</h2></div>'
-     +(fila.length?'<div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Itens</th><th>Etapa</th><th class="r">Unidades</th><th></th></tr></thead><tbody>'
-       +fila.map(x=>{const r=resumoConf(x);return '<tr><td><b>'+esc(x.cliente)+'</b></td><td>'+esc(x.itens||"")+'</td><td>'+esc((FASES.find(f=>f[0]===x.fase)||[0,x.fase])[1])+'</td><td class="r">'+(itensDo(x).length?int(r.lidos)+" de "+int(r.total):"lista livre")+'</td><td class="r"><button class="btn sm pri" data-act="conferir" data-id="'+esc(x.id)+'">'+(r.lidos?"Continuar":"Conferir")+'</button></td></tr>'}).join("")+'</tbody></table></div>'
+     +(fila.length?'<div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Itens</th><th>Situação</th><th>Progresso</th><th></th></tr></thead><tbody>'
+       +fila.map(x=>{const r=resumoConf(x);const pc=r.total?r.lidos/r.total:0;return '<tr><td><b>'+esc(x.cliente)+'</b></td><td>'+esc(x.itens||"")+'</td><td><span class="sdot" style="--sc:'+(x.fase==="separacao"?"var(--bronze)":"var(--mid)")+'">'+esc((FASES.find(f=>f[0]===x.fase)||[0,x.fase])[1])+'</span></td><td style="min-width:150px">'+(itensDo(x).length?'<div class="cprog sm"><i style="width:'+Math.round(pc*100)+'%"></i></div><div class="faint">'+int(r.lidos)+" de "+int(r.total)+' unidades</div>':'<span class="faint">lista livre</span>')+'</td><td class="r"><button class="btn sm pri" data-act="conferir" data-id="'+esc(x.id)+'">'+(r.lidos?"Continuar":"Conferir")+'</button></td></tr>'}).join("")+'</tbody></table></div>'
        :'<div class="empty">Nenhum pedido esperando conferência.</div>')+'</section>'
-     +(semNf.length?'<section class="panel"><div class="panel-h"><h2>Conferidos, esperando a nota</h2></div><div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Conferido</th><th></th></tr></thead><tbody>'+semNf.map(x=>'<tr><td><b>'+esc(x.cliente)+'</b></td><td>'+esc(ago(x.conferidoEm))+'</td><td class="r"><button class="btn sm" data-act="conferir" data-id="'+esc(x.id)+'">Bipar DANFE</button></td></tr>').join("")+'</tbody></table></div></section>':"")}
+     +(semNf.length?'<section class="panel"><div class="panel-h"><h2>Conferidos, esperando a nota</h2></div><div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Conferido</th><th></th></tr></thead><tbody>'+semNf.map(x=>'<tr><td><b>'+esc(x.cliente)+'</b></td><td>'+esc(ago(x.conferidoEm))+'</td><td class="r"><button class="btn sm" data-act="conferir" data-id="'+esc(x.id)+'">Bipar DANFE</button></td></tr>').join("")+'</tbody></table></div></section>':"")
+     +(erros30.length?'<section class="panel"><div class="panel-h"><h2>Erros evitados na conferência</h2><span class="faint">o que teria ido errado para o cliente</span></div><div class="tablewrap"><table><thead><tr><th>Quando</th><th>Pedido</th><th>Tipo</th><th>Código</th></tr></thead><tbody>'+erros30.slice(0,10).map(e=>'<tr><td>'+esc(ago(e.em))+'</td><td>'+esc(e.cliente)+'</td><td><span class="sdot" style="--sc:var(--bad)">'+esc(ERRO_TIPO[e.tipo]||e.tipo)+'</span></td><td class="num">'+esc(e.cod)+'</td></tr>').join("")+'</tbody></table></div></section>':"")}
   const it=itensDo(p),cf=confDo(p),r=resumoConf(p),livre=!it.length;
-  const linhas=(livre?Object.keys(cf).map(k=>({produtoId:k,qtd:cf[k]})):it).map(i=>{const pr=prodDe(i.produtoId)||{nome:"Produto removido"};const b=N(cf[i.produtoId]),q=N(i.qtd);
-    const st=livre?["good","Bipado"]:b===q?["good","Completo"]:b>0?["mid","Faltam "+(q-b)]:["neutral","Falta bipar"];
-    return '<tr><td><b>'+esc(pr.nome)+'</b>'+(pr.local?'<div class="faint">'+esc(pr.local)+'</div>':"")+'</td><td class="num">'+esc(pr.codigoBarras||pr.sku||"—")+'</td><td class="r">'+int(livre?b:q)+'</td><td class="r"><b>'+int(b)+'</b></td><td><span class="chip '+st[0]+'">'+esc(st[1])+'</span></td></tr>'}).join("");
-  const feito=!!p.conferidoEm;
+  const base=(livre?Object.keys(cf).map(k=>({produtoId:k,qtd:cf[k]})):it).map(i=>Object.assign({pr:prodDe(i.produtoId)||{nome:"Produto removido"}},i));
+  base.sort((a,b)=>{const fa=N(cf[a.produtoId])>=N(a.qtd)?1:0,fb=N(cf[b.produtoId])>=N(b.qtd)?1:0;return (livre?0:fa-fb)||String(a.pr.local||"~").localeCompare(String(b.pr.local||"~"))||String(a.pr.nome).localeCompare(String(b.pr.nome))});
+  const prox=livre?null:base.find(i=>N(cf[i.produtoId])<N(i.qtd));
+  const linhas=base.map(i=>{const pr=i.pr,b=N(cf[i.produtoId]),q=N(i.qtd);
+    const st=livre?["var(--good)","Bipado"]:b===q?["var(--good)","Completo"]:b>0?["var(--mid)","Faltam "+(q-b)]:["var(--ink-faint)","Falta bipar"];
+    const cls=[i===prox?"prox":"",S.ultimoProd===i.produtoId&&S.ultimoBip&&Date.now()-S.ultimoBip.em<4000?"flash":""].filter(Boolean).join(" ");
+    return '<tr'+(cls?' class="'+cls+'"':"")+'><td><b>'+esc(pr.nome)+'</b>'+(i===prox?'<div class="faint">próximo a bipar</div>':"")+'</td><td>'+esc(pr.local||"—")+'</td><td class="num">'+esc(pr.codigoBarras||pr.sku||"—")+'</td><td class="r">'+int(livre?b:q)+'</td><td class="r"><b>'+int(b)+'</b></td><td><span class="sdot" style="--sc:'+st[0]+'">'+esc(st[1])+'</span></td></tr>'}).join("");
+  const feito=!!p.conferidoEm,pc=r.total?r.lidos/r.total:0,ne=(p.confErros||[]).length;
   return head("Separação e conferência",p.cliente,(p.itens||"")+(p.valor?" · "+brl(p.valor):""),'<button class="btn" data-act="sairConf">Voltar à lista</button>')
-   +bipBox(feito?(p.chaveNfe?"Pedido conferido e com nota ligada":"Bipe o código de barras do DANFE (a chave de 44 números)"):"Bipe cada item que vai na caixa")
+   +bipBox(feito?(p.chaveNfe?"Pedido conferido e com nota ligada":"Bipe o código de barras do DANFE (a chave de 44 números)"):"Bipe cada item que vai na caixa. Para várias unidades, digite a quantidade e * antes do código (ex.: 10*)")
+   +(!livre&&!feito?'<div class="cprog-l"><div class="cprog"><i style="width:'+Math.round(pc*100)+'%"></i></div><b class="num">'+int(r.lidos)+' / '+int(r.total)+'</b><span class="faint">'+(r.ok?"tudo conferido":"faltam "+int(r.total-r.lidos))+(ne?" · "+ne+" erro"+(ne>1?"s":"")+" pego"+(ne>1?"s":""):"")+'</span></div>':"")
    +(feito?'<section class="panel"><div class="panel-h"><h2>'+(p.chaveNfe?"Nota fiscal "+esc(p.nf)+" ligada":"Conferido "+esc(ago(p.conferidoEm)))+'</h2></div><p class="faint">'+(p.chaveNfe?'Chave <span class="num">'+esc(p.chaveNfe)+'</span>. O pedido já está em “Nota emitida” e pode ser despachado.':'O estoque destes itens já foi baixado. Emita a NF no VHSYS, imprima o DANFE e bipe o código de barras dele aqui.')+'</p></section>':"")
-   +'<section class="panel"><div class="panel-h"><h2>'+(livre?"Itens bipados":"Itens do pedido")+'</h2><span class="faint">'+(livre?int(Object.values(cf).reduce((a,b)=>a+N(b),0))+" unidades":int(r.lidos)+" de "+int(r.total)+" unidades"+(r.sobra?" · "+int(r.sobra)+" a mais":""))+'</span></div>'
-   +(linhas?'<div class="tablewrap"><table><thead><tr><th>Produto</th><th>Código</th><th class="r">Pedido</th><th class="r">Bipado</th><th>Situação</th></tr></thead><tbody>'+linhas+'</tbody></table></div>'
+   +'<section class="panel"><div class="panel-h"><h2>'+(livre?"Itens bipados":"Itens na ordem da prateleira")+'</h2><span class="faint">'+(livre?int(Object.values(cf).reduce((a,b)=>a+N(b),0))+" unidades":(r.sobra?int(r.sobra)+" a mais":""))+'</span></div>'
+   +(linhas?'<div class="tablewrap"><table><thead><tr><th>Produto</th><th>Prateleira</th><th>Código</th><th class="r">Pedido</th><th class="r">Bipado</th><th>Situação</th></tr></thead><tbody>'+linhas+'</tbody></table></div>'
      :'<div class="empty">'+(livre?(p.modoLivre?"Bipe o primeiro item. Cada leitura entra na lista deste pedido.":'Este pedido não tem a lista de itens cadastrada. Você pode montar a lista bipando o que vai na caixa. <div style="margin-top:10px"><button class="btn sm pri" data-act="modoLivre" data-id="'+esc(p.id)+'">Montar a lista bipando</button></div>'):"")+'</div>')
    +(!feito?'<div class="controls" style="justify-content:flex-end;gap:8px">'+((p.confHist||[]).length?'<button class="btn" data-act="desfazerBip" data-id="'+esc(p.id)+'">Desfazer o último</button>':"")+'<button class="btn pri" data-act="concluirConf" data-id="'+esc(p.id)+'"'+((livre?Object.keys(cf).length:r.ok)?"":" disabled")+'>Concluir e baixar estoque</button></div>':"")+'</section>';
 }
-
 function vEstoque(){
-  const ps=S.produtos.slice().sort((a,b)=>(N(a.estoque)<N(a.minimo)?0:1)-(N(b.estoque)<N(b.minimo)?0:1)||String(a.nome).localeCompare(String(b.nome)));
-  const baixo=ps.filter(x=>N(x.estoque)<N(x.minimo));const movs=S.movimentos.slice().sort((a,b)=>String(b.em).localeCompare(String(a.em))).slice(0,12);
-  const hoje=S.movimentos.filter(m=>daysAgo(m.em)<1);
-  return head("Suprimentos","Estoque","Saldo de cada produto, o que está abaixo do mínimo e a entrada de mercadoria por bip.",'<button class="btn pri" data-act="novoProduto">Novo produto</button>')
+  const SC={ok:"var(--good)",comprar:"var(--mid)",zerado:"var(--bad)",reservado:"var(--bronze)"};
+  const all=S.produtos.map(x=>{const res=reservadoDe(x.id),disp=N(x.estoque)-res;return Object.assign({res,disp,cob:coberturaDe(x),sit:N(x.estoque)<=0?"zerado":disp<N(x.minimo)?"comprar":"ok"},x)});
+  const st=S.estSt||"todos",cnt=k=>all.filter(x=>k==="todos"||(k==="reservado"?x.res>0:x.sit===k)).length;
+  const ps=all.filter(x=>st==="todos"||(st==="reservado"?x.res>0:x.sit===st)).sort((a,b)=>({zerado:0,comprar:1,ok:2}[a.sit]-{zerado:0,comprar:1,ok:2}[b.sit])||String(a.nome).localeCompare(String(b.nome)));
+  const movs=S.movimentos.slice().sort((a,b)=>String(b.em).localeCompare(String(a.em))).slice(0,30);
+  const valor=all.reduce((a,x)=>a+Math.max(0,N(x.estoque))*N(x.preco),0);
+  const cont=S.estModo==="contagem",cids=Object.keys(S.contagem);
+  const mov=m=>m.tipo==="entrada"?["var(--good)","Entrada","+"]:m.tipo==="ajuste"?["var(--bronze)","Ajuste",N(m.qtd)>0?"+":"−"]:["var(--ink-faint)","Saída","−"];
+  return head("Suprimentos","Estoque","Disponível para vender, o que está reservado em pedidos, quanto tempo o saldo dura e o que comprar.",'<button class="btn" data-act="novoProduto">Novo produto</button>')
    +stateMsg()+exemploBanner()
-   +'<div class="kpis">'+kpi("Produtos",int(ps.length),"cadastrados")+kpi("Abaixo do mínimo",int(baixo.length),"comprar")+kpi("Unidades",int(ps.reduce((a,x)=>a+Math.max(0,N(x.estoque)),0)),"em estoque")+kpi("Movimentos hoje",int(hoje.length),"entradas e saídas","accent")+'</div>'
-   +'<section class="panel"><div class="panel-h"><h2>Entrada de mercadoria</h2><label class="faint" style="display:flex;align-items:center;gap:8px">Quantidade por leitura <input type="number" min="1" step="1" value="'+esc(S.entradaQtd||1)+'" data-act="entradaQtd" style="width:72px"></label></div>'
-   +bipBox("Bipe o produto que chegou: cada leitura soma no saldo. Código novo abre o cadastro.")+'</section>'
-   +'<section class="panel"><div class="panel-h"><h2>Produtos</h2></div>'
-   +(ps.length?'<div class="tablewrap"><table><thead><tr><th>Produto</th><th>Código de barras</th><th>Onde fica</th><th class="r">Saldo</th><th class="r">Mínimo</th><th>Situação</th><th></th></tr></thead><tbody>'
-     +ps.map(x=>{const b=N(x.estoque)<N(x.minimo),z=N(x.estoque)<=0;return '<tr><td><b>'+esc(x.nome)+'</b>'+(x.sku?'<div class="faint">'+esc(x.sku)+'</div>':"")+'</td><td class="num">'+esc(x.codigoBarras||"—")+'</td><td>'+esc(x.local||"—")+'</td><td class="r"><b>'+int(x.estoque)+'</b></td><td class="r">'+int(x.minimo)+'</td><td><span class="chip '+(z?"bad":b?"mid":"good")+'">'+(z?"Sem estoque":b?"Comprar":"Ok")+'</span></td><td class="r"><button class="btn sm" data-act="editarProduto" data-id="'+esc(x.id)+'">Editar</button></td></tr>'}).join("")+'</tbody></table></div>'
-     :'<div class="empty">Nenhum produto cadastrado. Bipe um código acima para cadastrar.</div>')+'</section>'
-   +'<section class="panel"><div class="panel-h"><h2>Últimos movimentos</h2></div>'
-   +(movs.length?'<div class="tablewrap"><table><thead><tr><th>Quando</th><th>Produto</th><th>Tipo</th><th class="r">Qtd.</th><th>Origem</th></tr></thead><tbody>'+movs.map(m=>'<tr><td>'+esc(ago(m.em))+'</td><td>'+esc(m.produto||(prodDe(m.produtoId)||{}).nome||"")+'</td><td><span class="chip '+(m.tipo==="entrada"?"good":"neutral")+'">'+(m.tipo==="entrada"?"Entrada":"Saída")+'</span></td><td class="r">'+(m.tipo==="entrada"?"+":"−")+int(m.qtd)+'</td><td>'+esc(m.cliente?m.origem+" · "+m.cliente:m.origem||"")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Nenhum movimento ainda.</div>')+'</section>';
+   +'<div class="kpis">'+kpi("Comprar agora",int(cnt("comprar")+cnt("zerado")),cnt("zerado")?cnt("zerado")+" sem estoque":"abaixo do mínimo")+kpi("Reservado em pedidos",int(all.reduce((a,x)=>a+x.res,0)),"unidades ainda não conferidas")+kpi("Valor em estoque",brl(valor),"pelo preço de venda")+kpi("Movimentos hoje",int(S.movimentos.filter(m=>daysAgo(m.em)<1).length),"entradas, saídas e ajustes","accent")+'</div>'
+   +'<section class="panel"><div class="panel-h"><h2>'+(cont?"Contagem de inventário":"Entrada de mercadoria")+'</h2><div class="seg" role="tablist"><button type="button" class="'+(cont?"":"on")+'" data-act="estModo" data-v="entrada">Entrada</button><button type="button" class="'+(cont?"on":"")+'" data-act="estModo" data-v="contagem">Contagem</button></div></div>'
+   +(cont?bipBox("Bipe cada unidade que está na prateleira. No fim, o painel compara com o saldo e lança os ajustes.")
+     +(cids.length?'<div class="tablewrap"><table><thead><tr><th>Produto</th><th class="r">No sistema</th><th class="r">Contado</th><th class="r">Diferença</th></tr></thead><tbody>'+cids.map(k=>{const pr=prodDe(k)||{nome:"?"},d=N(S.contagem[k])-N(pr.estoque);return '<tr'+(S.ultimoProd===k?' class="flash"':"")+'><td><b>'+esc(pr.nome)+'</b><div class="faint">'+esc(pr.local||"")+'</div></td><td class="r">'+int(pr.estoque)+'</td><td class="r"><b>'+int(S.contagem[k])+'</b></td><td class="r"><span class="sdot" style="--sc:'+(d?"var(--mid)":"var(--good)")+'">'+(d>0?"+":"")+int(d)+'</span></td></tr>'}).join("")+'</tbody></table></div><div class="controls" style="justify-content:flex-end;gap:8px"><button class="btn" data-act="contagemLimpar">Recomeçar</button><button class="btn pri" data-act="contagemAplicar">Aplicar ajustes de '+cids.length+' produto'+(cids.length>1?"s":"")+'</button></div>':'<div class="empty">Nenhum produto contado ainda. Dica: conte uma prateleira por vez.</div>')
+     :'<div class="ltb"><label class="faint" style="display:flex;align-items:center;gap:8px">Quantidade por leitura <input type="number" min="1" step="1" value="'+esc(S.entradaQtd||1)+'" data-act="entradaQtd" style="width:72px"></label></div>'+bipBox("Bipe o produto que chegou: cada leitura soma no saldo. Código novo abre o cadastro."))
+   +'</section>'
+   +'<section class="panel"><div class="ltb">'+filtroBox("Pesquise por produto, SKU ou prateleira")+'</div>'
+   +stabs([["todos","Todos"],["comprar","Comprar"],["zerado","Sem estoque"],["reservado","Com reserva"],["ok","Em estoque"]],st,"estSt",cnt,k=>SC[k])
+   +(ps.length?'<div class="tablewrap"><table><thead><tr><th>Produto</th><th>Prateleira</th><th class="r">Saldo</th><th class="r">Reservado</th><th class="r">Disponível</th><th class="r">Mínimo</th><th class="r">Dura</th><th>Situação</th><th></th></tr></thead><tbody>'
+     +ps.map(x=>'<tr data-busca="'+esc(chaveNome([x.nome,x.sku,x.local,x.codigoBarras].join(" ")))+'"><td><b>'+esc(x.nome)+'</b>'+(x.sku?'<div class="faint">'+esc(x.sku)+'</div>':"")+'</td><td>'+esc(x.local||"—")+'</td><td class="r">'+int(x.estoque)+'</td><td class="r">'+(x.res?int(x.res):"—")+'</td><td class="r"><b>'+int(x.disp)+'</b></td><td class="r">'+int(x.minimo)+'</td><td class="r" style="white-space:nowrap" title="Pelo ritmo de saída dos últimos 30 dias">'+(x.cob==null?"—":x.cob+" dias")+'</td><td><span class="sdot" style="--sc:'+SC[x.sit]+'">'+({ok:"Em estoque",comprar:"Comprar",zerado:"Sem estoque"}[x.sit])+'</span></td><td class="r"><button class="btn sm" data-act="editarProduto" data-id="'+esc(x.id)+'">Editar</button></td></tr>').join("")+'</tbody></table></div>'
+     :'<div class="empty">Nenhum produto nesta situação.</div>')+'</section>'
+   +'<section class="panel"><div class="panel-h"><h2>Movimentos</h2></div><div class="ltb">'+filtroBox("Pesquise por produto, cliente ou origem")+'</div>'
+   +(movs.length?'<div class="tablewrap"><table><thead><tr><th>Quando</th><th>Produto</th><th>Tipo</th><th class="r">Qtd.</th><th>Origem</th></tr></thead><tbody>'+movs.map(m=>{const t=mov(m);return '<tr data-busca="'+esc(chaveNome([m.produto,m.cliente,m.origem].join(" ")))+'"><td>'+esc(ago(m.em))+'</td><td>'+esc(m.produto||(prodDe(m.produtoId)||{}).nome||"")+'</td><td><span class="sdot" style="--sc:'+t[0]+'">'+t[1]+'</span></td><td class="r">'+t[2]+int(Math.abs(N(m.qtd)))+'</td><td>'+esc(m.cliente?m.origem+" · "+m.cliente:m.origem||"")+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">Nenhum movimento ainda.</div>')+'</section>';
 }
-
 /* câmera: fica fora do <main> para não ser apagada a cada atualização da tela */
 let camStop=null,camUltimo={c:"",t:0};
 function camAchou(c){const t=Date.now();if(c===camUltimo.c&&t-camUltimo.t<1800)return;camUltimo={c,t};lerCodigo(c)}
@@ -1584,6 +1629,10 @@ main.addEventListener("click",e=>{
   if(a==="cliSelLimpar"){S.cliSelSet=new Set();render();return}
   if(a==="pedBulkAvancar"){if(!needDb())return;const ps=[...S.pedSel].map(x=>S.pedidos.find(p=>p.id===x)).filter(p=>p&&p.fase!=="entregue");Promise.all(ps.map(p=>S.db.collection("pedidos").doc(p.id).update(proxFase(p)))).then(()=>{S.pedSel=new Set();toast(ps.length+(ps.length>1?" pedidos avançaram":" pedido avançou"));render()}).catch(()=>toast("Não deu para salvar."));return}
   if(a==="cliBulkRepor"){if(!needDb())return;const cs=[...S.cliSelSet].map(x=>S.clientes.find(c=>c.id===x)).filter(Boolean);Promise.all(cs.map(c=>{const h=histCliente(c);const ult=h.peds[0]||h.negs[0]||{};return S.db.collection("negocios").add({funil:"reposicao",etapa:"repor",cliente:c.nome,segmento:c.segmento||"",telefone:c.telefone||"",origem:"Cliente antigo",itens:ult.itens||"",valor:0,criadoEm:now(),atualizadoEm:now()})})).then(()=>{S.cliSelSet=new Set();toast(cs.length+(cs.length>1?" ofertas abertas":" oferta aberta")+" em Orçamentos › Reposição")}).catch(()=>toast("Não deu para salvar."));return}
+  if(a==="estModo"){S.estModo=b.dataset.v;S.ultimoBip=null;render();return}
+  if(a==="estSt"){S.estSt=b.dataset.v;render();return}
+  if(a==="contagemLimpar"){S.contagem={};try{localStorage.removeItem("inove_contagem")}catch(_){}render();return}
+  if(a==="contagemAplicar"){b.disabled=true;aplicarContagem().catch(e=>{toast(e&&e.message||"Não deu para salvar.");b.disabled=false});return}
   if(a==="novoCliente"){openForm("Novo cliente",cliFields,{tipo:"Empresa (CNPJ)"},d=>{if(S.clientes.some(x=>chaveNome(x.nome)===chaveNome(d.nome)))throw new Error("Já existe um cliente com esse nome.");return add("clientes",Object.assign(d,{criadoEm:now()}))});return}
   if(a==="editarCliente"){const x=S.clientes.find(y=>y.id===id);if(!x)return;openForm("Editar cliente",cliFields,x,d=>upd("clientes",id,d));return}
   if(a==="verCliente"){S.cliSel=id;render();window.scrollTo(0,0);return}
