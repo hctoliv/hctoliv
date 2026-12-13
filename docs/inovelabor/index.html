@@ -1,4 +1,6 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex"><script>window.RF_MODO="demo"</script><script>try{var t=localStorage.getItem("rf_tema");document.documentElement.setAttribute("data-theme",t==="dark"||t==="light"?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))}catch(e){document.documentElement.setAttribute("data-theme","light")}</script><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}</style></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex"><script>window.RF_MODO="demo"</script><script>try{var t=localStorage.getItem("rf_tema");document.documentElement.setAttribute("data-theme",t==="dark"||t==="light"?t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))}catch(e){document.documentElement.setAttribute("data-theme","light")}</script><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}.frete-form{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:12px;align-items:end;padding:4px 0 8px}
+@media (max-width:900px){.frete-form{grid-template-columns:repeat(2,minmax(0,1fr))}.frete-form .btn{grid-column:1/-1}}
+</style></head><body>
 <title>Painel InoveLabor</title>
 <link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0A2233">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -869,6 +871,7 @@ const IC={
  clientes:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5"/>',
  catalogo:'<path d="M4 7l8-4 8 4-8 4z"/><path d="M4 7v10l8 4 8-4V7M12 11v10"/>',
  notas:'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>',
+ envio:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><path d="M6 11h5"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
  compras:'<path d="M4 5h2l2 10h10l2-7H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
  conferencia:'<path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2"/><path d="M8 9v6M11 9v6M13.5 9v6M16 9v6"/>',
  estoque:'<path d="M3 9l9-5 9 5v10H3z"/><path d="M7 19v-6h10v6M7 16h10"/>',
@@ -880,7 +883,7 @@ const GRUPOS=[
  ["Cadastros",[["clientes","Clientes"],["catalogo","Produtos"]]],
  ["Vendas",[["leads","Leads do WhatsApp"],["vendas","Orçamentos"],["pedidos","Pedidos de venda"],["notas","Notas fiscais"]]],
  ["Suprimentos",[["estoque","Estoque"],["compras","Compras"]]],
- ["Expedição",[["conferencia","Separação e conferência"]]],
+ ["Expedição",[["conferencia","Separação e conferência"],["envio","Cotação de frete"]]],
  ["Marketing",[["calendario","Calendário de conteúdo"],["influenciadores","Influenciadores"],["marketing","Anúncios"],["instagram","Instagram"],["emails","E-mail marketing"]]],
  ["Relatórios",[["produtos","Mais cotados"]]],
  ["Configurações",[["conexoes","Integrações"],["equipe","Equipe e acessos"]]]];
@@ -903,7 +906,7 @@ const PAGAS=["Meta Ads","Google Ads"];
 const LEAD_STATUS=["Novo","Em conversa","Lista recebida","Virou cotação","Sem interesse"];
 const SEGMENTOS=["Escola","Universidade / pesquisa","Indústria / controle de qualidade","Microbiologia / análises","Saúde (hospital, clínica)","Estudante / pessoa física","Revenda"];
 const CATALOGO=[["Vidrarias",142],["Equipamentos",118],["Plásticos",62],["Inox e ferragens",58],["Kits didáticos",53],["Consumíveis",49],["Reagentes e meios de cultura",34],["Modelos anatômicos",9],["Porcelanas",9],["Termômetros",8]];
-const S={compras:[],ocSel:null,ocSt:"abertas",sugSel:new Set(),estModo:"entrada",estSt:"todos",ultimoProd:null,contagem:(()=>{try{return JSON.parse(localStorage.getItem("inove_contagem")||"{}")||{}}catch(_){return {}}})(),pedSt:"abertos",pedSel:new Set(),cliSt:"todos",cliSelSet:new Set(),prodSt:"todos",nfSt:"todos",clientes:[],cliSel:null,conteudos:[],influenciadores:[],parcerias:[],calModo:"mes",calMes:null,infModo:"funil",ctSt:"todos",ctSel:new Set(),pcSt:"todos",infSt:"todos",navGrp:null,produtos:[],movimentos:[],confPed:null,ultimoBip:null,entradaQtd:1,leads:[],negocios:[],pedidos:[],envios:[],campanhas:[],instagram:[],config:{},loaded:false,db:null,dbState:"loading",periodo:"90",leadFiltro:"Todos",funil:"direta"};
+const S={freteSel:null,freteOps:null,freteMsg:"",freteVol:null,compras:[],ocSel:null,ocSt:"abertas",sugSel:new Set(),estModo:"entrada",estSt:"todos",ultimoProd:null,contagem:(()=>{try{return JSON.parse(localStorage.getItem("inove_contagem")||"{}")||{}}catch(_){return {}}})(),pedSt:"abertos",pedSel:new Set(),cliSt:"todos",cliSelSet:new Set(),prodSt:"todos",nfSt:"todos",clientes:[],cliSel:null,conteudos:[],influenciadores:[],parcerias:[],calModo:"mes",calMes:null,infModo:"funil",ctSt:"todos",ctSel:new Set(),pcSt:"todos",infSt:"todos",navGrp:null,produtos:[],movimentos:[],confPed:null,ultimoBip:null,entradaQtd:1,leads:[],negocios:[],pedidos:[],envios:[],campanhas:[],instagram:[],config:{},loaded:false,db:null,dbState:"loading",periodo:"90",leadFiltro:"Todos",funil:"direta"};
 const main=document.getElementById("main"),nav=document.getElementById("nav");
 
 /* ---------- utilidades ---------- */
@@ -1356,7 +1359,7 @@ function lerCodigo(cod){cod=limpaCod(cod);if(!cod)return;const v=curView();
   if(v==="estoque")return bipEntrada(cod).catch(e=>toast(e&&e.message||"Não deu para salvar."));
   if(v==="conferencia")avisoBip("mid","Escolha o pedido antes de bipar.")}
 
-const prodFields=[{k:"nome",l:"Produto",req:1},{k:"fornecedor",l:"Fornecedor principal",half:1},{k:"prazoDias",l:"Prazo do fornecedor (dias)",t:"number",half:1},{k:"marca",l:"Marca",half:1},{k:"unidade",l:"Unidade (un, cx, pct)",half:1},{k:"preco",l:"Preço de venda (R$)",t:"number",half:1},{k:"ncm",l:"NCM",half:1},{k:"codigoBarras",l:"Código de barras",half:1},{k:"sku",l:"Código interno (SKU)",half:1},{k:"estoque",l:"Saldo em estoque",t:"number",half:1},{k:"minimo",l:"Estoque mínimo",t:"number",half:1},{k:"local",l:"Onde fica (prateleira)"},{k:"vhsysId",l:"Id do produto no VHSYS",half:1},{k:"trayId",l:"Id do produto na Tray",half:1}];
+const prodFields=[{k:"nome",l:"Produto",req:1},{k:"fornecedor",l:"Fornecedor principal",half:1},{k:"prazoDias",l:"Prazo do fornecedor (dias)",t:"number",half:1},{k:"marca",l:"Marca",half:1},{k:"unidade",l:"Unidade (un, cx, pct)",half:1},{k:"preco",l:"Preço de venda (R$)",t:"number",half:1},{k:"ncm",l:"NCM",half:1},{k:"codigoBarras",l:"Código de barras",half:1},{k:"sku",l:"Código interno (SKU)",half:1},{k:"estoque",l:"Saldo em estoque",t:"number",half:1},{k:"minimo",l:"Estoque mínimo",t:"number",half:1},{k:"local",l:"Onde fica (prateleira)"},{k:"peso",l:"Peso com embalagem (kg)",t:"number",half:1},{k:"altura",l:"Altura (cm)",t:"number",half:1},{k:"largura",l:"Largura (cm)",t:"number",half:1},{k:"comprimento",l:"Comprimento (cm)",t:"number",half:1},{k:"vhsysId",l:"Id do produto no VHSYS",half:1},{k:"trayId",l:"Id do produto na Tray",half:1}];
 function novoProduto(cod){openForm(cod?"Código novo: cadastrar produto":"Novo produto",prodFields,{codigoBarras:cod||"",estoque:0,minimo:0},
   async d=>{if(d.codigoBarras&&acharProd(d.codigoBarras))throw new Error("Já existe um produto com esse código.");await add("produtos",Object.assign(d,{criadoEm:now()}));if(N(d.estoque)>0)await S.db.collection("movimentos").add({produto:d.nome,tipo:"entrada",qtd:N(d.estoque),origem:"cadastro",em:now()})})}
 
@@ -1821,8 +1824,62 @@ function vCompras(){
      :'<div class="empty">Nenhuma ordem de compra nesta situação.</div>')+'</section>';
 }
 
+/* ---------- expedição: cotação de frete (Melhor Envio no servidor; simulação na prévia) ---------- */
+const soDig=v=>String(v||"").replace(/\D/g,"");
+const FASE_COR={pagamento:"var(--mid)",separacao:"#5B6CC9",faturado:"#278787",transito:"#B7791F",entregue:"var(--good)"};
+const aEnviar=()=>S.pedidos.filter(p=>!p.cancelado&&(p.fase==="separacao"||p.fase==="faturado")).sort((a,b)=>String(a.dataPagamento||a.criadoEm).localeCompare(String(b.dataPagamento||b.criadoEm)));
+function volumeDe(p){ // uma caixa estimada pelos produtos do pedido
+  let peso=0,vol=0,maior=[0,0,0];
+  itensDo(p).forEach(i=>{const x=prodDe(i.produtoId)||{};const q=N(i.qtd)||1;peso+=(N(x.peso)||0.3)*q;
+    const d=[N(x.altura)||10,N(x.largura)||10,N(x.comprimento)||15].sort((a,b)=>b-a);vol+=d[0]*d[1]*d[2]*q;maior=maior.map((m,k)=>Math.max(m,d[k]))});
+  if(!vol)return {peso:1,altura:20,largura:20,comprimento:30};
+  const lado=Math.cbrt(vol*1.15);const c=Math.ceil(Math.max(maior[0],lado)),l=Math.ceil(Math.max(maior[1],lado)),a=Math.ceil(Math.max(maior[2],vol*1.15/(c*l)));
+  return {peso:Math.round(peso*10)/10,altura:Math.max(2,a),largura:Math.max(11,l),comprimento:Math.max(16,c)}}
+function simularFrete(cep,v){ // só para a prévia: valores ilustrativos
+  const z=N(String(cep).slice(0,1)),dist=z<=1?1:z<=3?1.6:z<=5?2.3:3,kg=Math.max(N(v.peso),(N(v.altura)*N(v.largura)*N(v.comprimento))/6000);
+  return [["Correios","PAC",14,5.2,5],["Correios","SEDEX",22,8.9,2],["Jadlog",".Package",12,4.6,4],["Loggi","Loggi Ponto",11,4.1,3],["Azul Cargo Express","Standard",26,7.5,2],["Buslog","Rodoviário",18,3.2,6]]
+    .map(([t,sv,b,k,d])=>({transportadora:t,servico:sv,preco:Math.round((b+k*kg)*dist*100)/100,prazo:Math.round(d*(dist>1.5?1.5:1)+(z>5?2:0))})).sort((a,b)=>a.preco-b.preco)}
+async function cotarFrete(p){
+  const cep=soDig(($("frCep")||{}).value||p.cep),v={peso:N(($("frPeso")||{}).value),altura:N(($("frAlt")||{}).value),largura:N(($("frLarg")||{}).value),comprimento:N(($("frComp")||{}).value)};
+  S.freteVol=v;if(cep.length!==8){S.freteMsg="Digite o CEP de entrega com 8 números.";render();return}
+  if(cep!==soDig(p.cep)&&S.db)try{await S.db.collection("pedidos").doc(p.id).update({cep})}catch(_){}
+  S.freteMsg="Cotando…";S.freteOps=null;render();
+  try{
+    if(MODO==="api"){const r=await fetch("/api/frete/cotar",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({cep,volumes:[Object.assign({valor:N(p.valor)},v)],valor:N(p.valor)})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||"Erro "+r.status);S.freteOps=j.opcoes||[]}
+    else S.freteOps=simularFrete(cep,v);
+    S.freteMsg=S.freteOps.length?"":"Nenhuma transportadora atende este CEP com essa caixa."}
+  catch(e){S.freteMsg=e.message||"Não deu para cotar agora."}
+  render()}
+function vFrete(){
+  const p=S.pedidos.find(x=>x.id===S.freteSel);
+  if(p){const v=S.freteVol||volumeDe(p),ops=S.freteOps,e2=x=>esc(String(x));const pago=N(p.freteValor);
+    const best=ops&&ops.length?ops[0]:null,rap=ops&&ops.length?ops.slice().sort((a,b)=>(a.prazo||99)-(b.prazo||99)||a.preco-b.preco)[0]:null;
+    return head("Expedição","Frete · "+p.cliente,(p.numero?"Pedido #"+p.numero+" · ":"")+brl2(p.valor)+(p.itens?" · "+p.itens:""),'<button class="btn" data-act="freteVoltar">Voltar</button>')
+     +'<section class="panel"><div class="panel-h"><h2>Caixa e destino</h2><span class="faint">estimado pelos produtos do pedido; ajuste se a caixa real for outra</span></div>'
+     +'<div class="frete-form"><label class="lf">CEP de entrega<input id="frCep" inputmode="numeric" maxlength="9" value="'+e2(S.freteCep!=null?S.freteCep:(p.cep||""))+'" placeholder="00000-000"></label>'
+     +'<label class="lf">Peso (kg)<input id="frPeso" type="number" step="0.1" min="0.1" value="'+e2(v.peso)+'"></label>'
+     +'<label class="lf">Altura (cm)<input id="frAlt" type="number" min="2" value="'+e2(v.altura)+'"></label>'
+     +'<label class="lf">Largura (cm)<input id="frLarg" type="number" min="11" value="'+e2(v.largura)+'"></label>'
+     +'<label class="lf">Comprimento (cm)<input id="frComp" type="number" min="16" value="'+e2(v.comprimento)+'"></label>'
+     +'<button class="btn pri" data-act="freteCotar">Cotar envios</button></div>'
+     +(S.freteMsg?'<p class="faint" role="status">'+esc(S.freteMsg)+'</p>':"")+'</section>'
+     +(ops&&ops.length?'<div class="kpis">'+kpi("Mais em conta",brl2(best.preco),best.transportadora+" "+best.servico+(best.prazo?" · "+best.prazo+" dias":""),"accent")+kpi("Mais rápido",rap.prazo?rap.prazo+" dias":"—",rap.transportadora+" "+rap.servico+" · "+brl2(rap.preco))+(pago?kpi("Cliente pagou de frete",brl2(pago),(pago-best.preco>=0?"sobra ":"falta ")+brl2(Math.abs(pago-best.preco))+" no mais em conta"):"")+'</div>'
+       +'<section class="panel"><div class="panel-h"><h2>Opções de envio</h2><span class="faint">'+(MODO==="api"?"cotação do Melhor Envio":"simulação da prévia: valores ilustrativos")+'</span></div><div class="tablewrap"><table><thead><tr><th>Transportadora</th><th>Serviço</th><th class="r">Prazo</th><th class="r">Preço</th><th></th></tr></thead><tbody>'
+       +ops.map((o,i)=>{const ja=p.freteEscolhido&&p.freteEscolhido.transportadora===o.transportadora&&p.freteEscolhido.servico===o.servico;
+         return '<tr'+(ja?' class="sel"':"")+'><td><b>'+esc(o.transportadora)+'</b>'+(i===0?' <span class="tag">mais em conta</span>':"")+(o===rap&&i!==0?' <span class="tag">mais rápido</span>':"")+'</td><td>'+esc(o.servico)+'</td><td class="r">'+(o.prazo?o.prazo+" dias úteis":"—")+'</td><td class="r"><b>'+brl2(o.preco)+'</b></td><td class="r">'+(ja?'<span class="faint">escolhido</span>':'<button class="btn sm'+(i===0?" pri":"")+'" data-act="freteEscolher" data-i="'+i+'">Escolher</button>')+'</td></tr>'}).join("")+'</tbody></table></div></section>':"")}
+  S.freteOps=null;S.freteMsg="";S.freteVol=null;
+  const ps=aEnviar();
+  return head("Expedição","Cotação de frete","Pedidos conferidos esperando envio. Abra o pedido para comparar as transportadoras e escolher o envio mais em conta.","")
+   +stateMsg()+exemploBanner()
+   +'<div class="kpis">'+kpi("Esperando envio",int(ps.length),"separação ou nota emitida")+kpi("Sem frete escolhido",int(ps.filter(p=>!p.freteEscolhido).length),"cotar e escolher")+kpi("Sem CEP",int(ps.filter(p=>soDig(p.cep).length!==8).length),"preencher no pedido")+'</div>'
+   +'<section class="panel"><div class="panel-h"><h2>Pedidos para enviar</h2></div>'
+   +(ps.length?'<div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Situação</th><th>CEP</th><th>Frete escolhido</th><th class="r">Valor</th><th></th></tr></thead><tbody>'
+     +ps.map(p=>'<tr><td><b>'+esc(p.cliente)+'</b><div class="faint">'+esc((p.numero?"#"+p.numero+" · ":"")+(p.itens||""))+'</div></td><td><span class="sdot" style="--sc:'+(FASE_COR[p.fase]||"var(--ink-faint)")+'">'+esc((FASES.find(f=>f[0]===p.fase)||["",p.fase])[1])+'</span>'+(p.conferidoEm?'':'<div class="faint">ainda não conferido</div>')+'</td><td class="num">'+esc(p.cep||"—")+'</td><td>'+(p.freteEscolhido?esc(p.freteEscolhido.transportadora+" "+p.freteEscolhido.servico)+'<div class="faint">'+brl2(p.freteEscolhido.preco)+'</div>':'<span class="faint">—</span>')+'</td><td class="r">'+brl2(p.valor)+'</td><td class="r"><button class="btn sm'+(p.freteEscolhido?"":" pri")+'" data-act="freteAbrir" data-id="'+esc(p.id)+'">'+(p.freteEscolhido?"Ver":"Cotar")+'</button></td></tr>').join("")+'</tbody></table></div>'
+     :'<div class="empty">Nenhum pedido esperando envio agora.</div>')+'</section>';
+}
+
 let raf=0;function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
-  const v=curView();const fn={inicio:vInicio,marketing:vMarketing,instagram:vInstagram,calendario:vCalendario,influenciadores:vInfluenciadores,leads:vLeads,emails:vEmails,vendas:vVendas,produtos:vProdutos,pedidos:vPedidos,compras:vCompras,clientes:vClientes,catalogo:vCatalogo,notas:vNotas,conferencia:vConferencia,estoque:vEstoque,conexoes:vConexoes,equipe:vEquipe}[v];
+  const v=curView();const fn={inicio:vInicio,marketing:vMarketing,instagram:vInstagram,calendario:vCalendario,influenciadores:vInfluenciadores,leads:vLeads,emails:vEmails,vendas:vVendas,produtos:vProdutos,pedidos:vPedidos,compras:vCompras,envio:vFrete,clientes:vClientes,catalogo:vCatalogo,notas:vNotas,conferencia:vConferencia,estoque:vEstoque,conexoes:vConexoes,equipe:vEquipe}[v];
   const bv=(document.getElementById("bip")||{}).value||"";const fvo=main.querySelector(".filtro"),fv=fvo&&main.dataset.v===v?fvo.value:"";const novo=main.dataset.v!==v;main.innerHTML=fn();main.dataset.v=v;if(novo)animarTela();const fvn=main.querySelector(".filtro");if(fvn&&fv){fvn.value=fv;fvn.dispatchEvent(new Event("input",{bubbles:true}))}const nb=document.getElementById("bip");if(nb&&bv)nb.value=bv;focoBip();renderNav();renderTop();const fo=main.querySelector(".funil.on");if(fo&&fo.parentNode.scrollWidth>fo.parentNode.clientWidth)fo.parentNode.scrollLeft=fo.offsetLeft-fo.parentNode.offsetLeft-4;})}
 
 /* ---------- formulários ---------- */
@@ -1880,6 +1937,8 @@ main.addEventListener("dragend",e=>{arrastando=null;main.querySelectorAll(".drag
 main.addEventListener("dragover",e=>{const col=e.target.closest&&e.target.closest(".col[data-col]");if(!col||!arrastando)return;e.preventDefault();main.querySelectorAll(".alvo").forEach(x=>x!==col&&x.classList.remove("alvo"));col.classList.add("alvo")});
 main.addEventListener("drop",async e=>{const col=e.target.closest&&e.target.closest(".col[data-col]");if(!col||!arrastando)return;e.preventDefault();const id=arrastando;arrastando=null;
   try{await moverNeg(id,col.dataset.col)}catch(err){toast(err&&err.message&&err.message.length>12?err.message:"Não deu para mover.");render()}});
+main.addEventListener("input",e=>{const t=e.target;if(!t||!/^fr(Cep|Peso|Alt|Larg|Comp)$/.test(t.id))return; // guarda o que foi digitado se a tela redesenhar
+  const g=k=>N(($(k)||{}).value);S.freteVol={peso:g("frPeso"),altura:g("frAlt"),largura:g("frLarg"),comprimento:g("frComp")};S.freteCep=($("frCep")||{}).value});
 main.addEventListener("keydown",e=>{if(e.target&&e.target.id==="bip"&&e.key==="Enter"){e.preventDefault();const v=e.target.value;e.target.value="";lerCodigo(v)}});
 main.addEventListener("input",e=>{const f=e.target;if(!f.matches||!f.matches("[data-filtro]"))return;const q=chaveNome(f.value);const sec=f.closest(".panel");if(!sec)return;sec.querySelectorAll("tr[data-busca]").forEach(tr=>{tr.style.display=!q||tr.dataset.busca.includes(q)?"":"none"})});
 main.addEventListener("change",async e=>{
@@ -1892,7 +1951,7 @@ main.addEventListener("change",async e=>{
     if(a==="etapaInf")await upd("influenciadores",id,{etapa:t.value});
   }catch(err){toast(err&&err.message&&err.message.length>12?err.message:"Não deu para salvar. Confira se você tem permissão para editar.");render()}
 });
-const pedFields=[{k:"cliente",l:"Cliente",req:1},{k:"itens",l:"Itens",area:1},{k:"valor",l:"Valor (R$)",t:"number",half:1},{k:"fase",l:"Etapa atual",opts:FASES,half:1},{k:"nf",l:"Nota fiscal",half:1},{k:"transportadora",l:"Envio (Correios, transportadora, retirada)",half:1},{k:"rastreio",l:"Código de rastreio"},{k:"dataPagamento",l:"Pago em",t:"date",half:1},{k:"dataSeparacao",l:"Separado em",t:"date",half:1},{k:"dataFaturamento",l:"Nota emitida em",t:"date",half:1},{k:"dataEnvio",l:"Despachado em",t:"date",half:1},{k:"previsaoEntrega",l:"Previsão de entrega",t:"date",half:1},{k:"dataEntrega",l:"Entregue em",t:"date",half:1},{k:"obs",l:"Observação"}];
+const pedFields=[{k:"cliente",l:"Cliente",req:1},{k:"itens",l:"Itens",area:1},{k:"valor",l:"Valor (R$)",t:"number",half:1},{k:"fase",l:"Etapa atual",opts:FASES,half:1},{k:"nf",l:"Nota fiscal",half:1},{k:"transportadora",l:"Envio (Correios, transportadora, retirada)",half:1},{k:"cep",l:"CEP de entrega",half:1},{k:"rastreio",l:"Código de rastreio"},{k:"dataPagamento",l:"Pago em",t:"date",half:1},{k:"dataSeparacao",l:"Separado em",t:"date",half:1},{k:"dataFaturamento",l:"Nota emitida em",t:"date",half:1},{k:"dataEnvio",l:"Despachado em",t:"date",half:1},{k:"previsaoEntrega",l:"Previsão de entrega",t:"date",half:1},{k:"dataEntrega",l:"Entregue em",t:"date",half:1},{k:"obs",l:"Observação"}];
 const PED_DATAS=["dataPagamento","dataSeparacao","dataFaturamento","dataEnvio","previsaoEntrega","dataEntrega"];
 main.addEventListener("click",e=>{
   const card=e.target.closest(".card[data-neg]");
@@ -1915,6 +1974,11 @@ main.addEventListener("click",e=>{
   if(a==="cliBulkRepor"){if(!needDb())return;const cs=[...S.cliSelSet].map(x=>S.clientes.find(c=>c.id===x)).filter(Boolean);Promise.all(cs.map(c=>{const h=histCliente(c);const ult=h.peds[0]||h.negs[0]||{};return S.db.collection("negocios").add({funil:"reposicao",etapa:"repor",cliente:c.nome,segmento:c.segmento||"",telefone:c.telefone||"",origem:"Cliente antigo",itens:ult.itens||"",valor:0,criadoEm:now(),atualizadoEm:now()})})).then(()=>{S.cliSelSet=new Set();toast(cs.length+(cs.length>1?" ofertas abertas":" oferta aberta")+" em Orçamentos › Reposição")}).catch(()=>toast("Não deu para salvar."));return}
   if(a==="ocSt"){S.ocSt=b.dataset.v;render();return}
   if(a==="ocAbrir"){S.ocSel=id;S.ultimoBip=null;render();window.scrollTo(0,0);return}
+  if(a==="freteAbrir"){S.freteSel=id;S.freteOps=null;S.freteMsg="";S.freteVol=null;S.freteCep=null;render();return}
+  if(a==="freteVoltar"){S.freteSel=null;render();return}
+  if(a==="freteCotar"){const p=S.pedidos.find(x=>x.id===S.freteSel);if(p)cotarFrete(p);return}
+  if(a==="freteEscolher"){const p=S.pedidos.find(x=>x.id===S.freteSel),o=S.freteOps&&S.freteOps[N(b.dataset.i)];if(!p||!o||!needDb())return;
+    upd("pedidos",p.id,{freteEscolhido:{transportadora:o.transportadora,servico:o.servico,preco:o.preco,prazo:o.prazo,em:now()},transportadora:o.transportadora+" "+o.servico,freteCusto:o.preco,previsaoEntrega:o.prazo?new Date(Date.now()+Math.ceil(o.prazo*7/5+1)*864e5).toISOString():p.previsaoEntrega||null}).then(render);return}
   if(a==="ocVoltar"){S.ocSel=null;S.ultimoBip=null;fecharCam();render();return}
   if(a==="ocEnviar"){upd("compras",id,{status:"enviada",enviadaEm:now()}).catch(()=>toast("Não deu para salvar."));return}
   if(a==="ocReceberTudo"||a==="ocConcluir"){const o=S.compras.find(x=>x.id===id);if(!o||!needDb())return;b.disabled=true;concluirRecebimento(o,a==="ocReceberTudo").catch(e=>{toast(e&&e.message||"Não deu para salvar.");b.disabled=false});return}

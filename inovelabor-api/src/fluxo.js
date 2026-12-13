@@ -47,7 +47,7 @@ async function pedidoTray(idTray) {
     const det = { qtd, nome: it.name, sku: it.reference || "" };
     if (p) {
       const disponivel = (Number(p.estoque) || 0) - reservadoOutros(p.id, idPed);
-      if (disponivel < qtd) Object.assign(det, { falta: true, disponivel: Math.max(0, disponivel) });
+      if (disponivel < qtd) Object.assign(det, { falta: true, disponivel: Math.max(0, disponivel), comprar: qtd - Math.max(0, disponivel), fornecedor: p.fornecedor || p.marca || "" });
     }
     itensDetalhe.push(det);
     if (p) {
@@ -69,6 +69,7 @@ async function pedidoTray(idTray) {
     origem: "Tray", trayId: String(o.id), numero: String(o.id),
     cliente: cli.company_name || cli.name || "Cliente da loja",
     contato: cli.name || "", cidade: cli.city || "", uf: cli.state || "",
+    cep: String(cli.zip_code || o.zip_code || "").replace(/\D/g, ""),
     frete: o.shipment || "", freteValor: Number(o.shipment_value) || 0,
     obsCliente: o.customer_note || "", itensDetalhe,
     telefone: cli.cellphone || cli.phone || "", email: cli.email || "",
@@ -88,25 +89,36 @@ async function pedidoTray(idTray) {
 
   if (!antes && !cancelado(o.status) && zap.ligado()) {
     const painel = (process.env.PAINEL_URL || "").replace(/\/$/, "");
+    // 1) equipe
     const txt = msg.pedidoNovo({ ...dados, link: painel ? `${painel}/#pedidos` : "" });
     for (const n of zap.numeros()) fila.pôr("whatsapp", { numero: n, texto: txt }, `aviso-pedido-${o.id}-${n}`);
+    // 2) cliente: confirmação do pedido
+    paraCliente(dados, msg.pedidoConfirmado(dados), `cliente-confirma-${o.id}`);
+    // 3) comprador: itens sem estoque
+    const faltas = itensDetalhe.filter(i => i.falta);
+    if (faltas.length) {
+      const t = msg.compraNecessaria({ ...dados, linkCompras: painel ? `${painel}/#compras` : "" }, faltas);
+      for (const n of zap.numeros("AVISO_COMPRA_NUMEROS")) fila.pôr("whatsapp", { numero: n, texto: t }, `aviso-compra-${o.id}-${n}`);
+    }
   }
 }
 
 // aviso de envio com rastreio, para o CLIENTE.
 // AVISO_CLIENTE=1 manda ao cliente; =teste manda o mesmo texto só para a equipe; outro valor: desligado.
-function avisoEnvio(p) {
+function paraCliente(p, txt, chave) {
   const modo = process.env.AVISO_CLIENTE;
-  if (modo !== "1" && modo !== "teste") return;
-  const txt = msg.pedidoEnviado(p);
   if (modo === "teste") {
-    for (const n of zap.numeros()) fila.pôr("whatsapp", { numero: n, texto: "(TESTE: o cliente receberia)\n\n" + txt }, `teste-envio-${p.id}-${n}`);
+    for (const n of zap.numeros()) fila.pôr("whatsapp", { numero: n, texto: "(TESTE: o cliente receberia)\n\n" + txt }, `teste-${chave}-${n}`);
     return;
   }
+  if (modo !== "1") return;
   const tel = String(p.telefone || "").replace(/\D/g, "");
   if (tel.length < 10) return;
   const numCli = tel.startsWith("55") && tel.length >= 12 ? tel : "55" + tel;
-  fila.pôr("whatsapp", { numero: numCli, texto: txt, instancia: process.env.EVOLUTION_INSTANCE_CLIENTE || undefined }, `cliente-envio-${p.id}`);
+  fila.pôr("whatsapp", { numero: numCli, texto: txt, instancia: process.env.EVOLUTION_INSTANCE_CLIENTE || undefined }, chave);
+}
+function avisoEnvio(p) {
+  paraCliente(p, msg.pedidoEnviado(p), `cliente-envio-${p.id}`);
 }
 
 // chamado pelo servidor quando o painel grava algo

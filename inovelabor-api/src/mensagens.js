@@ -60,4 +60,38 @@ function pedidoEnviado(p) {
   ]);
 }
 
-module.exports = { pedidoNovo, pedidoEnviado, linkRastreio };
+// CLIENTE: confirmação logo depois da compra no site
+function pedidoConfirmado(p) {
+  const nome = primeiroNome(p.contato || p.cliente);
+  const pago = p.fase && p.fase !== "pagamento";
+  return junta([
+    `Olá${nome ? `, ${nome}` : ""}! 👋`,
+    "",
+    `Recebemos o seu pedido${p.numero ? ` *#${p.numero}*` : ""} na *InoveLabor*. Obrigado pela compra!`,
+    "",
+    "*Resumo*",
+    ...(p.itensDetalhe || []).map(i => `• ${i.qtd}× ${i.nome}`),
+    `*Total:* ${brl(p.valor)}${p.pagamento ? ` · ${p.pagamento}` : ""}`,
+    "",
+    pago ? "✅ Pagamento confirmado. Agora vamos separar e conferir os seus itens."
+         : "⏳ Assim que o pagamento for confirmado, começamos a separar os seus itens.",
+    "Quando o pedido sair, você recebe aqui o código de rastreio.",
+    "",
+    "Qualquer dúvida, é só responder esta mensagem.",
+    "_Equipe InoveLabor_",
+  ]);
+}
+
+// INTERNO: comprador (Igor) quando falta item para um pedido
+function compraNecessaria(p, faltas) {
+  return junta([
+    `📦 *COMPRAR PARA O PEDIDO #${p.numero}*`,
+    `Cliente: ${p.cliente}`,
+    "",
+    ...faltas.map(f => `• ${f.comprar}× ${f.nome}${f.sku ? ` _(${f.sku})_` : ""}${f.fornecedor ? ` · ${f.fornecedor}` : ""}`),
+    "",
+    p.linkCompras ? `👉 Gerar a ordem de compra: ${p.linkCompras}` : null,
+  ]);
+}
+
+module.exports = { pedidoNovo, pedidoEnviado, pedidoConfirmado, compraNecessaria, linkRastreio };

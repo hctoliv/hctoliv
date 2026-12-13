@@ -7,6 +7,7 @@ const fluxo = require("./fluxo");
 const tray = require("./tray");
 const vhsys = require("./vhsys");
 const zap = require("./whatsapp");
+const frete = require("./frete");
 
 const PORTA = Number(process.env.PORT || 3100);
 const COLECOES = ["leads", "negocios", "pedidos", "envios", "campanhas", "instagram", "produtos", "movimentos", "clientes", "compras", "conteudos", "influenciadores", "parcerias", "config"];
@@ -48,8 +49,14 @@ async function api(req, res, partes) {
     const tudo = {}; for (const c of COLECOES) tudo[c] = docs.todos(c);
     return json(res, 200, { ...tudo, rd: null });
   }
+  if (rota === "frete" && id === "cotar" && req.method === "POST") {
+    if (!frete.ligado()) return json(res, 501, { erro: "A cotação de frete ainda não está ligada (falta o token do Melhor Envio)." });
+    const b = JSON.parse((await lerCorpo(req)) || "{}");
+    try { return json(res, 200, { opcoes: await frete.cotar(b) }); }
+    catch (e) { log({ nivel: "erro", rota: "frete", erro: String(e.message) }); return json(res, 502, { erro: "Não deu para cotar agora: " + e.message }); }
+  }
   if (rota === "status") {
-    return json(res, 200, { integracoes: { tray: tray.ligado(), vhsys: vhsys.ligado(), whatsapp: zap.ligado() }, fila: fila.resumo(), erros: fila.erros() });
+    return json(res, 200, { integracoes: { tray: tray.ligado(), vhsys: vhsys.ligado(), whatsapp: zap.ligado(), frete: frete.ligado() }, fila: fila.resumo(), erros: fila.erros() });
   }
   if (!COLECOES.includes(rota)) return json(res, 404, { erro: "Não encontrado." });
   // escrita só com JSON (barra formulário de outro site)

@@ -2,13 +2,16 @@
 
 Liga a loja Tray, o painel interno, o VHSYS e o WhatsApp:
 
-| Quando | O que acontece |
+| Etapa | O que acontece |
 |---|---|
-| Pedido cai na Tray (webhook) | Cria/atualiza o pedido no painel, reserva os itens e manda WhatsApp para a equipe |
-| Pagamento confirmado na Tray | Pedido vai para "Separação" (a fase nunca volta se o painel já avançou) |
-| Conferência por bip no painel | Baixa o estoque no painel, lança a saída no VHSYS e manda o saldo novo para a Tray |
-| Recebimento de compra / contagem | Lança a entrada ou ajuste no VHSYS e atualiza o saldo na Tray |
-| Pedido passa para "Em trânsito" | Marca como ENVIADO na Tray (com rastreio) e avisa a equipe no WhatsApp; o cliente só com `AVISO_CLIENTE=1` |
+| 1. Cliente compra no site (webhook Tray) | Pedido entra no painel e os itens ficam reservados |
+| 2. Confirmação | WhatsApp para o cliente confirmando o pedido (`AVISO_CLIENTE`) |
+| 3. Aviso interno | WhatsApp para a equipe com cliente, itens, pagamento e alertas |
+| 4. Falta estoque | WhatsApp para o comprador (`AVISO_COMPRA_NUMEROS`) e o item aparece em Compras › Comprar para pedidos |
+| 5. Compra chega | Recebimento por bip lança a entrada; o painel avisa quais pedidos podem ser separados (a nota entra no VHSYS pelo XML) |
+| 6. Conferência por bip | Baixa o estoque no painel, lança a saída no VHSYS e manda o saldo para a Tray |
+| 7. Frete | Expedição › Cotação de frete compara as transportadoras (Melhor Envio) e guarda a escolhida |
+| 8. Enviado | Marca ENVIADO na Tray com o rastreio e manda o rastreio para o cliente |
 
 O estoque "oficial" é o do painel. Cada integração só liga quando as chaves dela estão no `.env`;
 sem chave, aquele passo é pulado e o resto funciona.
