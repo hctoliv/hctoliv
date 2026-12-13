@@ -645,6 +645,79 @@ tbody tr.flash{background:color-mix(in srgb,var(--good-bg) 90%,transparent)}
 .seg button.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .seg button:focus-visible{outline:2px solid var(--bronze)}
 @media (prefers-reduced-motion:reduce){.cprog i{transition:none}}
+/* ===== tema claro refinado ===== */
+:root[data-theme="light"]{
+  --bg:#F4F6FA; --surface:#FFFFFF; --surface-2:#F1F4F9; --line:#E3E8EF;
+  --ink:#101828; --ink-soft:#475467; --ink-faint:#667085;
+  --graphite:#FFFFFF; --graphite-ink:#344054;
+  --bronze:#2563EB; --bronze-soft:#EEF4FF; --bronze-ink:#1E4FD0;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+}
+:root[data-theme="light"] body{background:var(--bg)}
+/* menu claro: trilho e painel brancos, separados por linha */
+:root[data-theme="light"] .side{background:#FFFFFF;border-right:1px solid var(--line)}
+:root[data-theme="light"] .rail{background:#FFFFFF;margin:0;border-radius:0;border-right:1px solid var(--line);padding-top:16px}
+:root[data-theme="light"] .rb{color:#667085}
+:root[data-theme="light"] .rb:hover{background:#F2F4F7;color:#101828}
+:root[data-theme="light"] .rb.on{background:#2563EB;color:#fff;box-shadow:0 4px 10px -4px rgba(37,99,235,.6)}
+:root[data-theme="light"] .rb .dot{box-shadow:0 0 0 2px #fff}
+:root[data-theme="light"] .rmk img{box-shadow:0 0 0 1px var(--line)}
+:root[data-theme="light"] .panel-nav{background:#FFFFFF}
+:root[data-theme="light"] .grp-t{font-size:.78rem;font-weight:600;letter-spacing:.02em;color:#667085;text-transform:uppercase;padding:18px 12px 6px}
+:root[data-theme="light"] .side .nav a{color:#344054;font-weight:500;padding:9px 12px;border-radius:8px}
+:root[data-theme="light"] .side .nav a svg{color:#98A2B3}
+:root[data-theme="light"] .side .nav a:hover{background:#F9FAFB;color:#101828}
+:root[data-theme="light"] .side .nav a.on{background:#EEF4FF;color:#1E4FD0}
+:root[data-theme="light"] .side .nav a.on svg{color:#2563EB}
+:root[data-theme="light"] .side .nav a .badge{background:#F2F4F7;color:#344054}
+:root[data-theme="light"] .side .nav a.on .badge{background:#2563EB;color:#fff}
+:root[data-theme="light"] .side .side-foot{border-top:1px solid var(--line)}
+:root[data-theme="light"] .side .plan{background:#F9FAFB;border:1px solid var(--line)}
+/* topo */
+:root[data-theme="light"] .topbar{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+:root[data-theme="light"] .search input,:root[data-theme="light"] #periodo{background:#F9FAFB;border-color:var(--line)}
+:root[data-theme="light"] .ibtn{background:#fff;border-color:var(--line);color:#475467}
+:root[data-theme="light"] .avatar{background:#fff;border-color:var(--line)}
+/* página */
+:root[data-theme="light"] .bc{color:#98A2B3}
+:root[data-theme="light"] .top h1{font-size:1.5rem;color:#101828}
+:root[data-theme="light"] .top p.sub{color:#667085;font-size:.9rem}
+:root[data-theme="light"] .banner{background:#fff;border:1px solid var(--line);border-left:3px solid #2563EB;border-radius:10px;color:#475467;padding:10px 14px;font-size:.84rem;box-shadow:var(--shadow)}
+:root[data-theme="light"] .banner b{color:#101828}
+:root[data-theme="light"] .panel,:root[data-theme="light"] .kpi,:root[data-theme="light"] .lead,:root[data-theme="light"] .mail,:root[data-theme="light"] .proj{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px}
+:root[data-theme="light"] .kpi .l{color:#667085;font-weight:500}
+:root[data-theme="light"] .kpi .v{color:#101828}
+:root[data-theme="light"] .kpi.accent{background:linear-gradient(135deg,#2563EB,#1E40AF);border-color:transparent}
+:root[data-theme="light"] .kpi.accent .l,:root[data-theme="light"] .kpi.accent .h{color:rgba(255,255,255,.78)}
+:root[data-theme="light"] .kpi.accent .v{color:#fff}
+:root[data-theme="light"] th{background:#F9FAFB;color:#667085}
+:root[data-theme="light"] tbody tr:hover{background:#F9FAFB}
+:root[data-theme="light"] tbody tr.sel{background:#EEF4FF}
+:root[data-theme="light"] .btn{background:#fff;border:1px solid #D0D5DD;color:#344054;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+:root[data-theme="light"] .btn:hover{background:#F9FAFB;border-color:#98A2B3}
+:root[data-theme="light"] .btn.pri{background:#2563EB;border-color:#2563EB;color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 1px rgba(37,99,235,.1)}
+:root[data-theme="light"] .btn.pri:hover{background:#1E4FD0;border-color:#1E4FD0}
+:root[data-theme="light"] .btn.danger{color:#C2362B;border-color:#FDA29B}
+:root[data-theme="light"] .col{background:#F2F4F7;border:1px solid var(--line)}
+:root[data-theme="light"] .card{background:#fff;border-color:var(--line)}
+:root[data-theme="light"] .tag{background:#F2F4F7;color:#475467}
+:root[data-theme="light"] .chip.good{background:#ECFDF3;color:#067647}
+:root[data-theme="light"] .chip.mid{background:#FFFAEB;color:#B54708}
+:root[data-theme="light"] .chip.bad{background:#FEF3F2;color:#B42318}
+:root[data-theme="light"] .funil{background:#fff;border-color:var(--line)}
+:root[data-theme="light"] .fhead{background:#fff;border:1px solid var(--line)}
+:root[data-theme="light"] .cd{background:#F9FAFB;border:1px solid #EEF1F5}
+:root[data-theme="light"] .ctp{background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+:root[data-theme="light"] .bulk{background:#101828;border-color:#101828;color:#fff}
+:root[data-theme="light"] .bulk .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+:root[data-theme="light"] .bulk .btn.pri{background:#2563EB;border-color:#2563EB}
+:root[data-theme="light"] .bulk .btn.danger{color:#FDA29B;border-color:rgba(253,162,155,.4)}
+:root[data-theme="light"] .alerts li{background:#fff;border-color:var(--line)}
+:root[data-theme="light"] .bar{background:#EEF1F5}
+:root[data-theme="light"] .bar>span{background:linear-gradient(90deg,#2563EB,#60A5FA)}
+:root[data-theme="light"] .filtro{background-color:#fff;border-color:#D0D5DD}
+:root[data-theme="light"] .stabs,:root[data-theme="light"] .chips-filter{border-bottom-color:var(--line)}
+:root[data-theme="light"] .stabs button.on,:root[data-theme="light"] .chips-filter button.on{border-bottom-color:#2563EB;color:#101828}
 </style>
 
 <section class="login" id="login" hidden>
