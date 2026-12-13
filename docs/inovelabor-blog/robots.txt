@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://blog.inovelabor.com.br/sitemap.xml
+Sitemap: https://hctoliv.github.io/hctoliv/inovelabor-blog/sitemap.xml

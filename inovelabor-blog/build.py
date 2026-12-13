@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera o blog estático da InoveLabor.
 
-Uso:  python3 inovelabor-blog/build.py
+Uso:  python3 inovelabor-blog/build.py   (ou BLOG_BASE=<url> python3 ...)
 Lê    inovelabor-blog/artigos/*.md (front matter YAML + Markdown)
 Grava docs/inovelabor-blog/ (index, uma pasta por artigo, sitemap, robots, CNAME).
 Requer: pip install markdown pyyaml
@@ -18,7 +18,9 @@ import yaml
 
 AQUI = Path(__file__).resolve().parent
 SAIDA = AQUI.parent / "docs" / "inovelabor-blog"
-DOMINIO = "https://blog.inovelabor.com.br"
+import os
+# Endereço final do blog. Para a prévia no GitHub Pages: BLOG_BASE=https://hctoliv.github.io/hctoliv/inovelabor-blog
+DOMINIO = os.environ.get("BLOG_BASE", "https://blog.inovelabor.com.br").rstrip("/")
 LOJA = "https://www.inovelabor.com.br"
 WHATS = "https://wa.me/551127912239"
 CATEGORIAS = ["Guias de compra", "Como fazer", "Análises por setor", "Ensino", "Segurança no laboratório"]

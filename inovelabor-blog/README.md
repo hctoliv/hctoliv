@@ -8,7 +8,8 @@ Fonte do blog que vai para **blog.inovelabor.com.br**.
 
 ```
 pip install markdown pyyaml
-python3 inovelabor-blog/build.py
+python3 inovelabor-blog/build.py            # domínio final
+BLOG_BASE=https://hctoliv.github.io/hctoliv/inovelabor-blog python3 inovelabor-blog/build.py  # prévia atual
 ```
 
 Para publicar no domínio: o conteúdo de `docs/inovelabor-blog/` vai para a raiz de um repositório próprio com GitHub Pages (o arquivo CNAME já está lá) e o DNS ganha um CNAME `blog` apontando para `hctoliv.github.io`.
