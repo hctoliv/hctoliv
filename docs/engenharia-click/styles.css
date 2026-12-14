@@ -334,3 +334,28 @@ details p{padding-bottom:18px;color:var(--txt2);font-weight:300;font-size:14.5px
 @media (max-width:600px){.chat{right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-height:calc(100svh - 110px)}}
 @media (prefers-reduced-motion:reduce){.zap::after{display:none}}
 .zap{text-decoration:none}
+
+/* proximidade no atendimento */
+.perto{background:var(--bg)}
+.perto-grid{max-width:var(--max);margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center}
+.perto-txt h2{margin-top:6px}
+.perto-txt .sub{margin:18px 0 0;max-width:560px}
+.perto-lista{list-style:none;margin:30px 0 34px;padding:0;display:grid;gap:14px}
+.perto-lista li{display:flex;gap:18px;align-items:flex-start;padding:18px 20px;background:var(--card);border:1px solid var(--linha);border-radius:18px}
+.perto-lista b{font-size:13px;letter-spacing:.12em;color:var(--ouro);padding-top:4px}
+.perto-lista h3{font-size:17px;font-weight:600;color:var(--txt);margin:0 0 4px}
+.perto-lista p{margin:0;font-size:14.5px;color:var(--txt2);line-height:1.55}
+.perto-cena{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:4/4.4;background:var(--card)}
+.perto-cena img{width:100%;height:100%;object-fit:cover}
+.perto-cena::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(18,12,8,.92) 0%,rgba(18,12,8,.2) 60%,transparent)}
+.perto-conversa{position:absolute;left:18px;right:18px;bottom:18px;z-index:1;display:flex;flex-direction:column;gap:9px}
+.pb{margin:0;max-width:82%;padding:11px 15px;font-size:14.5px;line-height:1.45;border-radius:16px;opacity:0;transform:translateY(12px) scale(.97);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.pb.cli{align-self:flex-end;background:#f3ece2;color:#24170f;border-bottom-right-radius:4px}
+.pb.clk{align-self:flex-start;background:var(--ouro);color:#170f0a;border-bottom-left-radius:4px;font-weight:500}
+.perto-cena.vis .pb{opacity:1;transform:none}
+.perto-cena.vis .pb:nth-child(1){transition-delay:.5s}
+.perto-cena.vis .pb:nth-child(2){transition-delay:1.6s}
+.perto-cena.vis .pb:nth-child(3){transition-delay:2.7s}
+@media (max-width:860px){.perto-grid{grid-template-columns:1fr;gap:36px}.perto-cena{aspect-ratio:4/4.2}}
+@media (prefers-reduced-motion:reduce){.pb{opacity:1;transform:none}}
+.perto-lista b{min-width:24px}

@@ -24,7 +24,7 @@
   addEventListener('resize', () => { if (innerWidth > 1080 && !gaveta.hidden) fechaMenu(); });
 
   /* aparecer ao rolar */
-  const alvos = $$('.cab, .num, .obra, .ent-foto, .ent-cards article, .serv-grid article, .pq-card, .pq-fotos, .passos, .condo-lista li, .comp-card, .av-grid blockquote, .gal-grid figure, .faq details, .ct-card');
+  const alvos = $$('.cab, .num, .obra, .ent-foto, .ent-cards article, .serv-grid article, .pq-card, .pq-fotos, .passos, .condo-lista li, .comp-card, .perto-txt, .perto-cena, .perto-lista li, .av-grid blockquote, .gal-grid figure, .faq details, .ct-card');
   if ('IntersectionObserver' in window) {
     alvos.forEach(el => el.classList.add('rv'));
     const io = new IntersectionObserver(es => es.forEach(e => {
@@ -81,6 +81,7 @@
     const fecha = () => { chat.hidden = true; zap.setAttribute('aria-expanded', 'false'); };
     zap.addEventListener('click', e => { e.preventDefault(); chat.hidden ? abre() : fecha(); });
     $('#chat-x').addEventListener('click', fecha);
+    $$('[data-chat]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); fechaMenu(); abre(); }));
     addEventListener('keydown', e => { if (e.key === 'Escape' && !chat.hidden) fecha(); });
     form.addEventListener('submit', e => {
       e.preventDefault();
