@@ -359,3 +359,7 @@ details p{padding-bottom:18px;color:var(--txt2);font-weight:300;font-size:14.5px
 @media (max-width:860px){.perto-grid{grid-template-columns:1fr;gap:36px}.perto-cena{aspect-ratio:4/4.2}}
 @media (prefers-reduced-motion:reduce){.pb{opacity:1;transform:none}}
 .perto-lista b{min-width:24px}
+
+.marca .logo{height:50px;width:auto;display:block}
+.rodape .marca .logo{height:64px}
+@media (max-width:600px){.marca .logo{height:44px}}
