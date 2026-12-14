@@ -105,7 +105,7 @@
       ['Antes', 'img/niteroi-antes.webp', 'Sala comercial vazia antes da reforma'],
       ['Durante', 'img/niteroi-durante.webp', 'Estrutura de drywall montada para dividir os ambientes'],
       ['Depois', 'img/niteroi-depois.webp', 'Escritório pronto com estante, iluminação e ripado']] },
-    botafogo: { tit: 'Pintura com preparo de base · Botafogo', fotos: [
+    botafogo: { tit: 'Pintura com preparo da parede · Botafogo', fotos: [
       ['Sala', 'img/botafogo-sala.webp', 'Sala de estar e jantar depois da pintura'],
       ['Quarto', 'img/botafogo-quarto.webp', 'Quarto com parede pintada em lilás']] },
     concretagem: { tit: 'Concretagem de laje de terraço', fotos: [
