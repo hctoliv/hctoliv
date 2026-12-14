@@ -1,0 +1,74 @@
+# InoveLabor: serviço de integração
+
+Liga a loja Tray, o painel interno, o VHSYS e o WhatsApp:
+
+| Etapa | O que acontece |
+|---|---|
+| 1. Cliente compra no site (webhook Tray) | Pedido entra no painel e os itens ficam reservados |
+| 2. Confirmação | WhatsApp para o cliente confirmando o pedido (`AVISO_CLIENTE`) |
+| 3. Aviso interno | WhatsApp para a equipe com cliente, itens, pagamento e alertas |
+| 4. Falta estoque | WhatsApp para o comprador (`AVISO_COMPRA_NUMEROS`) e o item aparece em Compras › Comprar para pedidos |
+| 5. Compra chega | Recebimento por bip lança a entrada; o painel avisa quais pedidos podem ser separados (a nota entra no VHSYS pelo XML) |
+| 6. Conferência por bip | Baixa o estoque no painel, lança a saída no VHSYS e manda o saldo para a Tray |
+| 7. Frete | Expedição › Cotação de frete compara as transportadoras (Frenet; Melhor Envio como alternativa) e guarda a escolhida |
+| 8. Enviado | Marca ENVIADO na Tray com o rastreio e manda o rastreio para o cliente |
+
+O estoque "oficial" é o do painel. Cada integração só liga quando as chaves dela estão no `.env`;
+sem chave, aquele passo é pulado e o resto funciona.
+
+Tudo que fala com fora passa por uma fila com nova tentativa automática (15 s, 30 s, 1 min… até 1 h,
+10 tentativas). Veja a fila em `GET /api/status` (logado).
+
+## Instalar na VPS (Hostinger, ao lado do projeto rosa-franca)
+
+1. **Domínio**: no DNS do inovelabor.com.br, crie um registro `A` de `painel` apontando para `189.12.101.52`.
+2. **Baixar o código** (pelo terminal da VPS):
+   ```sh
+   cd /opt && git clone -b claude/inovelabor-website-analysis-t3qv52 --depth 1 https://github.com/hctoliv/hctoliv.git inovelabor
+   cd /opt/inovelabor/inovelabor-api && cp .env.example .env && nano .env
+   ```
+   Preencha o `.env` (as chaves ficam só aqui).
+3. **Rede do rosa-franca**: `docker network ls | grep rosa` mostra o nome da rede. Se não for
+   `rosa-franca_default`, escreva `REDE_ROSA=<nome>` no `.env`.
+4. **Subir**: `docker compose up -d --build` e confira com `docker compose logs -f`.
+5. **Primeiro usuário**: `docker compose exec inovelabor-api node src/cli.js usuario seu@email "Seu nome"`
+   (a senha é pedida no terminal).
+6. **HTTPS pelo Caddy do rosa-franca**: no `Caddyfile` desse projeto, acrescente
+   ```
+   painel.inovelabor.com.br {
+       reverse_proxy inovelabor-api:3100
+   }
+   ```
+   e recarregue: `docker exec rosa-franca-caddy-1 caddy reload --config /etc/caddy/Caddyfile`.
+7. **Webhook da Tray**: peça ao suporte da Tray para mandar os eventos de pedido (`order`) para
+   `https://painel.inovelabor.com.br/webhook/tray/<WEBHOOK_SEGREDO>`.
+
+## Ligar produtos
+
+- Tray: o serviço descobre o produto pelo SKU (`reference` na Tray = `sku` no painel) no primeiro pedido
+  e guarda o `trayId`. Itens sem cadastro aparecem no aviso do WhatsApp.
+- VHSYS: preencha `vhsysId` (id do produto no VHSYS) no cadastro do produto.
+
+## Atualizar
+
+```sh
+cd /opt/inovelabor && git pull && cd inovelabor-api && docker compose up -d --build
+```
+O banco fica no volume `dados` e não se perde ao atualizar.
+
+## Orçamento B2B pelo WhatsApp
+
+| Passo | Quem faz |
+|---|---|
+| Cliente clica em **Pedir orçamento** num produto da landing | landing (`docs/inovelabor-site`) |
+| WhatsApp abre com `Quero um orçamento para o produto: "X" (cód. SKU)` e, se a landing for de campanha, `(campanha: nome)` | landing (`?utm_campaign=` ou `<body data-campanha>`) |
+| Robô cumprimenta pelo nome do WhatsApp, pergunta quantidade (se faltar), e-mail e CNPJ (confere os dígitos) | `src/orcamento.js` |
+| Monta a proposta com o **preço B2B** do produto (sem preço B2B usa o do site e marca ⚠️) e avisa quem aprova | `AVISO_APROVACAO_NUMEROS` |
+| Luisa revisa em **Vendas › Propostas B2B** e clica em aprovar | painel |
+| Cliente recebe no WhatsApp a mensagem formal + a **proposta comercial em PDF** (A4, papel timbrado, gerada pelo Chromium do container). Sem Chromium, vai o link `/orcamento/<código>` | `ORCAMENTO_INSTANCE` |
+| Se o cliente responder, a resposta é repassada para quem aprova | robô |
+
+Ligar: crie (ou use) uma instância da Evolution **só para orçamentos** e, no webhook dela, coloque
+`https://painel.inovelabor.com.br/webhook/whatsapp/<WEBHOOK_SEGREDO>` com o evento `MESSAGES_UPSERT`.
+A Evolution guarda um webhook por instância: não troque o webhook da "carol", que atende a IA da Rosa França.
+Mensagens que não são pedido de orçamento ficam para o atendimento humano (o robô não responde).
