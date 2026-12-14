@@ -363,3 +363,10 @@ details p{padding-bottom:18px;color:var(--txt2);font-weight:300;font-size:14.5px
 .marca .logo{height:50px;width:auto;display:block}
 .rodape .marca .logo{height:64px}
 @media (max-width:600px){.marca .logo{height:44px}}
+
+.hero-art{margin-top:22px;font-size:12.5px;color:rgba(255,255,255,.72);max-width:520px;line-height:1.5}
+.hero-art b{color:var(--ouro);font-weight:600}
+.etapa{display:flex;align-items:center;gap:12px;width:100%;margin:6px 0;padding:8px;border:1px solid var(--linha);border-radius:14px;background:var(--bg);color:var(--txt2);font:inherit;font-size:12.5px;line-height:1.4;text-align:left;cursor:pointer;transition:border-color .3s}
+.etapa:hover{border-color:rgba(196,154,90,.55)}
+.etapa img{width:72px;height:54px;object-fit:cover;border-radius:9px;flex-shrink:0}
+.etapa b{display:block;color:var(--txt);font-size:13px;font-weight:600}

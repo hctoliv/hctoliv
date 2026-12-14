@@ -105,17 +105,17 @@
       ['Antes', 'img/niteroi-antes.webp', 'Sala comercial vazia antes da reforma'],
       ['Durante', 'img/niteroi-durante.webp', 'Estrutura de drywall montada para dividir os ambientes'],
       ['Depois', 'img/niteroi-depois.webp', 'Escritório pronto com estante, iluminação e ripado']] },
-    botafogo: { tit: 'Pintura residencial · Botafogo', fotos: [
+    botafogo: { tit: 'Pintura com preparo de base · Botafogo', fotos: [
       ['Sala', 'img/botafogo-sala.webp', 'Sala de estar e jantar depois da pintura'],
       ['Quarto', 'img/botafogo-quarto.webp', 'Quarto com parede pintada em lilás']] },
-    concretagem: { tit: 'Concretagem de laje', fotos: [
+    concretagem: { tit: 'Concretagem de laje de terraço', fotos: [
       ['Laje', 'img/concretagem-terraco.webp', 'Laje do terraço preparada para concretagem'],
       ['Material', 'img/concretagem-escada.webp', 'Material subindo pela escada do prédio'],
       ['Cobertura', 'img/obra-cobertura.webp', 'Equipe trabalhando na cobertura']] },
     hidraulica: { tit: 'Banheiro do casal', fotos: [
       ['Projeto', 'img/planta-banheiro.webp', 'Planta do banheiro colada na parede da obra'],
-      ['Teste', 'img/teste-hidraulico.webp', 'Tubulação exposta para teste antes de fechar']] },
-    alvenaria: { tit: 'Alvenaria e vãos', fotos: [
+      ['Teste', 'img/teste-hidraulico.webp', 'Tubulação exposta para o teste de estanqueidade antes de fechar']] },
+    alvenaria: { tit: 'Alvenaria de vedação e vergas', fotos: [
       ['Alvenaria', 'img/alvenaria.webp', 'Tijolos assentados sobre a verga da janela'],
       ['Equipe', 'img/equipe-uniforme.webp', 'Profissional da Click carregando material']] }
   };
@@ -136,7 +136,7 @@
       bt.addEventListener('click', () => mostra(j));
       return bt;
     }));
-    mostra(0);
+    mostra(+(b.dataset.i || 0));
     if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
   }));
   const fechaModal = () => (modal.close ? modal.close() : modal.removeAttribute('open'));
