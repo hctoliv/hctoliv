@@ -370,3 +370,12 @@ details p{padding-bottom:18px;color:var(--txt2);font-weight:300;font-size:14.5px
 .etapa:hover{border-color:rgba(196,154,90,.55)}
 .etapa img{width:72px;height:54px;object-fit:cover;border-radius:9px;flex-shrink:0}
 .etapa b{display:block;color:var(--txt);font-size:13px;font-weight:600}
+
+/* cards de obra alinhados */
+.obra-txt h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obra-txt .desc{flex:1}
+.etapa{margin-top:10px}
+.etapa span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.etapa span b{overflow:hidden;text-overflow:ellipsis}
+.resultado{margin-top:0;min-height:calc(1.6em * 3);line-height:1.6}
+@media (max-width:600px){.obra-txt h3,.etapa span{white-space:normal}.resultado{min-height:0}}
