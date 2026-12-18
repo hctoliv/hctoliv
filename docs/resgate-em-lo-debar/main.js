@@ -45,8 +45,8 @@
       try { sessionStorage.setItem('rld-intro', '1'); } catch (e) {}
       setTimeout(function () { intro.hidden = true; }, 800);
     };
-    t1 = setTimeout(function () { intro.classList.add('cor'); }, 2300);
-    t2 = setTimeout(fechar, 4900);
+    t1 = setTimeout(function () { intro.classList.add('cor'); }, 7000);
+    t2 = setTimeout(fechar, 9600);
     $('.intro-pular', intro).addEventListener('click', fechar);
     intro.addEventListener('click', function (e) { if (e.target === intro) fechar(); });
   }
