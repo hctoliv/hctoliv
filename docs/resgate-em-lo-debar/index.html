@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Caveat:wght@600;700&display=swap">
-<link rel="preload" as="image" href="img/mesa-1.webp">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="preload" as="image" href="img/mesa-2.webp">
+<link rel="stylesheet" href="styles.css?v=3">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -129,18 +129,47 @@
 
 <!-- HERO -->
 <section class="hero" id="inicio">
-  <div class="hero-foto" aria-hidden="true">
-    <img src="img/mesa-1.webp" alt="" width="1400" height="1400" fetchpriority="high">
+  <div class="hero-ceu" aria-hidden="true">
+    <span class="sol"></span>
+    <span class="luz l1"></span><span class="luz l2"></span><span class="luz l3"></span><span class="luz l4"></span><span class="luz l5"></span>
   </div>
-  <div class="hero-veu" aria-hidden="true"></div>
-  <div class="hero-txt">
-    <p class="selo">Instituto Resgate em Lo-Debar · desde 2015</p>
-    <h1>Da terra seca<br>à <em>mesa do Rei.</em></h1>
-    <p class="hero-sub">Marmita quente para quem vive na rua, cesta na mesa de quem passa aperto, festa para criança que nunca ganhou presente. Todo domingo, às 18h30, a porta abre na Zona Leste de São Paulo.</p>
-    <div class="hero-acoes">
-      <a class="btn btn-doar" href="#doar">Quero doar</a>
-      <a class="btn btn-claro" href="#igreja">Ir a um culto</a>
+  <div class="hero-in">
+    <div class="hero-txt">
+      <p class="selo">Desde 2015 · Zona Leste de SP</p>
+      <h1>Da terra seca à <em>mesa do Rei.</em></h1>
+      <p class="hero-sub">Marmita para quem vive na rua, cesta na mesa de quem passa aperto e festa para criança que nunca ganhou presente. <span class="so-desk">Todo domingo, às 18h30, a porta abre na Zona Leste de São Paulo.</span></p>
+      <div class="hero-acoes">
+        <a class="btn btn-doar" href="#doar">Quero doar</a>
+        <a class="btn btn-claro" href="#igreja">Ir a um culto</a>
+      </div>
     </div>
+    <div class="hero-cena" aria-hidden="true">
+      <figure class="pola p1"><img src="img/mesa-2.webp" alt="" width="1400" height="1400"></figure>
+      <figure class="pola p2"><img src="img/crianca-2.webp" alt="" width="1400" height="788"></figure>
+      <figure class="pola p3"><img src="img/bebe-2.webp" alt="" width="1050" height="1400"></figure>
+      <svg class="boneco" viewBox="0 0 300 380" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="cab" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".75" stop-color="#f1f3f5"/><stop offset="1" stop-color="#d9dde2"/></radialGradient>
+    <linearGradient id="corpo" x1="0" x2="1"><stop offset="0" stop-color="#2a2d33"/><stop offset=".22" stop-color="#2a2d33"/><stop offset=".23" stop-color="#fff"/><stop offset=".7" stop-color="#eef0f2"/><stop offset=".78" stop-color="#c9ced4"/><stop offset=".79" stop-color="#2a2d33"/></linearGradient>
+    <linearGradient id="cor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4b4f"/><stop offset="1" stop-color="#c8141c"/></linearGradient>
+  </defs>
+  <g class="bc-heart">
+    <path d="M232 128c-4-3-46-31-46-62 0-16 12-28 26-28 9 0 16 5 20 12 4-7 11-12 20-12 14 0 26 12 26 28 0 31-42 59-46 62z" fill="url(#cor)" stroke="#1d1f23" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M200 52c4-6 12-8 18-4" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/>
+  </g>
+  <path class="bc-braco" d="M150 236 L224 118" stroke="#1d1f23" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M100 240 q30 -12 60 0 l14 108 h-88 z" fill="url(#corpo)" stroke="#1d1f23" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="122" cy="178" r="56" fill="url(#cab)" stroke="#1d1f23" stroke-width="6"/>
+  <path d="M92 214 L170 138" stroke="#1d1f23" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+  <ellipse cx="106" cy="176" rx="4.5" ry="6" fill="#1d1f23"/>
+  <ellipse cx="142" cy="172" rx="4.5" ry="6" fill="#1d1f23"/>
+  <path d="M124 198 q8 -2 12 -6" stroke="#1d1f23" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <rect x="20" y="346" width="260" height="12" rx="6" fill="#1d1f23"/>
+</svg>
+    </div>
+  </div>
+  <div class="hero-chao" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 40 L180 30 L260 70 L420 38 L560 80 L700 44 L860 76 L1000 36 L1160 72 L1300 42 L1440 60 M260 70 L240 120 M560 80 L600 120 M860 76 L830 120 M1160 72 L1200 120 M420 38 L470 10 M1000 36 L960 6"/></svg>
   </div>
   <div class="hero-faixa" role="note">
     <span class="pulso" aria-hidden="true"></span>
@@ -148,7 +177,6 @@
     <span class="sep" aria-hidden="true">·</span>
     <span>Rua Augusto Ferreira Ramos, 276 · Jd. Nove de Julho</span>
   </div>
-  <a class="rolar" href="#historia" aria-label="Rolar para a história"><span></span></a>
 </section>
 
 <!-- HISTÓRIA -->
@@ -460,6 +488,6 @@
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="main.js?v=2"></script>
+<script src="main.js?v=3"></script>
 </body>
 </html>
