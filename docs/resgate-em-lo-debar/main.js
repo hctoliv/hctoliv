@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var WA = '5511947382910';
+  var WA = '5511965505695';
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -92,7 +92,7 @@
   $$('a', menu).forEach(function (a) { a.addEventListener('click', function () { abrirMenu(false); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('menu-on')) abrirMenu(false); });
 
-  /* Próximo culto: quarta 19h, horário de São Paulo */
+  /* Próximo culto: domingo 18h30, horário de São Paulo */
   function agoraSP() {
     try {
       var s = new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' });
@@ -101,12 +101,12 @@
   }
   (function () {
     var d = agoraSP(), dia = d.getDay(), min = d.getHours() * 60 + d.getMinutes();
-    var falta = (3 - dia + 7) % 7, txt;
-    if (falta === 0 && min < 19 * 60) txt = 'Culto hoje, às 19h';
-    else if (falta === 0 && min < 21 * 60) txt = 'Culto acontecendo agora';
+    var falta = (7 - dia) % 7, txt, ini = 18 * 60 + 30;
+    if (falta === 0 && min < ini) txt = 'Culto hoje, às 18h30';
+    else if (falta === 0 && min < ini + 120) txt = 'Culto acontecendo agora';
     else {
       if (falta === 0) falta = 7;
-      txt = falta === 1 ? 'Próximo culto: amanhã, 19h' : 'Próximo culto: quarta, 19h (em ' + falta + ' dias)';
+      txt = falta === 1 ? 'Próximo culto: amanhã, 18h30' : 'Próximo culto: domingo, 18h30 (em ' + falta + ' dias)';
     }
     $('#proximo').textContent = txt;
     $('#culto-quando').textContent = txt;
