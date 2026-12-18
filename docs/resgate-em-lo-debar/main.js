@@ -63,7 +63,6 @@
     flutua.classList.toggle('on', y > heroH * 0.6);
     /* a cor volta conforme a pessoa desce: terra seca vira céu */
     var p = Math.min(1, Math.max(0, y / (heroH * 0.7)));
-    hero.style.setProperty('--seca', (1 - p).toFixed(3));
     var r = hist.getBoundingClientRect();
     var q = Math.min(1, Math.max(0, (window.innerHeight - r.top) / (r.height * 0.9)));
     hist.style.setProperty('--ceu-p', q.toFixed(3));
