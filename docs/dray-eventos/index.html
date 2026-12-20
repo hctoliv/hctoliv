@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Dray Eventos Esportivos | Campeonatos, tabela e inscrição de jogadores</title>
+<meta name="claude:search" content="Site de campeonato de futebol society em modo demonstração, com placar eletrônico do próximo jogo, jogos por rodada, tabela de classificação, artilharia e goleiros menos vazados. Os responsáveis dos times entram com um código e inscrevem os jogadores; o organizador lança os resultados e a tabela se atualiza. Visual escuro de estádio com placar de LED âmbar.">
+<meta name="description" content="Campeonatos da Dray Eventos Esportivos: inscrição de jogadores pelos times, tabela de classificação, artilharia, goleiros menos vazados e dia e horário dos jogos.">
+<!-- Prévia em modo demonstração: tirar o noindex quando for para o domínio -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#080b10">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Dray Eventos Esportivos">
+<meta property="og:title" content="Dray Eventos Esportivos · acompanhe seu time no campeonato">
+<meta property="og:description" content="Tabela, artilharia, goleiros menos vazados, jogos da rodada e inscrição de jogadores.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css?v=7">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SportsOrganization",
+  "name": "Dray Eventos Esportivos",
+  "sport": "Futebol society",
+  "description": "Organização de campeonatos de futebol com inscrição de jogadores pelos times, tabela de classificação, artilharia, goleiros menos vazados e agenda dos jogos."
+}
+</script>
+</head>
+<body>
+
+<a class="pular" href="#jogos">Pular para os jogos</a>
+
+<div class="demo-faixa" role="note">
+  <span class="demo-dot" aria-hidden="true"></span>
+  Prévia em modo demonstração: times, jogadores e resultados são fictícios
+</div>
+
+<header class="topo" id="topo">
+  <a class="marca" href="#inicio" aria-label="Dray Eventos Esportivos, início">
+    <span class="marca-d" aria-hidden="true">D</span>
+    <span class="marca-txt"><b>DRAY</b><small>eventos esportivos</small></span>
+  </a>
+
+  <label class="camp-sel">
+    <span class="sr">Campeonato</span>
+    <select id="campSel"></select>
+  </label>
+
+  <nav class="nav-topo" aria-label="Seções">
+    <a href="#jogos">Jogos</a>
+    <a href="#classificacao">Tabela</a>
+    <a href="#artilharia">Artilharia</a>
+    <a href="#goleiros">Goleiros</a>
+    <a href="#times">Times</a>
+    <a class="btn btn-led btn-sm" href="#inscricao">Inscrever jogadores</a>
+  </nav>
+</header>
+
+<!-- Faixa de placares (como nos sites de esporte) -->
+<div class="placares" aria-label="Placares da rodada">
+  <div class="placares-trilho" id="placares"></div>
+</div>
+
+<main id="conteudo">
+
+  <!-- HERO: placar eletrônico com o próximo jogo -->
+  <section class="hero" id="inicio" aria-labelledby="heroTitulo">
+    <div class="campo-linhas" aria-hidden="true"><i class="c-meio"></i><i class="c-circ"></i><i class="c-area c-area-e"></i><i class="c-area c-area-d"></i></div>
+
+    <div class="hero-txt">
+      <p class="eyebrow" id="heroCamp">Copa Dray</p>
+      <h1 id="heroTitulo">Acompanhe seu time de perto no campeonato</h1>
+      <p class="hero-sub">Tabela, artilharia, goleiros menos vazados e o dia e horário de cada jogo. E o seu time inscreve os jogadores por aqui mesmo.</p>
+      <div class="hero-acoes">
+        <a class="btn btn-led" href="#classificacao">Ver a tabela</a>
+        <a class="btn btn-linha" href="#inscricao">Área do time</a>
+      </div>
+    </div>
+
+    <div class="placar" id="placar" aria-live="polite">
+      <div class="placar-topo">
+        <span class="placar-tag" id="placarTag">Próximo jogo</span>
+        <span class="placar-rod" id="placarRod"></span>
+      </div>
+      <div class="placar-jogo">
+        <div class="placar-time" id="placarM"></div>
+        <div class="placar-centro">
+          <span class="placar-num" id="placarNum">VS</span>
+          <span class="placar-quando" id="placarQuando"></span>
+        </div>
+        <div class="placar-time" id="placarV"></div>
+      </div>
+      <div class="placar-cont" id="placarCont" aria-label="Contagem regressiva"></div>
+      <div class="placar-rodape" id="placarLocal"></div>
+    </div>
+  </section>
+
+  <!-- Meu time -->
+  <section class="meu-time" id="meuTime" aria-label="Meu time">
+    <div class="meu-time-in" id="meuTimeIn"></div>
+  </section>
+
+
+  <!-- JOGOS -->
+  <section class="secao" id="jogos" aria-labelledby="tJogos">
+    <div class="secao-cab">
+      <p class="eyebrow">Dia e horário</p>
+      <h2 id="tJogos">Jogos da rodada</h2>
+    </div>
+    <div class="painel">
+      <div class="rodada-nav" id="rodadas"></div>
+      <label class="so-meu"><input type="checkbox" id="soMeu"> <span>Só os jogos do meu time</span></label>
+      <div class="lista-jogos" id="listaJogos"></div>
+    </div>
+  </section>
+
+  <!-- CLASSIFICAÇÃO -->
+  <section class="secao" id="classificacao" aria-labelledby="tClass">
+    <div class="secao-cab">
+      <p class="eyebrow">Classificação</p>
+      <h2 id="tClass">Tabela do campeonato</h2>
+    </div>
+    <div class="tabela-wrap" id="tabelaWrap"></div>
+    <div class="legenda" id="legenda"></div>
+    <p class="nota" id="criterios">Critérios de desempate: pontos, vitórias, saldo de gols e gols marcados.</p>
+  </section>
+
+  <!-- DESTAQUES -->
+  <section class="secao" id="destaques" aria-labelledby="tDest">
+    <div class="secao-cab">
+      <p class="eyebrow">Números do campeonato</p>
+      <h2 id="tDest">Destaques</h2>
+    </div>
+    <div class="lideres" id="lideres"></div>
+  </section>
+
+  <div class="secao-par">
+
+  <!-- ARTILHARIA -->
+  <section class="secao" id="artilharia" aria-labelledby="tArt">
+    <div class="secao-cab">
+      <p class="eyebrow">Quem mais balança a rede</p>
+      <h2 id="tArt">Artilharia</h2>
+    </div>
+    <div class="ranking" id="listaArt"></div>
+  </section>
+
+  <!-- GOLEIROS -->
+  <section class="secao" id="goleiros" aria-labelledby="tGol">
+    <div class="secao-cab">
+      <p class="eyebrow">Paredões do campeonato</p>
+      <h2 id="tGol">Goleiros menos vazados</h2>
+    </div>
+    <div class="ranking" id="listaGol"></div>
+    <p class="nota">Ordem pela média de gols sofridos por jogo. Empate: mais jogos sem sofrer gol.</p>
+  </section>
+  </div>
+
+  <!-- TIMES -->
+  <section class="secao" id="times" aria-labelledby="tTimes">
+    <div class="secao-cab">
+      <p class="eyebrow">Equipes inscritas</p>
+      <h2 id="tTimes">Times do campeonato</h2>
+    </div>
+    <div class="times-grid" id="gridTimes"></div>
+  </section>
+
+  <!-- INSCRIÇÃO -->
+  <section class="secao" id="inscricao" aria-labelledby="tInsc">
+    <div class="secao-cab">
+      <p class="eyebrow">Para os responsáveis dos times</p>
+      <h2 id="tInsc">Inscrição de jogadores</h2>
+    </div>
+
+    <div class="insc-status" id="inscStatus"></div>
+
+    <div class="insc-grid">
+      <!-- Área do time -->
+      <div class="cartao" id="areaTime">
+        <h3>Área do time</h3>
+        <form class="form" id="formLogin" novalidate>
+          <p class="form-txt">Entre com o código que a Dray mandou para o responsável do time.</p>
+          <label class="campo">
+            <span>Time</span>
+            <select id="loginTime" required></select>
+          </label>
+          <label class="campo">
+            <span>Código de acesso</span>
+            <input id="loginCod" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="Ex.: ABC-1234" required>
+          </label>
+          <p class="form-erro" id="loginErro" role="alert" hidden></p>
+          <button class="btn btn-led btn-cheio" type="submit">Entrar</button>
+          <details class="demo-dica">
+            <summary>Códigos da demonstração</summary>
+            <ul id="listaCodigos"></ul>
+          </details>
+        </form>
+
+        <div class="painel-time" id="painelTime" hidden>
+          <div class="painel-cab">
+            <div class="painel-id" id="painelId"></div>
+            <button class="btn btn-linha btn-sm" type="button" id="sair">Sair</button>
+          </div>
+          <p class="painel-cont" id="painelCont"></p>
+
+          <form class="form" id="formJog" novalidate>
+            <h4>Inscrever jogador</h4>
+            <label class="campo">
+              <span>Nome completo</span>
+              <input id="jNome" type="text" autocomplete="off" maxlength="60" required>
+            </label>
+            <div class="campo-dupla">
+              <label class="campo">
+                <span>Apelido (opcional)</span>
+                <input id="jApelido" type="text" autocomplete="off" maxlength="20">
+              </label>
+              <label class="campo">
+                <span>Nº da camisa</span>
+                <input id="jNum" type="number" inputmode="numeric" min="1" max="99" required>
+              </label>
+            </div>
+            <div class="campo-dupla">
+              <label class="campo">
+                <span>Posição</span>
+                <select id="jPos" required>
+                  <option value="GOL">Goleiro</option>
+                  <option value="ZAG">Zagueiro</option>
+                  <option value="LAT">Lateral</option>
+                  <option value="MEI" selected>Meio-campo</option>
+                  <option value="ATA">Atacante</option>
+                </select>
+              </label>
+              <label class="campo">
+                <span>Nascimento</span>
+                <input id="jNasc" type="date" required>
+              </label>
+            </div>
+            <p class="form-erro" id="jogErro" role="alert" hidden></p>
+            <button class="btn btn-led btn-cheio" type="submit" id="jSalvar">Inscrever jogador</button>
+          </form>
+
+          <div class="elenco" id="elencoEdit"></div>
+        </div>
+      </div>
+
+      <!-- Novo time -->
+      <div class="cartao" id="novoTime">
+        <h3>Inscrever um time novo</h3>
+        <form class="form" id="formTime" novalidate>
+          <p class="form-txt" id="novoTimeTxt">Preencha os dados do time. A Dray confere e libera o código de acesso para o responsável.</p>
+          <label class="campo">
+            <span>Nome do time</span>
+            <input id="tNome" type="text" autocomplete="off" maxlength="30" required>
+          </label>
+          <label class="campo">
+            <span>Nome do responsável</span>
+            <input id="tResp" type="text" autocomplete="name" maxlength="50" required>
+          </label>
+          <label class="campo">
+            <span>WhatsApp do responsável</span>
+            <input id="tFone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000" maxlength="16" required>
+          </label>
+          <div class="campo-dupla">
+            <label class="campo">
+              <span>Cor 1</span>
+              <input id="tC1" type="color" value="#123e8c">
+            </label>
+            <label class="campo">
+              <span>Cor 2</span>
+              <input id="tC2" type="color" value="#ffffff">
+            </label>
+          </div>
+          <p class="form-erro" id="timeErro" role="alert" hidden></p>
+          <button class="btn btn-led btn-cheio" type="submit" id="tSalvar">Enviar inscrição do time</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="rodape">
+  <div class="rodape-in">
+    <div class="rodape-marca">
+      <span class="marca-d" aria-hidden="true">D</span>
+      <div>
+        <b>Dray Eventos Esportivos</b>
+        <p>Campeonatos organizados, tabela atualizada a cada jogo e todo mundo acompanhando o seu time.</p>
+      </div>
+    </div>
+    <div class="rodape-links">
+      <button class="link-btn" type="button" id="abrirOrg">Área do organizador</button>
+      <button class="link-btn" type="button" id="resetDemo">Reiniciar a demonstração</button>
+    </div>
+    <p class="rodape-pe">Prévia feita pela Noren. Logo, contatos e campeonatos reais entram quando a Dray enviar.</p>
+  </div>
+</footer>
+
+<!-- Navegação de baixo no celular -->
+<nav class="nav-app" aria-label="Atalhos">
+  <a href="#jogos" data-nav="jogos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Jogos</span></a>
+  <a href="#classificacao" data-nav="classificacao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="7" cy="6" r=".5"/></svg><span>Tabela</span></a>
+  <a href="#artilharia" data-nav="artilharia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg><span>Artilharia</span></a>
+  <a href="#goleiros" data-nav="goleiros"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V6a1.5 1.5 0 013 0v4M10 10V4.5a1.5 1.5 0 013 0V10M13 10V5.5a1.5 1.5 0 013 0V12M16 11V8.5a1.5 1.5 0 013 0V14a7 7 0 01-7 7h-.5A6.5 6.5 0 015 14.5V12a1.5 1.5 0 012-1"/></svg><span>Goleiros</span></a>
+  <a href="#inscricao" data-nav="inscricao"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0114 0M19 8v6M16 11h6"/></svg><span>Inscrever</span></a>
+</nav>
+
+<!-- Modal: detalhes do time -->
+<dialog class="modal" id="modalTime" aria-labelledby="mtTitulo">
+  <div class="modal-in">
+    <button class="modal-x" type="button" data-fechar aria-label="Fechar">×</button>
+    <div id="mtConteudo"></div>
+  </div>
+</dialog>
+
+<!-- Modal: súmula de um jogo -->
+<dialog class="modal" id="modalJogo" aria-label="Súmula do jogo">
+  <div class="modal-in">
+    <button class="modal-x" type="button" data-fechar aria-label="Fechar">×</button>
+    <div id="mjConteudo"></div>
+  </div>
+</dialog>
+
+<!-- Modal: área do organizador -->
+<dialog class="modal modal-larga" id="modalOrg" aria-labelledby="orgTitulo">
+  <div class="modal-in">
+    <button class="modal-x" type="button" data-fechar aria-label="Fechar">×</button>
+    <h3 id="orgTitulo">Área do organizador</h3>
+    <form class="form" id="formPin" novalidate>
+      <p class="form-txt">Aqui a Dray lança os resultados e a tabela se atualiza sozinha. Na demonstração o PIN é 1234.</p>
+      <label class="campo">
+        <span>PIN</span>
+        <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" required>
+      </label>
+      <p class="form-erro" id="pinErro" role="alert" hidden></p>
+      <button class="btn btn-led btn-cheio" type="submit">Entrar</button>
+    </form>
+    <div id="orgPainel" hidden></div>
+  </div>
+</dialog>
+
+<!-- Modal: confirmação -->
+<dialog class="modal modal-curta" id="modalConfirma" aria-labelledby="cfTexto">
+  <div class="modal-in">
+    <p class="cf-texto" id="cfTexto"></p>
+    <div class="cf-acoes">
+      <button class="btn btn-linha" type="button" id="cfNao" data-fechar>Cancelar</button>
+      <button class="btn btn-led" type="button" id="cfSim">Confirmar</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js?v=7"></script>
+<script src="main.js?v=7"></script>
+</body>
+</html>
