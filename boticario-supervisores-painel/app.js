@@ -661,7 +661,7 @@ document.addEventListener("click", e=>{
  if(t.id==="scrim") return fecharMenu();
  if(t.id==="who") return trocarVisao();
  if(t.id==="verIntro"||t.id==="dlgIntro"){ if(t.id==="dlgIntro"){ $("#dlg").close() } return entrarTela() }
- if(t.dataset.abrir){ const q = t.dataset.quem ? $("#inQuem").value : (SUP[SAVE.user]?SAVE.user:""); location.hash = t.dataset.abrir; if($("#app").hidden) entrar(q); return }
+ if(t.dataset.abrir){ const q = t.dataset.quem ? $("#inQuem").value : ""; /* a apresentação abre como gerente; supervisor se escolhe no fim ou no topo */ location.hash = t.dataset.abrir; if($("#app").hidden) entrar(q); return }
  if(t.id==="resetDemo"){ try{localStorage.removeItem(KEY)}catch(x){} location.hash=""; location.reload(); return }
  if(t.dataset.meta){ e.stopPropagation(); return editarMeta(t.dataset.meta) }
  if(t.dataset.go){ location.hash = t.dataset.go; return }
