@@ -212,16 +212,14 @@ const meter = (v,cls) => '<div class="meter '+(cls||"")+'"><i style="width:'+Mat
 let USER = null; /* null = gerente, ou id de supervisor */
 let CIC = CICLO_ATUAL;
 let VIEW = "inicio";
-const UI = {rkHoje:false,rkTodos:false,vSup:"",vSis:"",vPat:"",vBusca:"",vHoje:false,vPag:0, cSup:"",cPat:"",cSit:"",cBusca:"",cPag:0, mFiltro:"pend"};
+const UI = {rkHoje:false,rkTodos:false,mTodos:false,vSup:"",vSis:"",vPat:"",vBusca:"",vHoje:false,vPag:0, cSup:"",cPat:"",cSit:"",cBusca:"",cPag:0, mFiltro:"pend"};
 
 function navItens(){
  const pend = RVS.filter(r=>pendente(r) && (!USER || donoAtual(r)===USER || r.resp[mudanca(r).para]===USER)).length;
  if(USER) return [["Meu painel",[["inicio","Visão geral"],["vendas","Vendas"]]],["Minha carteira",[["carteiras","Revendedores"],["patentes","Mudanças de patente",pend]]]];
  return [
-  ["Principal",[["inicio","Visão geral"],["vendas","Vendas"]]],
-  ["Equipe",[["supervisores","Supervisores e metas"],["carteiras","Carteiras"]]],
-  ["Patentes",[["patentes","Mudanças de patente",pend],["apuracao","Conferência de faturamento"]]],
-  ["Sistemas",[["integracoes","VDI, VD+ e Power BI"],["regras","Regras e patentes"]]]];
+  ["Painel",[["inicio","Visão geral"],["vendas","Vendas"],["supervisores","Supervisores"],["carteiras","Carteiras"],["patentes","Mudanças de patente",pend]]],
+  ["Mais",[["apuracao","Conferência"],["integracoes","VDI, VD+ e Power BI"],["regras","Regras"]]]];
 }
 function desenhaNav(){
  $("#nav").innerHTML = navItens().map(g=>'<div class="grp">'+g[0]+'</div>'+g[1].map(v=>'<a href="#'+v[0]+'" class="'+(VIEW===v[0]||(v[0]==="supervisores"&&VIEW.startsWith("sup-"))?"on":"")+'">'+svg(v[0])+'<span>'+v[1]+'</span>'+(v[2]?'<span class="badge">'+v[2]+'</span>':'')+'</a>').join("")).join("");
@@ -234,7 +232,7 @@ const cicloTxt = c => "Ciclo "+c+"/"+ANO+" · "+dtx(c,1)+" a "+dtx(c,CICLO_DIAS)
 
 /* ---------- gráficos ---------- */
 /* cores das séries: verde e rosa passam no teste de daltonismo; ameixa só para destaque */
-const COR = {VDI:"#00875f","VD+":"#d6399f",acc:"#1d1424",meta:"#7d7385",ok:"#00875f",wn:"#c27a00",bad:"#c8223f"};
+const COR = {VDI:"#00875f","VD+":"#d6399f",acc:"#1d1424",meta:"#6b6274",ok:"#00875f",wn:"#c27a00",bad:"#c8223f"};
 const CHARTS = {};
 let chartSeq = 0;
 function chartBox(cfg, h){
@@ -255,45 +253,26 @@ function drawCharts(){
 }
 /* barras diárias empilhadas (VDI e VD+) no eixo da esquerda; acumulado, ritmo da meta e projeção no eixo da direita */
 function combo(cfg,W,H){
- const mob = W<520, pl = mob?34:46, pr = mob?40:58, pt = 16, pb = 26;
- const ult = ultDia(cfg.c), N = CICLO_DIAS;
+ const mob = W<520, pl = mob?38:48, pr = 12, pt = 16, pb = 26;
+ const ult = ultDia(cfg.c), N = CICLO_DIAS, md = cfg.meta/N;
  const tot = d => (cfg.vdi[d]||0)+(cfg.vdp[d]||0);
- let acc=0; const cum=[0]; for(let d=1; d<=ult; d++){ acc+=tot(d); cum.push(acc); }
- const proj = ult<N ? (ult>1&&cfg.c===CICLO_ATUAL ? cum[ult-1]/(ult-1)*N : acc/ult*N) : acc;
- const sL = niceStep(Math.max(1,...Array.from({length:ult},(_,i)=>tot(i+1)))*1.1/4), yMaxL = sL*4;
- const sR = niceStep(Math.max(cfg.meta,proj,acc)*1.04/4), yMaxR = sR*4;
+ const top = Math.max(md,...Array.from({length:ult},(_,i)=>tot(i+1)))*1.1, st = niceStep(top/4), nT = Math.ceil(top/st), yM = st*nT;
  const iw = W-pl-pr, ih = H-pt-pb, bw = iw/N;
- const x = d => pl+bw*(d-.5), yL = v => pt+ih*(1-v/yMaxL), yR = v => pt+ih*(1-v/yMaxR);
+ const x = d => pl+bw*(d-.5), y = v => pt+ih*(1-v/yM);
  let s = "";
- for(let i=0;i<=4;i++){ const vL=yMaxL*i/4, vR=yMaxR*i/4, y=pt+ih*(1-i/4);
-  s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="#eee9f0"/>';
-  s+='<text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="10.5" fill="#7d7385">'+kfmt(vL)+'</text>';
-  s+='<text x="'+(W-pr+6)+'" y="'+(y+4)+'" font-size="10.5" fill="#7d7385">'+kfmt(vR)+'</text>'; }
+ for(let i=0;i<=nT;i++){ const v=st*i, yy=y(v); s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="#eee9f0"/><text x="'+(pl-6)+'" y="'+(yy+4)+'" text-anchor="end" font-size="11.5" fill="#6b6274">'+kfmt(v)+'</text>'; }
  for(let d=1; d<=N; d++){
-  const bx = pl+bw*(d-1)+bw*.18, w = bw*.64;
+  const bx = pl+bw*(d-1)+bw*.16, w = bw*.68;
   if(d>ult){ s+='<rect x="'+bx+'" y="'+(pt+ih-3)+'" width="'+w+'" height="3" rx="1" fill="#e9e5ec"/>'; continue; }
-  const a = cfg.vdi[d]||0, b = cfg.vdp[d]||0;
-  const ya = yL(a), yb = yL(a+b);
-  s+='<rect x="'+bx+'" y="'+ya+'" width="'+w+'" height="'+(pt+ih-ya)+'" fill="'+COR.VDI+'" opacity="'+(d===ult&&cfg.c===CICLO_ATUAL?.4:.62)+'"><title>'+dtx(cfg.c,d)+' · VDI '+brl(a)+'</title></rect>';
-  s+='<rect x="'+bx+'" y="'+yb+'" width="'+w+'" height="'+(ya-yb)+'" fill="'+COR["VD+"]+'" opacity="'+(d===ult&&cfg.c===CICLO_ATUAL?.4:.62)+'"><title>'+dtx(cfg.c,d)+' · VD+ '+brl(b)+'</title></rect>';
+  const a = cfg.vdi[d]||0, b = cfg.vdp[d]||0, ya = y(a), yb = y(a+b), hoje = d===ult&&cfg.c===CICLO_ATUAL;
+  s+='<g><title>'+dtx(cfg.c,d)+(hoje?' (hoje, só VD+)':'')+' · VDI '+brl(a)+' · VD+ '+brl(b)+' · total '+brl(a+b)+'</title>';
+  s+='<rect x="'+bx+'" y="'+ya+'" width="'+w+'" height="'+Math.max(0,pt+ih-ya)+'" fill="'+COR.VDI+'"/>';
+  s+='<rect x="'+bx+'" y="'+yb+'" width="'+w+'" height="'+Math.max(0,ya-yb-(a?2:0))+'" fill="'+COR["VD+"]+'"/></g>';
  }
- /* ritmo da meta: reta de 0 até a meta no último dia */
- s+='<line x1="'+(pl)+'" y1="'+yR(0)+'" x2="'+(W-pr)+'" y2="'+yR(cfg.meta)+'" stroke="'+COR.meta+'" stroke-width="1.6" stroke-dasharray="3 4"/>';
- s+='<line x1="'+(W-pr-8)+'" x2="'+(W-pr)+'" y1="'+yR(cfg.meta)+'" y2="'+yR(cfg.meta)+'" stroke="'+COR.meta+'" stroke-width="2"/>';
- const path = cum.map((v,d)=>(d?"L":"M")+(d?x(d):pl).toFixed(1)+" "+yR(v).toFixed(1)).join("");
- s+='<path d="'+path+'" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="'+path+'" fill="none" stroke="'+COR.acc+'" stroke-width="2.8" stroke-linejoin="round"/>';
- if(ult<N){ s+='<line x1="'+x(ult)+'" y1="'+yR(acc)+'" x2="'+(W-pr)+'" y2="'+yR(proj)+'" stroke="'+COR.acc+'" stroke-width="2" stroke-dasharray="6 4" opacity=".75"/>'; }
- s+='<circle cx="'+x(ult)+'" cy="'+yR(acc)+'" r="4.5" fill="'+COR.acc+'" stroke="#fff" stroke-width="2"/>';
- /* rótulos à esquerda do fim da linha, sem colar nas linhas */
- const lx = W-pr-6, yp = yR(proj), ym = yR(cfg.meta);
- /* a reta da meta sobe para a direita, então o texto da meta fica sempre acima dela */
- let a2 = ym-8, a1 = proj>=cfg.meta ? Math.min(yp-8, a2-15) : yp+16;
- if(ult<N) s+='<text x="'+lx+'" y="'+a1+'" text-anchor="end" font-size="11" font-weight="600" fill="'+COR.acc+'" paint-order="stroke" stroke="#fff" stroke-width="4">projeção '+esc(brlK(proj))+'</text>';
- s+='<text x="'+lx+'" y="'+a2+'" text-anchor="end" font-size="11" fill="#4c4354" paint-order="stroke" stroke="#fff" stroke-width="4">meta '+esc(brlK(cfg.meta))+'</text>';
- const tx = x(ult); s+='<text x="'+Math.min(tx, W-pr-90)+'" y="'+(yR(acc)-10)+'" text-anchor="'+(tx<pl+60?"start":"middle")+'" font-size="11" font-weight="600" fill="'+COR.acc+'" paint-order="stroke" stroke="#fff" stroke-width="4">'+esc(brlK(acc))+'</text>';
+ s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(md)+'" y2="'+y(md)+'" stroke="#1d1424" stroke-width="1.6" stroke-dasharray="4 4" opacity=".7"/>';
+ s+='<text x="'+(W-pr)+'" y="'+(y(md)-7)+'" text-anchor="end" font-size="11.5" font-weight="600" fill="#1d1424" paint-order="stroke" stroke="#fff" stroke-width="4">meta do dia '+esc(brlK(md))+'</text>';
  const ticks = mob?[1,8,15,21]:[1,4,7,10,13,16,19,21];
- ticks.forEach(d=>{ s+='<text x="'+x(d)+'" y="'+(H-7)+'" text-anchor="middle" font-size="10.5" fill="'+(d===ult&&cfg.c===CICLO_ATUAL?"#1d1424":"#7d7385")+'" font-weight="'+(d===ult&&cfg.c===CICLO_ATUAL?600:400)+'">'+(d===ult&&cfg.c===CICLO_ATUAL?"hoje":dtx(cfg.c,d))+'</text>' });
- s+='<text x="'+pl+'" y="10" font-size="10" fill="#7d7385">por dia</text><text x="'+(W-pr+6)+'" y="10" font-size="10" fill="#7d7385">acumulado</text>';
+ ticks.forEach(d=>{ const h=d===ult&&cfg.c===CICLO_ATUAL; s+='<text x="'+x(d)+'" y="'+(H-7)+'" text-anchor="middle" font-size="11.5" fill="'+(h?"#1d1424":"#6b6274")+'" font-weight="'+(h?600:400)+'">'+(h?"hoje":dtx(cfg.c,d))+'</text>' });
  return s;
 }
 /* pedidos de hoje por hora, VDI e VD+ */
@@ -304,11 +283,11 @@ function horas(cfg,W,H){
  const yM = niceMax(Math.max(1,...hs.map(val))*1.12), bw = iw/hs.length;
  const y = v => pt+ih*(1-v/yM);
  let s="";
- for(let i=0;i<=3;i++){ const v=yM*i/3, yy=y(v); s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="#eee9f0"/><text x="'+(pl-6)+'" y="'+(yy+4)+'" text-anchor="end" font-size="10.5" fill="#7d7385">'+kfmt(v)+'</text>'; }
+ for(let i=0;i<=3;i++){ const v=yM*i/3, yy=y(v); s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="#eee9f0"/><text x="'+(pl-6)+'" y="'+(yy+4)+'" text-anchor="end" font-size="11.5" fill="#6b6274">'+kfmt(v)+'</text>'; }
  hs.forEach((h,i)=>{ const a=cfg.vdi[h]||0,b=cfg.vdp[h]||0, bx=pl+bw*i+bw*.2, w=bw*.6, ya=y(a), yb=y(a+b);
   if(h>cfg.agora){ s+='<rect x="'+bx+'" y="'+(pt+ih-3)+'" width="'+w+'" height="3" fill="#e9e5ec"/>'; }
   else { s+='<rect x="'+bx+'" y="'+ya+'" width="'+w+'" height="'+(pt+ih-ya)+'" fill="'+COR.VDI+'"><title>'+h+'h · VDI '+brl(a)+'</title></rect><rect x="'+bx+'" y="'+yb+'" width="'+w+'" height="'+(ya-yb)+'" fill="'+COR["VD+"]+'"><title>'+h+'h · VD+ '+brl(b)+'</title></rect>'; }
-  if(W>520||i%2===0) s+='<text x="'+(bx+w/2)+'" y="'+(H-7)+'" text-anchor="middle" font-size="10.5" fill="#7d7385">'+h+'h</text>'; });
+  if(W>520||i%2===0) s+='<text x="'+(bx+w/2)+'" y="'+(H-7)+'" text-anchor="middle" font-size="11.5" fill="#6b6274">'+h+'h</text>'; });
  return s;
 }
 
@@ -320,7 +299,7 @@ function acum(cfg,W,H){
  const top = Math.max(cfg.meta,proj)*1.08, st = niceStep(top/4), nT = Math.ceil(top/st), yM = st*nT, iw=W-pl-pr, ih=H-pt-pb;
  const x = d => pl+iw*d/N, y = v => pt+ih*(1-v/yM);
  let s='';
- for(let i=0;i<=nT;i++){ const v=st*i, yy=y(v); s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="#eee9f0"/><text x="'+(pl-6)+'" y="'+(yy+4)+'" text-anchor="end" font-size="10.5" fill="#7d7385">'+kfmt(v)+'</text>'; }
+ for(let i=0;i<=nT;i++){ const v=st*i, yy=y(v); s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="#eee9f0"/><text x="'+(pl-6)+'" y="'+(yy+4)+'" text-anchor="end" font-size="11.5" fill="#6b6274">'+kfmt(v)+'</text>'; }
  s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(cfg.meta)+'" y2="'+y(cfg.meta)+'" stroke="'+COR.meta+'" stroke-width="1.4"/>';
  s+='<text x="'+(pl+6)+'" y="'+(y(cfg.meta)-7)+'" font-size="11" font-weight="600" fill="#4c4354" paint-order="stroke" stroke="#fff" stroke-width="4">meta '+esc(brlK(cfg.meta))+'</text>';
  s+='<line x1="'+x(0)+'" y1="'+y(0)+'" x2="'+x(N)+'" y2="'+y(cfg.meta)+'" stroke="'+COR.meta+'" stroke-width="1.6" stroke-dasharray="3 4"/>';
@@ -330,15 +309,13 @@ function acum(cfg,W,H){
  if(ult<N) s+='<line x1="'+x(ult)+'" y1="'+y(acc)+'" x2="'+x(N)+'" y2="'+y(proj)+'" stroke="'+COR.VDI+'" stroke-width="2" stroke-dasharray="6 4" opacity=".7"/>';
  const deve = cfg.meta*ult/N, ok = acc>=deve;
  s+='<circle cx="'+x(ult)+'" cy="'+y(deve)+'" r="3.5" fill="#fff" stroke="'+COR.meta+'" stroke-width="2"/>';
- s+='<circle cx="'+x(ult)+'" cy="'+y(acc)+'" r="5.5" fill="'+COR.VDI+'" stroke="#fff" stroke-width="2"/>';
- const anc = x(ult)>W-150?'end':'start', dx = anc==='end'?-10:10;
- s+='<text x="'+(x(ult)+dx)+'" y="'+(y(acc)+(ok?-10:16))+'" text-anchor="'+anc+'" font-size="12.5" font-weight="700" fill="'+COR.VDI+'" paint-order="stroke" stroke="#fff" stroke-width="4">vendido '+esc(brlK(acc))+'</text>';
- if(cfg.c===CICLO_ATUAL) s+='<text x="'+(x(ult)+dx)+'" y="'+(y(deve)+(ok?16:-10))+'" text-anchor="'+anc+'" font-size="11" fill="#4c4354" paint-order="stroke" stroke="#fff" stroke-width="4">deveria ter '+esc(brlK(deve))+'</text>';
- if(ult<N) s+='<text x="'+(W-pr)+'" y="'+(y(proj)+(proj>cfg.meta?-8:16))+'" text-anchor="end" font-size="11" fill="'+COR.VDI+'" paint-order="stroke" stroke="#fff" stroke-width="4">fecha em '+esc(brlK(proj))+'</text>';
+ s+='<circle cx="'+x(ult)+'" cy="'+y(acc)+'" r="5.5" fill="'+COR.VDI+'" stroke="#fff" stroke-width="2"><title>Vendido até '+dtx(cfg.c,ult)+': '+brl(acc)+'</title></circle>';
  const ticks = mob?[1,8,15,21]:[1,4,7,10,13,16,19,21];
- ticks.forEach(d=>{ const h=d===ult&&cfg.c===CICLO_ATUAL; s+='<text x="'+x(d)+'" y="'+(H-7)+'" text-anchor="middle" font-size="10.5" fill="'+(h?"#1d1424":"#7d7385")+'" font-weight="'+(h?600:400)+'">'+(h?"hoje":dtx(cfg.c,d))+'</text>' });
+ ticks.forEach(d=>{ const h=d===ult&&cfg.c===CICLO_ATUAL; s+='<text x="'+x(d)+'" y="'+(H-7)+'" text-anchor="middle" font-size="11.5" fill="'+(h?"#1d1424":"#6b6274")+'" font-weight="'+(h?600:400)+'">'+(h?"hoje":dtx(cfg.c,d))+'</text>' });
  return s;
 }
+function acumRes(dia,meta,c){ const u=ultDia(c); let acc=0; for(let d=1;d<=u;d++) acc+=dia[d]||0; const at=c===CICLO_ATUAL, deve=meta*u/CICLO_DIAS, proj=at?projF(acc,dia[u]||0,c):acc;
+ return '<div class="ares"><div><span><i style="background:'+COR.VDI+'"></i>Vendido</span><b>'+brlK(acc)+'</b></div>'+(at?'<div><span><i class="dash"></i>Deveria ter hoje</span><b>'+brlK(deve)+'</b></div><div><span>Fecha em</span><b class="'+(proj>=meta?'up':'dn')+'">'+brlK(proj)+'</b></div>':'<div><span>Meta</span><b>'+brlK(meta)+'</b></div>')+'</div>' }
 const APC = {};
 function apurarC(c){ return c===CICLO_ATUAL ? apurar(c) : (APC[c]||(APC[c]=apurar(c))) }
 function ciclosBar(sid){
@@ -347,17 +324,19 @@ function ciclosBar(sid){
   return '<div class="cic-c"><div class="cic-b"><i style="height:'+Math.min(100,p/1.3*100).toFixed(1)+'%;background:'+FAROL_COR[f]+(at?';opacity:.55':'')+'"></i><u style="bottom:'+(100/1.3).toFixed(1)+'%"></u></div><b>'+pct(p)+'</b><span>Ciclo '+c+(at?'<br>projeção':'<br>fechado')+'</span></div>'}).join("")+'</div><p class="foot-note">O risco marca 100% da meta.</p>';
 }
 
+const ST_TXT = {wn:'! Perto da meta', bad:'↓ Atrasado'};
 /* ranking: quanto cada um vendeu, uma barra por pessoa, valor na ponta */
 function ranking(rows, o){
  o=o||{}; const mx = Math.max(1,...rows.map(r=>Math.max(r.v, r.meta||0)));
  const lim = o.lim && !UI.rkTodos ? rows.slice(0,o.lim) : rows;
- return '<div class="rk">'+lim.map((r,i)=>'<'+(r.go?'button data-go="'+r.go+'"':'div')+' class="rk-r'+(r.eu?' eu':'')+'"><span class="rk-n"><em>'+(i+1)+'</em><b>'+esc(r.nome)+'</b>'+(r.pat?'<small><i style="background:'+PAT[PI[r.pat]].c+'"></i>'+PAT[PI[r.pat]].n+'</small>':'')+'</span><span class="rk-b"><i style="width:'+((r.v-(r.h||0))/mx*100).toFixed(1)+'%;background:'+(r.cor||COR.VDI)+'"></i>'+(r.h?'<i class="hj" title="VD+ de hoje" style="width:'+(r.h/mx*100).toFixed(1)+'%;background:'+(r.cor||COR.VDI)+'"></i>':'')+''+(r.meta?'<u style="left:'+(r.meta/mx*100).toFixed(1)+'%" title="meta '+esc(brl(r.meta))+'"></u>':'')+'</span><span class="rk-v num">'+(r.v?brl(r.v):'nada')+(r.sub?'<small>'+r.sub+'</small>':'')+'</span></'+(r.go?'button':'div')+'>').join("")+'</div>'
+ const comSt = o.st!==false && rows.some(r=>'st' in r && r.st);
+ return '<div class="rk'+(comSt?' rk-st':'')+'">'+lim.map((r,i)=>'<'+(r.go?'button data-go="'+r.go+'"':'div')+' class="rk-r'+(r.eu?' eu':'')+'"><span class="rk-n"><em>'+(i+1)+'</em><b>'+esc(r.nome)+'</b>'+(r.pat?'<small><i style="background:'+PAT[PI[r.pat]].c+'"></i>'+PAT[PI[r.pat]].n+'</small>':'')+'</span><span class="rk-b"><i style="width:'+((r.v-(r.h||0))/mx*100).toFixed(1)+'%;background:'+(r.cor||COR.VDI)+'"></i>'+(r.h?'<i class="hj" title="VD+ de hoje" style="width:'+(r.h/mx*100).toFixed(1)+'%;background:'+(r.cor||COR.VDI)+'"></i>':'')+''+(r.meta?'<u style="left:'+(r.meta/mx*100).toFixed(1)+'%" title="meta '+esc(brl(r.meta))+'"></u>':'')+'</span><span class="rk-v num">'+(r.v?brl(r.v):'nada')+(r.sub?'<small>'+r.sub+'</small>':'')+'</span>'+(comSt?(ST_TXT[r.st]?'<span class="rk-s chip '+r.st+'" title="Pela projeção do fim do ciclo">'+ST_TXT[r.st]+'</span>':'<span class="rk-s"></span>'):'')+'</'+(r.go?'button':'div')+'>').join("")+'</div>'
  +(o.lim && rows.length>o.lim?'<button class="btn sm rk-mais" data-rk="todos">'+(UI.rkTodos?'Mostrar só as '+o.lim+' primeiras':'Ver todos os '+n(rows.length))+'</button>':'');
 }
 function rkSeg(){ return CIC===CICLO_ATUAL?'<div class="seg"><button data-rk="ciclo" class="'+(UI.rkHoje?"":"on")+'">Ciclo</button><button data-rk="hoje" class="'+(UI.rkHoje?"on":"")+'">Hoje</button></div>':'' }
 function rkSup(ap, eu){
  const hj = UI.rkHoje && CIC===CICLO_ATUAL;
- return linhasSup(ap).map(x=>({nome:x.s.nome, pat:x.s.seg, v:hj?x.a.hoje:x.a.fat, h:hj?0:x.a.hoje, meta:hj?0:x.m, sub:hj?'':pct(x.a.fat/x.m)+' da meta', go:eu?'':'sup-'+x.s.id, eu:x.s.id===eu, cor:x.s.id===eu?COR["VD+"]:COR.VDI})).sort((a,b)=>b.v-a.v);
+ return linhasSup(ap).map(x=>({nome:x.s.nome, pat:x.s.seg, v:hj?x.a.hoje:x.a.fat, h:hj?0:x.a.hoje, meta:hj?0:x.m, sub:hj?'':pct(x.a.fat/x.m)+' da meta', st:hj?'':farol(x.pj/x.m), go:eu?'':'sup-'+x.s.id, eu:x.s.id===eu, cor:x.s.id===eu?COR["VD+"]:COR.VDI})).sort((a,b)=>b.v-a.v);
 }
 function rkRev(sid){
  const hj = UI.rkHoje && CIC===CICLO_ATUAL, M={};
@@ -366,7 +345,7 @@ function rkRev(sid){
  return [...ids].map(id=>{const r=RV[id], m=M[id]; return {nome:r.nome, pat:patAtual(r), v:m?m.v:0, h:m?m.h:0, sub:m?m.n+(m.n>1?' pedidos':' pedido'):''}}).sort((a,b)=>b.v-a.v);
 }
 const roCharts = new ResizeObserver(()=>drawCharts());
-function legendaCombo(){ return '<div class="legend"><span><i style="background:'+COR.VDI+'"></i>VDI por dia</span><span><i style="background:'+COR["VD+"]+'"></i>VD+ por dia</span><span><i class="ln" style="background:'+COR.acc+'"></i>Acumulado</span><span><i class="dash"></i>Ritmo da meta</span></div>' }
+function legendaCombo(){ return '<div class="legend"><span><i style="background:'+COR.VDI+'"></i>VDI</span><span><i style="background:'+COR["VD+"]+'"></i>VD+</span><span><i class="dash"></i>Meta do dia</span></div>' }
 
 function spark(vals, cor, claro){
  if(!vals.length) return "";
@@ -384,7 +363,7 @@ function bullets(L, atual){
  const rt = atual ? ultDia(CIC)/CICLO_DIAS : 1;
  return '<div class="bul">'+L.map(x=>{ const f=farol(x.pj/x.m);
   return '<div class="bl" data-sup="'+x.s.id+'"><div class="nm">'+esc(x.s.nome)+'<small>'+PAT[PI[x.s.seg]].n+' · meta '+brlK(x.m)+'</small></div><div class="tr" title="Realizado '+brl(x.a.fat)+' · projeção '+brl(x.pj)+' · meta '+brl(x.m)+'">'+(atual?'<span class="pj" style="width:'+(x.pj/mx*100).toFixed(1)+'%;background:'+FAROL_COR[f]+'"></span>':'')+'<span class="rl" style="width:'+(x.a.fat/mx*100).toFixed(1)+'%;background:'+FAROL_COR[f]+'"></span>'+(atual?'<span class="rt" style="left:'+(x.m*rt/mx*100).toFixed(1)+'%"></span>':'')+'<span class="mt" style="left:'+(x.m/mx*100).toFixed(1)+'%"></span></div><div class="pc">'+pct(x.a.fat/x.m)+'<small>'+(atual?"proj. "+(x.pj<x.m?Math.min(99,Math.round(x.pj/x.m*100)):Math.round(x.pj/x.m*100))+"%":FAROL_TXT[f])+'</small></div></div>' }).join("")+'</div>'
- +'<div class="legend"><span><i style="background:'+COR.ok+'"></i>Vai bater</span><span><i style="background:'+COR.wn+'"></i>De 90% a 99%</span><span><i style="background:'+COR.bad+'"></i>Abaixo de 90%</span>'+(atual?'<span><i style="background:'+COR.ok+';opacity:.3"></i>Projeção até o fim</span><span><i class="dash" style="border-color:#7d7385"></i>Onde deveria estar hoje</span>':'')+'<span><i style="background:#1d1424;width:2px"></i>Meta</span></div>';
+ +'<div class="legend"><span><i style="background:'+COR.ok+'"></i>Vai bater</span><span><i style="background:'+COR.wn+'"></i>De 90% a 99%</span><span><i style="background:'+COR.bad+'"></i>Abaixo de 90%</span>'+(atual?'<span><i style="background:'+COR.ok+';opacity:.3"></i>Projeção até o fim</span><span><i class="dash" style="border-color:#6b6274"></i>Onde deveria estar hoje</span>':'')+'<span><i style="background:#1d1424;width:2px"></i>Meta</span></div>';
 }
 /* mapa de calor: vendido no dia contra a meta diária */
 function heatmap(L, c){
@@ -398,7 +377,7 @@ function donut(parts){
  const tot = parts.reduce((t,p)=>t+p[1],0)||1; let a0 = -Math.PI/2, s="";
  parts.forEach(p=>{ const a1 = a0 + p[1]/tot*Math.PI*2; const r=54, cx=66, cy=66; const large = a1-a0>Math.PI?1:0;
   s+='<path d="M'+(cx+r*Math.cos(a0))+' '+(cy+r*Math.sin(a0))+' A'+r+' '+r+' 0 '+large+' 1 '+(cx+r*Math.cos(a1-0.001))+' '+(cy+r*Math.sin(a1-0.001))+'" fill="none" stroke="'+p[2]+'" stroke-width="18"/>'; a0=a1; });
- return '<div class="donut"><svg viewBox="0 0 132 132" role="img" aria-label="Divisão por sistema">'+s+'<text x="66" y="62" text-anchor="middle" font-size="11" fill="#7d7385">total</text><text x="66" y="80" text-anchor="middle" font-size="15" font-weight="600" fill="#1d1424">'+esc(brlK(tot))+'</text></svg><div class="ls">'+parts.map(p=>'<div><i style="background:'+p[2]+'"></i>'+p[0]+'<b>'+pct(p[1]/tot)+'</b></div><div class="foot-note" style="margin:-6px 0 0 18px">'+brl(p[1])+(p[3]?' · '+p[3]:'')+'</div>').join("")+'</div></div>';
+ return '<div class="donut"><svg viewBox="0 0 132 132" role="img" aria-label="Divisão por sistema">'+s+'<text x="66" y="62" text-anchor="middle" font-size="11" fill="#6b6274">total</text><text x="66" y="80" text-anchor="middle" font-size="15" font-weight="600" fill="#1d1424">'+esc(brlK(tot))+'</text></svg><div class="ls">'+parts.map(p=>'<div><i style="background:'+p[2]+'"></i>'+p[0]+'<b>'+pct(p[1]/tot)+'</b></div><div class="foot-note" style="margin:-6px 0 0 18px">'+brl(p[1])+(p[3]?' · '+p[3]:'')+'</div>').join("")+'</div></div>';
 }
 function funil(rows){
  const top = rows[0][1]||1;
@@ -464,11 +443,11 @@ function vInicio(){
  +kpi(atual?"Vendido hoje no VD+":"Pedidos no ciclo", '<span id="kHoje">'+(atual?brl(hojeTot):n(ap.ped))+'</span>', atual?'<span id="kHojeN">'+n(ap.G.pedDia[DIA_HOJE])+'</span> pedidos até '+agoraH+'h · VDI chega amanhã':"em "+CICLO_DIAS+" dias", spark(sparkDias,COR.VDI), atual&&ontem?'<span class="chip '+(hojeTot>=ontem*agoraH/21?"ok":"wn")+'">VD+ ontem '+brlK(ontem)+'</span>':'')
  +kpi("Supervisores no ritmo", noRitmo+" de 16", abaixo.length+" abaixo de 90% da meta", '<div style="display:flex;gap:3px;margin-top:12px">'+L.map(x=>'<span title="'+esc(x.s.nome)+'" style="flex:1;height:8px;border-radius:2px;background:'+FAROL_COR[farol(x.pj/x.m)]+'"></span>').join("")+'</div>')
  +'</div>'
- +'<div class="card"><div class="card-h"><div><h2>Quanto cada supervisor vendeu</h2><p class="hint">'+(UI.rkHoje&&atual?'Hoje':'No ciclo, com o risco da meta de cada um. A ponta clara é o VD+ de hoje')+'. Toque para abrir a carteira.</p></div>'+rkSeg()+'</div>'+ranking(rkSup(ap,''))+'</div>'
- +'<div class="grid g21"><div class="card"><div class="card-h"><div><h2>Acompanhamento do ciclo</h2><p class="hint">Linha verde: vendido pelo grupo. Tracejada: onde precisa estar para bater a meta.</p></div></div>'+chartBox({t:"acum",dia:Array.from({length:CICLO_DIAS+1},(_,d)=>ap.G.vdi[d]+ap.G.vdp[d]),meta,c:CIC,label:"Acumulado do grupo contra a meta"},280)+'</div>'
+ +'<div class="card"><div class="card-h"><div><h2>Quanto cada supervisor vendeu</h2><p class="hint">'+(UI.rkHoje&&atual?'Hoje':'No ciclo, com o risco da meta de cada um. A ponta clara é o VD+ de hoje')+'. Toque para abrir a carteira.</p></div>'+rkSeg()+'</div>'+ranking(rkSup(ap,''),{lim:8})+'</div>'
+ +'<div class="grid g21"><div class="card"><div class="card-h"><div><h2>Acompanhamento do ciclo</h2></div></div>'+acumRes(Array.from({length:CICLO_DIAS+1},(_,d)=>ap.G.vdi[d]+ap.G.vdp[d]),meta,CIC)+chartBox({t:"acum",dia:Array.from({length:CICLO_DIAS+1},(_,d)=>ap.G.vdi[d]+ap.G.vdp[d]),meta,c:CIC,label:"Acumulado do grupo contra a meta"},280)+'</div>'
  +'<div class="card"><div class="card-h"><h2>Precisa de atenção</h2><span class="r">'+(att.length>3?'3 de '+att.length:att.length+(att.length>1?' itens':' item'))+'</span></div><div class="att">'+(att.length?att.slice(0,3).map(a=>'<button data-go="'+a[1]+'"><i style="background:'+FAROL_COR[a[0]]+'"></i><span>'+a[2]+'</span></button>').join(""):'<div class="empty">Tudo em dia.</div>')+'</div></div></div>'
  +'<details class="mais"><summary>Ver mais análises</summary>'
- +'<div class="card"><div class="card-h"><div><h2>Faturamento por dia</h2><p class="hint">Barras: vendido em cada dia, separado por sistema. Linha: acumulado contra o ritmo da meta.</p></div><span class="r">'+cicloTxt(CIC).split(" · ")[1]+'</span></div>'+chartBox({t:"combo",vdi:ap.G.vdi,vdp:ap.G.vdp,meta,c:CIC,label:"Faturamento por dia do grupo"},290)+legendaCombo()+'</div>'
+ +'<div class="card"><div class="card-h"><div><h2>Faturamento por dia</h2><p class="hint">Vendido em cada dia, por sistema, contra a meta do dia.</p></div><span class="r">'+cicloTxt(CIC).split(" · ")[1]+'</span></div>'+chartBox({t:"combo",vdi:ap.G.vdi,vdp:ap.G.vdp,meta,c:CIC,label:"Faturamento por dia do grupo"},290)+legendaCombo()+'</div>'
  +'<div class="grid g21"><div class="card"><div class="card-h"><div><h2>Ritmo diário de cada supervisor</h2><p class="hint">Cada quadrado é o vendido no dia contra a meta do dia (meta do ciclo dividida por '+CICLO_DIAS+').</p></div></div>'+heatmap(L.slice().sort((a,b)=>PI[a.s.seg]-PI[b.s.seg]), CIC)+'</div>'
  +'<div class="grid"><div class="card"><div class="card-h"><h2>VDI e VD+</h2><span class="r">no ciclo</span></div>'+donut([["VDI",ap.sis.VDI,COR.VDI],["VD+",ap.sis["VD+"],COR["VD+"]]])+'</div>'
  +'<div class="card"><div class="card-h"><h2>Da base ao pedido</h2><span class="r">no ciclo</span></div>'+funil([["Revendedores na base",RVS.length],["Fizeram pedido",ativos],["Dois pedidos ou mais",dois],["Mudaram de patente",RVS.filter(r=>r.ev.length).length]])+'</div></div></div>'
@@ -494,13 +473,13 @@ function vInicioSup(ap){
  +kpi(atual?"Vendido hoje no VD+":"Pedidos", atual?brl(a.hoje):n(a.ped), atual?n(a.pedDia[DIA_HOJE])+" pedidos · VDI chega amanhã":"no ciclo")
  +kpi("Sem pedido no ciclo", '<span class="'+(sem.length>cart.length*.3?"dn":"")+'">'+n(sem.length)+'</span>', "de "+n(cart.length)+" na sua carteira")
  +'</div>'
- +'<div class="grid g21"><div class="card"><div class="card-h"><div><h2>Seu acompanhamento no ciclo</h2><p class="hint">Linha verde: quanto você já vendeu. Tracejada: onde precisa estar para bater a meta.</p></div></div>'+chartBox({t:"acum",dia:a.dia,meta:m,c:CIC,label:"Acumulado do ciclo contra a meta"},280)+'</div>'
+ +'<div class="grid g21"><div class="card"><div class="card-h"><div><h2>Seu acompanhamento no ciclo</h2></div></div>'+acumRes(a.dia,m,CIC)+chartBox({t:"acum",dia:a.dia,meta:m,c:CIC,label:"Acumulado do ciclo contra a meta"},280)+'</div>'
  +'<div class="card"><div class="card-h"><div><h2>Ciclo a ciclo</h2><p class="hint">Quanto da meta você bateu.</p></div></div>'+ciclosBar(USER)+'</div></div>'
- +'<div class="card"><div class="card-h"><div><h2>Quanto cada revendedor vendeu</h2><p class="hint">'+(hj?'Hoje':'No ciclo')+', só o que conta para você. '+n(comPed)+' de '+n(rv.length)+' fizeram pedido.</p></div>'+rkSeg()+'</div>'+ranking(rv,{lim:15})+'</div>'
- +'<div class="card"><div class="card-h"><div><h2>Quanto cada supervisor vendeu</h2><p class="hint">'+(hj?'Hoje':'No ciclo, com o risco da meta de cada um. A ponta clara é o VD+ de hoje')+'. Você está em rosa.</p></div>'+rkSeg()+'</div>'+ranking(rkSup(ap,USER))+'</div>'
+ +'<div class="card"><div class="card-h"><div><h2>Quanto cada revendedor vendeu</h2><p class="hint">'+(hj?'Hoje':'No ciclo')+', só o que conta para você. '+n(comPed)+' de '+n(rv.length)+' fizeram pedido.</p></div>'+rkSeg()+'</div>'+ranking(rv,{lim:5})+'</div>'
  +'<details class="mais"><summary>Ver detalhes do ciclo</summary>'
+ +'<div class="card"><div class="card-h"><div><h2>Onde você está entre os supervisores</h2><p class="hint">'+(hj?'Hoje':'No ciclo, com o risco da meta de cada um. A ponta clara é o VD+ de hoje')+'. Você está em rosa.</p></div>'+rkSeg()+'</div>'+ranking(rkSup(ap,USER))+'</div>'
  +(sairam.length?'<div class="att"><button data-go="patentes"><i style="background:'+COR.bad+'"></i><span><b>'+sairam.length+' revendedores da sua carteira mudaram de patente.</b> As vendas deles na patente nova contam para o supervisor dessa patente. Eles continuam na sua carteira até a transferência.</span></button></div>':'')
- +'<div class="grid g21"><div class="card"><div class="card-h"><div><h2>Seu faturamento por dia</h2><p class="hint">Barras por sistema e linha acumulada contra o ritmo da sua meta.</p></div></div>'+chartBox({t:"combo",vdi:a.vdi,vdp:a.vdp,meta:m,c:CIC,label:"Seu faturamento por dia"},280)+legendaCombo()+'</div>'
+ +'<div class="grid g21"><div class="card"><div class="card-h"><div><h2>Seu faturamento por dia</h2><p class="hint">Vendido em cada dia, por sistema, contra a sua meta do dia.</p></div></div>'+chartBox({t:"combo",vdi:a.vdi,vdp:a.vdp,meta:m,c:CIC,label:"Seu faturamento por dia"},280)+legendaCombo()+'</div>'
  +'<div class="card"><div class="card-h"><div><h2>Supervisão '+PAT[PI[s.seg]].n+'</h2><p class="hint">Você e os colegas da mesma patente. '+n(chegam.length)+' revendedores de outras carteiras somam '+brl(a.entra)+' para você.</p></div></div>'+bullets(pares, atual)+'</div></div>'
  +'<div class="grid g2"><div class="card"><div class="card-h"><h2>Quem mais vendeu</h2><span class="r">top 8</span></div><div class="scroll"><table class="stack"><thead><tr><th>Revendedor</th><th>Patente</th><th class="r">Pedidos</th><th class="r">Vendido</th></tr></thead><tbody>'+top.map(r=>'<tr><td><b>'+esc(r.nome)+'</b></td><td>'+patTag(patAtual(r))+'</td><td class="r num">'+rc[r.id].n+'</td><td class="r num">'+brl(rc[r.id].v)+'</td></tr>').join("")+'</tbody></table></div></div>'
  +'<div class="card"><div class="card-h"><h2>'+(atual?'Caindo agora':'Últimos pedidos')+'</h2><span class="r">contam para você</span></div><div class="feed" id="feed">'+feedHTML(PED.filter(o=>o.c===CIC && credito(o)===USER).slice(0,12))+'</div></div></div>'
@@ -520,7 +499,7 @@ function vVendas(){
  if(UI.vPat) L = L.filter(o=>o.p===UI.vPat);
  if(UI.vBusca){ const q=UI.vBusca.toLowerCase(); L = L.filter(o=>o.id.toLowerCase().includes(q)||o.rv.toLowerCase().includes(q)||RV[o.rv].nome.toLowerCase().includes(q)); }
  const tot = L.reduce((t,o)=>t+o.v,0);
- const pp = 40, pag = Math.min(UI.vPag, Math.max(0,Math.ceil(L.length/pp)-1));
+ const pp = 15, pag = Math.min(UI.vPag, Math.max(0,Math.ceil(L.length/pp)-1));
  const pg = L.slice(pag*pp,(pag+1)*pp);
  return head(cicloTxt(CIC), (atual?"Vendas":"Vendas do ciclo "+CIC), "Cada pedido do VDI e do VD+ entra aqui com a patente que o revendedor tinha no dia e o supervisor que recebe o crédito. O VD+ chega durante o dia; o VDI de hoje entra amanhã cedo.", '<button class="btn" data-csv="ped">'+svg("baixar")+'Exportar pedidos</button>')
  +(atual?(()=>{const G={vdi:{},vdp:{}};L.filter(o=>o.d===DIA_HOJE).forEach(o=>{const h=Math.floor(o.m/60),k=o.sis==="VDI"?"vdi":"vdp";G[k][h]=(G[k][h]||0)+o.v});return '<div class="card"><div class="card-h"><div><h2>Hoje, hora a hora no VD+</h2><p class="hint">O VD+ atualiza durante o dia. O VDI de hoje entra amanhã cedo.</p></div></div>'+chartBox({t:"horas",vdi:G.vdi,vdp:G.vdp,agora:new Date().getHours(),label:"Vendas de hoje por hora"},200)+'<div class="legend"><span><i style="background:'+COR.VDI+'"></i>VDI</span><span><i style="background:'+COR["VD+"]+'"></i>VD+</span></div></div>'})():'')
@@ -583,7 +562,7 @@ function vCarteiras(){
  if(UI.cSit==="mud") L = L.filter(r=>r.ev.length);
  if(UI.cBusca){ const q=UI.cBusca.toLowerCase(); L = L.filter(r=>r.id.toLowerCase().includes(q)||r.nome.toLowerCase().includes(q)||r.cid.toLowerCase().includes(q)); }
  L = L.slice().sort((a,b)=>((rc[b.id]||{}).v||0)-((rc[a.id]||{}).v||0));
- const pp=40, pag=Math.min(UI.cPag,Math.max(0,Math.ceil(L.length/pp)-1)), pg=L.slice(pag*pp,(pag+1)*pp);
+ const pp=15, pag=Math.min(UI.cPag,Math.max(0,Math.ceil(L.length/pp)-1)), pg=L.slice(pag*pp,(pag+1)*pp);
  const tot = L.reduce((t,r)=>t+((rc[r.id]||{}).v||0),0);
  return head(cicloTxt(CIC), USER?"Seus revendedores":"Carteiras", "Quem é de quem, em que patente está hoje e quanto vendeu no ciclo.", '<button class="btn" data-csv="cart" data-s="'+(USER||UI.cSup)+'">'+svg("baixar")+'Exportar</button>')
  +'<div class="card"><div class="filters"><input type="search" id="cBusca" placeholder="Código, nome ou região" value="'+esc(UI.cBusca)+'">'
@@ -614,8 +593,8 @@ function vPatentes(){
  +fluxo
  +'<div class="card"><div class="filters" style="margin-bottom:10px"><div class="seg"><button data-mf="pend" class="'+(UI.mFiltro==="pend"?"on":"")+'">A transferir</button><button data-mf="feito" class="'+(UI.mFiltro==="feito"?"on":"")+'">Transferidos</button><button data-mf="todos" class="'+(UI.mFiltro==="todos"?"on":"")+'">Todos</button></div></div>'
  +'<div class="scroll"><table class="stack"><thead><tr><th>Revendedor</th><th>Mudança</th><th>Desde</th><th>Carteira hoje</th><th>Supervisor da patente nova</th><th class="r">Vendido na patente nova</th><th></th></tr></thead><tbody>'
- +V.slice(0,80).map(r=>{const e=mudanca(r);return '<tr><td><b>'+esc(r.nome)+'</b><br><span class="foot-note">'+r.id+'</span></td><td>'+patTag(e.de)+' → '+patTag(e.para)+'</td><td class="num">'+dtx(e.c,e.d)+(e.c!==CICLO_ATUAL?' <span class="foot-note">ciclo '+e.c+'</span>':'')+'</td><td>'+esc(SUP[donoAtual(r)].nome)+'</td><td>'+esc(SUP[r.resp[e.para]].nome)+'</td><td class="r num"><b>'+brl(valorNova(r))+'</b></td><td class="r">'+(pendente(r)?(USER?'<span class="tag wn">aguarda gerente</span>':'<button class="btn sm" data-transf="'+r.id+'">Transferir</button>'):'<span class="tag ok">transferido</span>')+'</td></tr>'}).join("")
- +'</tbody></table></div>'+(V.length?'':'<div class="empty">Nada pendente. Todas as carteiras estão na patente certa.</div>')+(V.length>80?'<p class="foot-note" style="margin-top:8px">Mostrando 80 de '+V.length+'.</p>':'')+'</div>';
+ +V.slice(0,UI.mTodos?V.length:10).map(r=>{const e=mudanca(r);return '<tr><td><b>'+esc(r.nome)+'</b><br><span class="foot-note">'+r.id+'</span></td><td>'+patTag(e.de)+' → '+patTag(e.para)+'</td><td class="num">'+dtx(e.c,e.d)+(e.c!==CICLO_ATUAL?' <span class="foot-note">ciclo '+e.c+'</span>':'')+'</td><td>'+esc(SUP[donoAtual(r)].nome)+'</td><td>'+esc(SUP[r.resp[e.para]].nome)+'</td><td class="r num"><b>'+brl(valorNova(r))+'</b></td><td class="r">'+(pendente(r)?(USER?'<span class="tag wn">aguarda gerente</span>':'<button class="btn sm" data-transf="'+r.id+'">Transferir</button>'):'<span class="tag ok">transferido</span>')+'</td></tr>'}).join("")
+ +'</tbody></table></div>'+(V.length?'':'<div class="empty">Nada pendente. Todas as carteiras estão na patente certa.</div>')+(V.length>10?'<button class="btn sm rk-mais" data-rk="mtodos">'+(UI.mTodos?'Mostrar só os 10 primeiros':'Ver todos os '+n(V.length))+'</button>':'')+'</div>';
 }
 
 function vApuracao(){
@@ -735,7 +714,7 @@ document.addEventListener("click", e=>{
   else { const r=RV[t.dataset.transf]; aplicaTransf(r,quando); toast(r.nome+" agora está na carteira de "+SUP[donoAtual(r)].nome); }
   return rerender();
  }
- if(t.dataset.rk){ if(t.dataset.rk==="todos") UI.rkTodos=!UI.rkTodos; else UI.rkHoje=t.dataset.rk==="hoje"; return rerender() }
+ if(t.dataset.rk){ if(t.dataset.rk==="todos") UI.rkTodos=!UI.rkTodos; else if(t.dataset.rk==="mtodos") UI.mTodos=!UI.mTodos; else UI.rkHoje=t.dataset.rk==="hoje"; return rerender() }
  if(t.dataset.hoje){ UI.vHoje = t.dataset.hoje==="1"; UI.vPag=0; return rerender() }
  if(t.dataset.mf){ UI.mFiltro = t.dataset.mf; return rerender() }
  if(t.dataset.regra){ SAVE.regra = t.dataset.regra; persist(); toast(SAVE.regra==="patente"?"Vendas na patente nova creditadas direto":"Vendas na patente nova retidas até transferir"); return rerender() }
