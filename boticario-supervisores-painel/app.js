@@ -655,11 +655,13 @@ function abrirMenu(){ $("#side").classList.add("open"); $("#scrim").classList.ad
 function fecharMenu(){ $("#side").classList.remove("open"); $("#scrim").classList.remove("open") }
 
 document.addEventListener("click", e=>{
- const t = e.target.closest("[data-go],[data-sup],[data-csv],[data-copy],[data-transf],[data-meta],[data-hoje],[data-mf],[data-regra],[data-pg],#resetDemo,#burger,#scrim,#who");
+ const t = e.target.closest("[data-go],[data-sup],[data-csv],[data-copy],[data-transf],[data-meta],[data-hoje],[data-mf],[data-regra],[data-pg],#resetDemo,#burger,#scrim,#who,#verIntro,#dlgIntro,[data-abrir]");
  if(!t) return;
  if(t.id==="burger") return abrirMenu();
  if(t.id==="scrim") return fecharMenu();
- if(t.id==="who"){ SAVE.user=undefined; persist(); return entrarTela() }
+ if(t.id==="who") return trocarVisao();
+ if(t.id==="verIntro"||t.id==="dlgIntro"){ if(t.id==="dlgIntro"){ $("#dlg").close() } return entrarTela() }
+ if(t.dataset.abrir){ const q = t.dataset.quem ? $("#inQuem").value : (SUP[SAVE.user]?SAVE.user:""); location.hash = t.dataset.abrir; if($("#app").hidden) entrar(q); return }
  if(t.id==="resetDemo"){ try{localStorage.removeItem(KEY)}catch(x){} location.hash=""; location.reload(); return }
  if(t.dataset.meta){ e.stopPropagation(); return editarMeta(t.dataset.meta) }
  if(t.dataset.go){ location.hash = t.dataset.go; return }
@@ -694,7 +696,7 @@ document.addEventListener("change", e=>{
  if(id==="ciclo"){ CIC=+v; return render() }
  if(e.target.dataset.faixa){ const p=PAT[PI[e.target.dataset.faixa]]; p.min=Math.max(0,+v||0); SAVE.faixas[p.id]=p.min; persist(); toast("Faixa da "+p.n+" salva") }
 });
-window.addEventListener("hashchange", ()=>{ render(); window.scrollTo(0,0) });
+window.addEventListener("hashchange", ()=>{ if($("#app").hidden) return; render(); window.scrollTo(0,0) });
 
 function editarMeta(sid){
  const s=SUP[sid], m=metaDe(s,CIC), f=$("#dlgForm");
@@ -713,6 +715,7 @@ function tick(){
  PED.splice(PED.indexOf(o),1); PED.unshift(o);
  delete RVC[CICLO_ATUAL];
  $("#liveTxt").textContent = "Último pedido "+hm(o.m)+" · "+o.sis;
+ if(!$("#intro").hidden){ const it=$("#inTot"); if(it) it.textContent = brl(apurar(CICLO_ATUAL).tot); return }
  if(CIC!==CICLO_ATUAL || !["inicio","vendas"].includes(VIEW)) return;
  if(USER && credito(o)!==USER && donoAt(r,o.c,o.d)!==USER) return;
  const feed = $("#feed");
@@ -727,23 +730,70 @@ function tick(){
  }
 }
 
-/* ---------- login ---------- */
+/* ---------- apresentação (abre antes do painel) ---------- */
+function introHTML(){
+ const ap = apurar(CICLO_ATUAL), ult = ultDia(CICLO_ATUAL);
+ const meta = SUPS.reduce((t,s)=>t+metaDe(s,CICLO_ATUAL),0);
+ const L = linhasSup(ap).sort((a,b)=>b.pj/b.m-a.pj/a.m);
+ const pend = RVS.filter(pendente);
+ const ex = pend.find(r=>PI[mudanca(r).para]>PI[mudanca(r).de] && PED.some(o=>o.rv===r.id&&o.p===mudanca(r).para)) || pend[0];
+ const e = ex && mudanca(ex);
+ const antes = ex ? PED.filter(o=>o.rv===ex.id&&o.p===e.de).reduce((t,o)=>t+o.v,0) : 0;
+ const depois = ex ? PED.filter(o=>o.rv===ex.id&&o.p===e.para).reduce((t,o)=>t+o.v,0) : 0;
+ const tiles = [
+  ["inicio","Visão geral","Faturamento do grupo ao vivo, meta, projeção, farol de cada supervisor e o que precisa de atenção hoje."],
+  ["vendas","Vendas ao vivo","Cada pedido do VDI e do VD+ com a patente do dia e o supervisor que recebe o crédito, hora a hora."],
+  ["supervisores","Supervisores e metas","Os 16 supervisores na mesma régua de meta x realizado, com projeção e meta editável por ciclo."],
+  ["carteiras","Carteiras","Quem é de quem, em que patente está hoje, quanto vendeu e quem está sem pedido no ciclo."],
+  ["patentes","Mudanças de patente","Quem subiu ou caiu, quanto já vendeu na patente nova e o botão para transferir a carteira."],
+  ["apuracao","Conferência e Power BI","Jeito antigo contra apurado por patente, supervisor por supervisor, e o arquivo pronto para o Power BI."]];
+ const maxQ = Math.max(...PAT.map(p=>RVS.filter(r=>patAtual(r)===p.id).length));
+ return '<header class="in-hero"><div class="in-wrap"><div class="in-top"><span class="selo"><i></i><i></i><i></i><i></i></span><span>'+esc(GRUPO)+'</span><span class="sp"></span><button class="btn sm" data-abrir="inicio">Abrir o painel</button></div>'
+ +'<div class="in-grid"><div><h1>Cada supervisor com o faturamento que é dele</h1><p class="lead">Um painel só para as vendas do VDI e do VD+, com meta, carteira e ranking de cada supervisor em tempo real. Quando um revendedor muda de patente, a venda vai para o supervisor certo, sem ninguém atualizar o Power BI à mão.</p><div class="in-cta"><button class="btn big wh" data-abrir="inicio">Abrir o painel</button><a class="btn big gh" href="#como">Ver como funciona</a></div><p class="in-note">Demonstração com dados de exemplo: '+n(RVS.length)+' revendedores, 16 supervisores e 6 patentes.</p></div>'
+ +'<div class="mock" aria-label="Prévia do painel"><div class="mh"><span class="selo" style="width:26px;height:26px;border-radius:7px"><i></i><i></i><i></i><i></i></span>Faturamento do ciclo '+CICLO_ATUAL+' · dia '+DIA_HOJE+' de '+CICLO_DIAS+'<span class="dot"></span></div><div class="big" id="inTot">'+brl(ap.tot)+'</div><div class="bar"><i style="width:'+Math.min(100,ap.tot/meta*100).toFixed(1)+'%"></i></div><div class="foot-note">'+pct(ap.tot/meta)+' da meta de '+brl(meta)+'</div>'+bullets(L.slice(0,5), true).replace(/<div class="legend">[\s\S]*$/,'')+'</div></div></div></header>'
+ +'<section class="in-sec" id="como"><div class="in-wrap"><h2>O problema de hoje</h2><p class="lead2">A empresa trabalha por segmentação: cada supervisor cuida de revendedores de uma patente. Quando um revendedor cresce e muda de patente, a conta se perde.</p><div class="in-cards">'
+ +'<div class="in-card"><div class="ic" style="background:#8b1a3a">'+svg("alerta")+'</div><div class="k">'+brl(ap.errado)+'</div><h3>na conta do supervisor errado</h3><p>Neste ciclo de exemplo, é o que iria para quem não cuida mais da patente do revendedor.</p></div>'
+ +'<div class="in-card"><div class="ic" style="background:#d6399f">'+svg("troca")+'</div><div class="k">'+n(pend.length)+'</div><h3>revendedores mudaram de patente</h3><p>Continuam na carteira antiga, mas as vendas na patente nova são de outro supervisor.</p></div>'
+ +'<div class="in-card"><div class="ic" style="background:#00875f">'+svg("bi")+'</div><div class="k">2 sistemas</div><h3>VDI e VD+ separados</h3><p>Hoje os números são juntados à mão para o Power BI. Aqui eles entram juntos e o arquivo sai pronto.</p></div>'
+ +'</div></div></section>'
+ +'<section class="in-sec alt"><div class="in-wrap"><h2>Como o painel faz a conta</h2><p class="lead2">Cada pedido conta para o supervisor da patente que o revendedor tinha no dia do pedido.</p><div class="steps">'
+ +'<div class="step"><b>1</b><h3>Os pedidos entram</h3><p>VDI e VD+ caem juntos, a cada poucos minutos, pelo código do revendedor.</p></div>'
+ +'<div class="step"><b>2</b><h3>A patente do dia</h3><p>Cada pedido recebe a patente que o revendedor tinha naquele dia, com o histórico guardado.</p></div>'
+ +'<div class="step"><b>3</b><h3>O supervisor certo</h3><p>A venda vai para o supervisor dessa patente, mesmo que o revendedor ainda esteja na carteira antiga.</p></div>'
+ +'<div class="step"><b>4</b><h3>Meta e Power BI</h3><p>Meta, projeção, ranking e carteira se atualizam sozinhos, e o Power BI lê a base apurada.</p></div></div>'
+ +(ex?'<div class="ex"><div class="bx"><div class="l">'+esc(ex.nome)+' até '+dtx(e.c,Math.max(1,e.d-1))+', ainda '+PAT[PI[e.de]].n+'</div><div class="v">'+brl(antes)+'</div><p>contam para '+esc(SUP[ex.sup0].nome)+', da supervisão '+PAT[PI[e.de]].n+'.</p></div><div class="ar">→</div><div class="bx n"><div class="l">A partir de '+dtx(e.c,e.d)+', já '+PAT[PI[e.para]].n+'</div><div class="v">'+brl(depois)+'</div><p>contam para '+esc(SUP[ex.resp[e.para]].nome)+', da supervisão '+PAT[PI[e.para]].n+', mesmo com o revendedor ainda na carteira antiga.</p></div></div>':'')
+ +'</div></section>'
+ +'<section class="in-sec"><div class="in-wrap"><h2>O que tem dentro</h2><p class="lead2">Toque numa parte para abrir direto nela.</p><div class="tiles">'+tiles.map(t=>'<button class="tile" data-abrir="'+t[0]+'"><span class="ic">'+svg(t[0])+'</span><h3>'+t[1]+'</h3><p>'+t[2]+'</p><span class="go">Abrir →</span></button>').join("")+'</div></div></section>'
+ +'<section class="in-sec alt"><div class="in-wrap"><h2>Seis patentes, uma régua só</h2><p class="lead2">Do cobre ao diamante, cada patente com os seus supervisores. Nomes e faixas são ajustáveis.</p><div class="in-lad">'+PAT.map((p,i)=>{const q=RVS.filter(r=>patAtual(r)===p.id).length;return '<div style="background:'+p.c+';height:'+(34+i*13)+'%;--w:'+(55+i*9)+'%"><b>'+p.n+'</b>'+n(q)+' rev. · '+porSeg(p.id).length+' sup.</div>'}).join("")+'</div></div></section>'
+ +'<section class="in-sec"><div class="in-wrap"><div class="in-end"><div><h2>Ver o painel</h2><p style="color:rgba(255,255,255,.85);margin-top:8px">Como gerente, com o grupo todo, ou do jeito que um supervisor vê só a carteira dele.</p></div><div class="ver"><select id="inQuem" aria-label="Ver como">'+opcoesQuem()+'</select><button class="btn big wh" data-abrir="inicio" data-quem="1">Abrir o painel</button></div></div></div></section>'
+ +'<footer class="in-foot">Demonstração com dados de exemplo · Tecnologia por Hector Oliveira</footer>';
+}
+function opcoesQuem(sel){ return '<option value="">Gerente · grupo todo</option>'+PAT.map(p=>'<optgroup label="Supervisão '+p.n+'">'+porSeg(p.id).map(s=>'<option value="'+s.id+'"'+(sel===s.id?" selected":"")+'>'+esc(s.nome)+'</option>').join("")+'</optgroup>').join("") }
 function entrarTela(){
- $("#app").hidden = true; $("#login").hidden = false;
- $("#lgQuem").innerHTML = '<option value="">Gerente · grupo todo</option>'+PAT.map(p=>'<optgroup label="Supervisão '+p.n+'">'+porSeg(p.id).map(s=>'<option value="'+s.id+'">'+esc(s.nome)+'</option>').join("")+'</optgroup>').join("");
- $("#lgEscada").innerHTML = PAT.map((p,i)=>'<span style="height:'+(30+i*14)+'%;background:'+p.c+'">'+p.n+'</span>').join("");
+ $("#app").hidden = true; $("#intro").hidden = false;
+ $("#intro").innerHTML = introHTML();
+ if(location.hash && location.hash!=="#como") history.replaceState(null,"",location.pathname+location.search);
+ window.scrollTo(0,0);
+}
+function trocarVisao(){
+ const f=$("#dlgForm");
+ f.innerHTML='<h2>Ver o painel como</h2><label>Quem<select id="dlgQuem">'+opcoesQuem(USER||"")+'</select></label><p class="foot-note">O gerente vê o grupo todo. Cada supervisor vê só a própria meta, carteira e vendas.</p><div class="acts"><button class="btn pri" value="ok">Trocar</button><button class="btn" value="x" formnovalidate>Cancelar</button><button class="btn" type="button" id="dlgIntro">Ver a apresentação</button></div>';
+ $("#dlg").returnValue="";
+ $("#dlg").onclose=()=>{ if($("#dlg").returnValue==="ok"){ location.hash="inicio"; entrar($("#dlgQuem").value) } $("#dlg").onclose=null };
+ $("#dlg").showModal();
 }
 function entrar(u){
  USER = u || null; SAVE.user = USER || ""; persist();
- $("#login").hidden = true; $("#app").hidden = false;
+ $("#intro").hidden = true; $("#app").hidden = false; $("#intro").innerHTML = "";
  $("#whoPic").textContent = USER ? iniciais(SUP[USER].nome) : "G";
  $("#whoNome").textContent = USER ? SUP[USER].nome : "Gerente";
  $("#ciclo").innerHTML = CICLOS.map(c=>'<option value="'+c+'"'+(c===CIC?" selected":"")+'>Ciclo '+c+(c===CICLO_ATUAL?" (atual)":"")+'</option>').join("");
  render();
 }
-$("#loginForm").addEventListener("submit", e=>{ e.preventDefault(); entrar($("#lgQuem").value) });
-$("#lgNome").textContent = GRUPO; $("#sdNome").textContent = "Grupo Revendedor";
+$("#sdNome").textContent = "Grupo Revendedor";
 
-if(SAVE.user!==undefined && SAVE.user!==null && (SAVE.user==="" || SUP[SAVE.user])) entrar(SAVE.user); else entrarTela();
+/* abre sempre na apresentação; um link direto para uma tela abre o painel */
+const h0 = (location.hash||"").replace("#","");
+if(h0 && h0!=="como" && (TITULOS[h0]||h0.startsWith("sup-"))) entrar(SUP[SAVE.user]?SAVE.user:""); else entrarTela();
 setInterval(tick, 6500);
 }

@@ -160,7 +160,7 @@ input[type=text],input[type=search],input[type=number],input[type=password],sele
 svg.chart{width:100%;display:block;overflow:visible}
 svg.chart text{font-family:var(--f-b)}
 .bul{display:grid;gap:2px}
-.bl{display:grid;grid-template-columns:150px minmax(0,1fr) 88px;gap:12px;align-items:center;padding:7px 6px;border-radius:10px;cursor:pointer}
+.bl{display:grid;grid-template-columns:190px minmax(0,1fr) 88px;gap:12px;align-items:center;padding:7px 6px;border-radius:10px;cursor:pointer}
 .bl:hover{background:var(--surface2)}
 .bl .nm{font-size:.84rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bl .nm small{display:block;font-size:.72rem;color:var(--faint);font-weight:400}
@@ -279,39 +279,86 @@ textarea.csv{width:100%;min-height:140px;font:12px/1.4 ui-monospace,Menlo,monosp
  .filters select,.filters input{min-width:0;flex-basis:100%}
  .head .acts{width:100%}
 }
+
+/* apresentação */
+.intro{background:var(--bg)}
+.in-hero{background:var(--grad);color:#fff;position:relative;overflow:hidden}
+.in-hero::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--faixa)}
+.in-wrap{max-width:1200px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
+.in-top{display:flex;align-items:center;gap:12px;padding:22px 0 0;padding-top:max(22px,env(safe-area-inset-top));font-weight:600}
+.in-top .sp{flex:1}
+.in-top .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+.in-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center;padding:56px 0 64px}
+.in-hero h1{font-size:clamp(2.1rem,1.4rem + 2.8vw,3.6rem);line-height:1.06;font-weight:600;color:#fff}
+.in-hero p.lead{font-size:clamp(1rem,.95rem + .3vw,1.15rem);color:rgba(255,255,255,.88);margin-top:18px;max-width:52ch}
+.in-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn.big{min-height:50px;padding:0 24px;font-size:.95rem;font-weight:600}
+.btn.wh{background:#fff;color:var(--ameixa);border-color:#fff}
+.btn.wh:hover{color:var(--verde)}
+.btn.gh{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.btn.gh:hover{color:#fff;border-color:#fff}
+.in-note{font-size:.78rem;color:rgba(255,255,255,.7);margin-top:14px}
+.mock{background:#fff;color:var(--ink);border-radius:20px;padding:18px;box-shadow:0 30px 80px rgba(20,0,30,.35);display:grid;gap:12px}
+.mock .mh{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--faint)}
+.mock .mh .dot{margin-left:auto}
+.mock .big{font-size:2rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.mock .bar{height:8px;border-radius:99px;background:var(--line2);position:relative}
+.mock .bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--grad)}
+.in-sec{padding:64px 0}
+.in-sec.alt{background:var(--surface);border-block:1px solid var(--line)}
+.in-sec h2{font-size:clamp(1.5rem,1.2rem + 1.2vw,2.2rem);line-height:1.15;max-width:26ch}
+.in-sec .lead2{color:var(--ink2);margin-top:10px;max-width:64ch;font-size:1rem}
+.in-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.in-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.in-sec.alt .in-card{background:var(--bg)}
+.in-card .k{font-size:1.9rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.in-card h3{font-size:1rem;margin-top:8px}
+.in-card p{color:var(--ink2);font-size:.9rem;margin-top:6px}
+.in-card .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;margin-bottom:12px}
+.in-card .ic svg{width:20px;height:20px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px;counter-reset:st}
+.step{border-radius:18px;padding:20px;background:var(--surface);border:1px solid var(--line);position:relative}
+.step b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ameixa);color:#fff;font-size:.9rem;margin-bottom:12px}
+.step h3{font-size:1rem}
+.step p{font-size:.88rem;color:var(--ink2);margin-top:6px}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:stretch;margin-top:28px}
+.ex .bx{border-radius:18px;padding:22px;border:1px solid var(--line);background:var(--surface)}
+.ex .bx.n{border:2px solid var(--rosa)}
+.ex .bx .l{font-size:.82rem;color:var(--faint)}
+.ex .bx .v{font-size:1.7rem;font-weight:600;margin:6px 0}
+.ex .bx p{font-size:.9rem;color:var(--ink2)}
+.ex .ar{display:grid;place-items:center;font-size:1.6rem;color:var(--faint)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.tile{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:18px;padding:18px;cursor:pointer;display:grid;gap:6px;width:100%}
+.tile:hover{border-color:var(--ameixa)}
+.tile .ic{width:40px;height:40px;border-radius:11px;background:var(--soft-pl);color:var(--ameixa);display:grid;place-items:center}
+.tile .ic svg{width:19px;height:19px}
+.tile h3{font-size:.98rem;margin-top:4px}
+.tile p{font-size:.86rem;color:var(--ink2)}
+.tile span.go{font-size:.82rem;color:var(--ameixa);font-weight:600;margin-top:4px}
+.in-lad{display:flex;gap:8px;align-items:flex-end;height:170px;margin-top:28px}
+.in-lad div{flex:1;border-radius:12px 12px 4px 4px;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;font-size:.8rem}
+.in-lad div b{font-size:1rem}
+.in-end{background:var(--grad);color:#fff;border-radius:24px;padding:clamp(24px,4vw,44px);display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.in-end h2{color:#fff}
+.in-end .ver{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.in-end select{width:auto;min-width:230px;background:#fff;color:var(--ink)}
+.in-foot{padding:28px 0 48px;font-size:.8rem;color:var(--faint);text-align:center}
+@media (max-width:900px){.in-grid{grid-template-columns:minmax(0,1fr);padding:36px 0 44px}.in-cards,.tiles{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.ex{grid-template-columns:minmax(0,1fr)}.ex .ar{transform:rotate(90deg)}.in-sec{padding:44px 0}}
+@media (max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}.in-lad{flex-direction:column;height:auto;align-items:flex-start;gap:6px}.in-lad div{height:auto!important;width:var(--w);flex:none;border-radius:4px 12px 12px 4px;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px}.in-top .btn{display:none}.in-end select{min-width:0;width:100%}.in-end .ver{width:100%}.in-end .btn{width:100%;justify-content:center}}
+.card{container-type:inline-size}
+@container (max-width:560px){.bl{grid-template-columns:minmax(0,1fr) 70px;gap:4px 10px}.bl .tr{grid-column:1/-1;grid-row:2}}
 </style>
 </head>
 <body>
-<section class="login" id="login" hidden>
- <div class="login-art">
-  <div class="marca"><span class="selo"><i></i><i></i><i></i><i></i></span><span id="lgNome">Grupo Revendedor</span></div>
-  <div>
-   <h2>Cada supervisor com o faturamento que é dele</h2>
-   <p style="color:#f4eaf2;margin-top:14px;max-width:46ch">Vendas do VDI e do VD+ caindo ao vivo, meta por supervisor e a carteira separada por patente, sem atualizar planilha à mão.</p>
-  </div>
-  <div class="escada" id="lgEscada"></div>
-  <ul>
-   <li>Faturamento apurado pela patente do revendedor no dia do pedido</li>
-   <li>Revendedor que subiu de patente não conta mais para o supervisor errado</li>
-   <li>Meta, projeção e carteira de cada um dos supervisores</li>
-   <li>Arquivo pronto para o Power BI, sem atualização manual</li>
-  </ul>
- </div>
- <div class="login-form"><form class="login-card" id="loginForm">
-  <h2>Entrar no painel</h2>
-  <label>Entrar como<select id="lgQuem"></select></label>
-  <label>Senha<input type="password" id="lgSenha" value="demo" autocomplete="off"></label>
-  <button class="btn pri" type="submit" style="justify-content:center">Entrar</button>
-  <p class="demo-note">Prévia em modo demonstração: nomes, números e vendas são exemplos gerados, nada sai do seu navegador. Entre como gerente para ver o grupo todo ou como um supervisor para ver só a carteira dele.</p>
- </form></div>
-</section>
+<div class="intro" id="intro" hidden></div>
 
 <div class="app" id="app" hidden>
  <aside class="side" id="side">
   <div class="side-top"><span class="selo"><i></i><i></i><i></i><i></i></span><div><b id="sdNome">Grupo Revendedor</b><small>Boticário · supervisores</small></div></div>
   <div class="live"><span class="dot"></span><span id="liveTxt">VDI e VD+ ao vivo</span></div>
   <nav class="nav" id="nav" aria-label="Menu"></nav>
-  <div class="side-foot"><b>Modo demonstração</b>Tecnologia por Hector Oliveira</div>
+  <div class="side-foot"><b>Modo demonstração</b>Tecnologia por Hector Oliveira<br><button class="btn sm" id="verIntro" style="margin-top:8px">Ver a apresentação</button></div>
  </aside>
  <div class="scrim" id="scrim"></div>
  <div class="shell">
