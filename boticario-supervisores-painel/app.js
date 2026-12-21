@@ -256,10 +256,10 @@ function drawCharts(){
   const cfg = CHARTS[el.id]; if(!cfg) return;
   const W = Math.max(280, el.clientWidth), H = el.clientHeight||260;
   el.setAttribute("viewBox","0 0 "+W+" "+H);
-  const primeira = !cfg.vis;
+  if(cfg.t0==null) cfg.t0 = performance.now();
+  const primeira = performance.now()-cfg.t0 < 400;
   el.classList.toggle("entra", primeira);
   el.innerHTML = cfg.t==="combo" ? combo(cfg,W,H) : cfg.t==="horas" ? horas(cfg,W,H) : cfg.t==="acum" ? acum(cfg,W,H) : "";
-  cfg.vis = true;
  });
 }
 /* barras diárias empilhadas (VDI e VD+) no eixo da esquerda; acumulado, ritmo da meta e projeção no eixo da direita */
@@ -316,7 +316,7 @@ function acum(cfg,W,H){
  s+='<line x1="'+x(0)+'" y1="'+y(0)+'" x2="'+x(N)+'" y2="'+y(cfg.meta)+'" stroke="'+COR.meta+'" stroke-width="1.6" stroke-dasharray="3 4"/>';
  const pts = cum.map((v,d)=>x(d).toFixed(1)+' '+y(v).toFixed(1));
  s+='<path d="M'+pts.join(' L')+' L'+x(ult).toFixed(1)+' '+y(0)+' L'+x(0)+' '+y(0)+'Z" fill="'+COR.VDI+'" opacity=".14"/>';
- s+='<path d="M'+pts.join(' L')+'" fill="none" stroke="'+COR.VDI+'" stroke-width="3" stroke-linejoin="round" pathLength="1"'+(cfg.vis?'':' class="desenha"')+'/>';
+ s+='<path d="M'+pts.join(' L')+'" fill="none" stroke="'+COR.VDI+'" stroke-width="3" stroke-linejoin="round" pathLength="1"'+' class="desenha"'+'/>';
  if(ult<N) s+='<line x1="'+x(ult)+'" y1="'+y(acc)+'" x2="'+x(N)+'" y2="'+y(proj)+'" stroke="'+COR.VDI+'" stroke-width="2" stroke-dasharray="6 4" opacity=".7"/>';
  const deve = cfg.meta*ult/N, ok = acc>=deve;
  s+='<circle cx="'+x(ult)+'" cy="'+y(deve)+'" r="3.5" fill="#fff" stroke="'+COR.meta+'" stroke-width="2"/>';
@@ -687,7 +687,7 @@ function contar(root){
   if(!m) return;
   const ini = performance.now(), dur = 900, num = parseFloat((m[2]+(m[3]||'')).replace(/\./g,'').replace(',','.')), dec = m[3]?m[3].length-1:0;
   const fmt = v => (m[1]||'')+v.toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec})+(m[4]||'');
-  const passo = t => { const k=Math.min(1,(t-ini)/dur), e=1-Math.pow(1-k,3); alvo.textContent = k<1 ? fmt(num*e) : txt; if(k<1) requestAnimationFrame(passo) };
+  const passo = t => { const k=Math.max(0,Math.min(1,(t-ini)/dur)), e=1-Math.pow(1-k,3); alvo.textContent = k<1 ? fmt(num*e) : txt; if(k<1) requestAnimationFrame(passo) };
   requestAnimationFrame(passo);
  });
 }
