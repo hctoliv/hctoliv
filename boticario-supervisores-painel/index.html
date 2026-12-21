@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#5b2c5a">
 <title>Painel de supervisores</title>
-<meta name="claude:search" content="Painel de gestão de um grupo revendedor de venda direta: vendas em tempo real, faturamento e meta de cada supervisor, carteira de revendedores por patente e apuração que separa o faturamento quando um revendedor sobe de patente. Visual verde escuro com tabelas, rankings e barras de meta, no estilo de um BI comercial.">
+<meta name="claude:search" content="Painel de gestão de um grupo revendedor de venda direta: vendas do VD+ no dia e do VDI no dia seguinte, faturamento e meta de cada supervisor, carteira de revendedores por patente e apuração que separa o faturamento quando um revendedor sobe de patente. Visual verde escuro com tabelas, rankings e barras de meta, no estilo de um BI comercial.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -349,6 +349,38 @@ textarea.csv{width:100%;min-height:140px;font:12px/1.4 ui-monospace,Menlo,monosp
 .card{container-type:inline-size}
 @container (max-width:560px){.bl{grid-template-columns:minmax(0,1fr) 70px;gap:4px 10px}.bl .tr{grid-column:1/-1;grid-row:2}}
 /* demonstração animada (tipo vídeo) */
+.kpis.k3{grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr))}
+.rk{display:flex;flex-direction:column;gap:2px}
+.rk-r{display:grid;grid-template-columns:minmax(150px,230px) 1fr 108px;align-items:center;gap:14px;padding:7px 8px;border-radius:10px;border:0;background:none;text-align:left;font:inherit;color:inherit;width:100%}
+button.rk-r{cursor:pointer}button.rk-r:hover{background:var(--line2)}
+.rk-r.eu{background:#fbeef6}
+.rk-n{display:flex;align-items:center;gap:8px;min-width:0}
+.rk-n em{font-style:normal;font-size:11px;color:var(--mut);width:18px;text-align:right;flex:none}
+.rk-n b{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-n small{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--mut);flex:none}
+.rk-n small i{width:8px;height:8px;border-radius:50%}
+.rk-b{position:relative;height:14px;background:var(--line2);border-radius:99px}
+.rk-b{display:flex;overflow:visible}.rk-b i{display:block;height:100%;border-radius:99px 0 0 99px;min-width:3px}.rk-b i:last-of-type{border-radius:0 99px 99px 0}.rk-b i:only-of-type{border-radius:99px}.rk-b i.hj{opacity:.4;min-width:0}
+.rk-b u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#1d1424;opacity:.55;border-radius:2px}
+.rk-v{text-align:right;font-weight:700;font-size:13.5px;display:flex;flex-direction:column;line-height:1.2}
+.rk-v small{font-weight:400;font-size:11px;color:var(--mut)}
+.rk-mais{margin-top:10px}
+.cic{display:flex;gap:14px;justify-content:space-around;align-items:flex-end;height:220px;padding-top:8px}
+.cic-c{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;text-align:center}
+.cic-b{position:relative;flex:1;width:56%;max-width:70px;background:var(--line2);border-radius:10px;display:flex;align-items:flex-end;overflow:visible}
+.cic-b i{display:block;width:100%;border-radius:10px}
+.cic-b u{position:absolute;left:-8px;right:-8px;height:2px;background:#1d1424;opacity:.55}
+.cic-c b{font-size:16px}.cic-c span{font-size:11.5px;color:var(--mut);line-height:1.3}
+details.mais{margin-top:4px}
+details.mais>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:99px;background:#fff;border:1px solid var(--line);font-weight:600;font-size:14px;margin-bottom:14px}
+details.mais>summary::-webkit-details-marker{display:none}
+details.mais>summary::after{content:"+";font-size:18px;line-height:1;color:var(--mut)}
+details.mais[open]>summary::after{content:"−"}
+details.mais>*:not(summary){margin-bottom:16px}
+@media (max-width:1200px){.kpis.k3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.kpis.k3{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis.k3 .hl{grid-column:1/-1}
+.rk-r{grid-template-columns:1fr auto;grid-template-areas:"n v" "b b";row-gap:6px;gap:6px 10px;padding:8px 6px}
+.rk-n{grid-area:n}.rk-v{grid-area:v}.rk-b{grid-area:b;height:10px}}
 .dv{container-type:inline-size;width:100%}
 .dv-st{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#fff;color:var(--ink);box-shadow:0 30px 80px rgba(20,0,30,.35)}
 .dv-st::before{content:"";position:absolute;inset:0 0 auto 0;height:1cqw;background:var(--faixa);z-index:3}
@@ -447,7 +479,7 @@ textarea.csv{width:100%;min-height:140px;font:12px/1.4 ui-monospace,Menlo,monosp
 <div class="app" id="app" hidden>
  <aside class="side" id="side">
   <div class="side-top"><span class="selo"><i></i><i></i><i></i><i></i></span><div><b id="sdNome">Grupo Revendedor</b><small>Boticário · supervisores</small></div></div>
-  <div class="live"><span class="dot"></span><span id="liveTxt">VDI e VD+ ao vivo</span></div>
+  <div class="live"><span class="dot"></span><span id="liveTxt">VD+ ao vivo · VDI até ontem</span></div>
   <nav class="nav" id="nav" aria-label="Menu"></nav>
   <div class="side-foot"><b>Modo demonstração</b>Tecnologia por Hector Oliveira<br><button class="btn sm" id="verIntro" style="margin-top:8px">Ver a apresentação</button></div>
  </aside>
