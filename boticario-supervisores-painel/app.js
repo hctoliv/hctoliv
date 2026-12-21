@@ -4,7 +4,7 @@
    Base visual dos painéis SaaS do Hector, refeito para a apuração de faturamento por patente.
    Modo demo: dados de exemplo gerados aqui; nada sai do navegador. */
 
-const GRUPO = "Grupo Revendedor";
+const GRUPO = "Grupo Revendedor Boticário";
 const CICLO_DIAS = 21, DIA_HOJE = 15, CICLO_ATUAL = 17, ANO = 2026;
 const CICLOS = [17, 16, 15];
 
@@ -243,12 +243,12 @@ function drawCharts(){
   const proj = ult<CICLO_DIAS ? acc/ult*CICLO_DIAS : acc;
   const top = Math.max(cfg.meta, proj, acc)*1.08;
   const x = d => pl+(W-pl-pr)*d/CICLO_DIAS, y = v => pt+(H-pt-pb)*(1-v/top);
-  const ink = cfg.claro?"#fff":"var(--ink)", soft = cfg.claro?"rgba(255,255,255,.55)":"var(--faint)", acc1 = cfg.claro?"#e6f5c8":"#0f6b5b", grid = cfg.claro?"rgba(255,255,255,.12)":"var(--line2)";
+  const ink = cfg.claro?"#fff":"var(--ink)", soft = cfg.claro?"rgba(255,255,255,.55)":"var(--faint)", acc1 = cfg.claro?"#ffffff":"#5b2c5a", grid = cfg.claro?"rgba(255,255,255,.12)":"var(--line2)";
   const path = pts.map((p,i)=>(i?"L":"M")+x(p[0]).toFixed(1)+" "+y(p[1]).toFixed(1)).join("");
   const area = path+"L"+x(ult).toFixed(1)+" "+y(0)+"L"+x(0)+" "+y(0)+"Z";
   let s = '<line x1="'+x(0)+'" x2="'+x(CICLO_DIAS)+'" y1="'+y(0)+'" y2="'+y(0)+'" stroke="'+grid+'"/>';
   s += '<line x1="'+x(0)+'" y1="'+y(0)+'" x2="'+x(CICLO_DIAS)+'" y2="'+y(cfg.meta)+'" stroke="'+soft+'" stroke-dasharray="2 5" stroke-width="1.5"/>';
-  const perto = ult<CICLO_DIAS && Math.abs(y(proj)-y(cfg.meta))<18, my = perto ? (proj>=cfg.meta ? y(cfg.meta)+16 : y(cfg.meta)-7) : y(cfg.meta)-7;
+  const perto = ult<CICLO_DIAS && Math.abs(y(proj)-y(cfg.meta))<24, my = perto ? (proj>=cfg.meta ? y(cfg.meta)+16 : y(cfg.meta)-7) : y(cfg.meta)-7;
   s += '<text x="'+(x(CICLO_DIAS)-4)+'" y="'+my+'" text-anchor="end" fill="'+soft+'" font-size="11">meta '+esc(brlK(cfg.meta))+'</text>';
   s += '<path d="'+area+'" fill="'+acc1+'" opacity=".14"/><path d="'+path+'" fill="none" stroke="'+acc1+'" stroke-width="2.5" stroke-linejoin="round"/>';
   if(ult<CICLO_DIAS) s += '<line x1="'+x(ult)+'" y1="'+y(acc)+'" x2="'+x(CICLO_DIAS)+'" y2="'+y(proj)+'" stroke="'+acc1+'" stroke-width="2" stroke-dasharray="5 4" opacity=".8"/><text x="'+(x(CICLO_DIAS)-4)+'" y="'+(y(proj)+(proj>=cfg.meta?-7:15))+'" text-anchor="end" fill="'+ink+'" font-size="11" font-weight="600">projeção '+esc(brlK(proj))+'</text>';
@@ -600,7 +600,7 @@ function entrar(u){
  render();
 }
 $("#loginForm").addEventListener("submit", e=>{ e.preventDefault(); entrar($("#lgQuem").value) });
-$("#lgNome").textContent = GRUPO; $("#sdNome").textContent = GRUPO;
+$("#lgNome").textContent = GRUPO; $("#sdNome").textContent = "Grupo Revendedor";
 
 if(SAVE.user!==undefined && SAVE.user!==null && (SAVE.user==="" || SUP[SAVE.user])) entrar(SAVE.user); else entrarTela();
 setInterval(tick, 6500);
