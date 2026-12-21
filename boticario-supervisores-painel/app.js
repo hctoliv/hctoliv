@@ -8,26 +8,33 @@ const GRUPO = "Grupo Revendedor Boticário";
 const CICLO_DIAS = 21, DIA_HOJE = 15, CICLO_ATUAL = 17, ANO = 2026;
 const CICLOS = [17, 16, 15];
 
-/* segmentações (6). Faixas são exemplo e podem ser ajustadas em Regras. */
+/* segmentações do grupo (as do Power BI). Faixas são exemplo e podem ser ajustadas em Regras. */
 const PAT = [
- {id:"cobre",n:"Cobre",c:"#b8733f",min:0},
+ {id:"inicio",n:"Bom Início",c:"#8f86a6",min:0},
+ {id:"cobre",n:"Cobre",c:"#b8733f",min:900},
  {id:"bronze",n:"Bronze",c:"#8a5a2e",min:1800},
  {id:"prata",n:"Prata",c:"#98a2ac",min:2600},
  {id:"ouro",n:"Ouro",c:"#d2a32a",min:4000},
  {id:"platina",n:"Platina",c:"#5d7e94",min:8000},
- {id:"diamante",n:"Diamante",c:"#38a6d6",min:16000}];
+ {id:"rubi",n:"Rubi",c:"#b3123f",min:12000},
+ {id:"diamante",n:"Diamante",c:"#38a6d6",min:16000},
+ {id:"esmeralda",n:"Esmeralda",c:"#0f8f6a",min:24000}];
 const PI = Object.fromEntries(PAT.map((p,i)=>[p.id,i]));
-const META_SEG = {cobre:120000,bronze:160000,prata:200000,ouro:240000,platina:280000,diamante:320000};
-const TAM_SEG = {cobre:330,bronze:300,prata:280,ouro:190,platina:110,diamante:55};
-const ATIVO_SEG = {cobre:.66,bronze:.7,prata:.72,ouro:.78,platina:.82,diamante:.88};
+/* carteira de cada estrutura e quanto da carteira compra no ciclo, na proporção do Power BI do ciclo 17 */
+const TAM_SEG = {inicio:105,cobre:100,bronze:235,prata:295,ouro:280,platina:175,rubi:27,diamante:12,esmeralda:3};
+const ATIVO_SEG = {inicio:.7,cobre:.68,bronze:.7,prata:.71,ouro:.72,platina:.73,rubi:.75,diamante:.78,esmeralda:.8};
+const POR_ATIVO = {inicio:420,cobre:520,bronze:640,prata:780,ouro:980,platina:1400,rubi:2100,diamante:2900,esmeralda:4200};
+const META_SEG = Object.fromEntries(PAT.map(p=>[p.id, Math.round(TAM_SEG[p.id]*ATIVO_SEG[p.id]*POR_ATIVO[p.id]*.92/1000)*1000]));
 
+/* estruturas: uma por supervisora, como no Power BI. Nomes são de exemplo. */
 const SUPS_BASE = [
- ["Carla Menezes","cobre"],["Diego Rocha","cobre"],
- ["Fernanda Lima","bronze"],["Rafael Nunes","bronze"],["Patrícia Alves","bronze"],
- ["Juliana Prado","prata"],["Marcos Teixeira","prata"],["Aline Costa","prata"],["Bruno Siqueira","prata"],
- ["Renata Duarte","ouro"],["Thiago Moura","ouro"],["Vanessa Ribeiro","ouro"],
- ["Leandro Farias","platina"],["Camila Barros","platina"],
- ["Simone Araújo","diamante"],["Eduardo Pires","diamante"]];
+ ["Wanda Ribeiro","inicio","Bom Início"],
+ ["Laís Moreira","cobre","Cobre I"],["Marta Queiroz","cobre","Cobre II"],["Bruna Teles","cobre","Cobre III"],
+ ["Mirela Costa","bronze","Bronze I"],["Carla Nogueira","bronze","Bronze II"],["Luana Prado","bronze","Bronze III"],
+ ["Alice Campos","prata","Prata I"],["Giovana Reis","prata","Prata II"],
+ ["Mônica Duarte","ouro","Ouro"],
+ ["Flávia Rocha","platina","Platina"],
+ ["Sílvia Andrade","rubi","Rubi"],["Sílvia Andrade","diamante","Diamante"],["Sílvia Andrade","esmeralda","Esmeralda"]];
 
 const NOMES = ["Ana","Maria","Juliana","Patrícia","Adriana","Camila","Fernanda","Aline","Luciana","Sandra","Vanessa","Cristiane","Débora","Elaine","Gabriela","Jéssica","Karina","Larissa","Márcia","Natália","Priscila","Raquel","Simone","Tatiane","Viviane","Bianca","Carolina","Daniela","Eliane","Fabiana","Giovana","Helena","Isabela","Joana","Kelly","Letícia","Mariana","Nathália","Paula","Renata","Sabrina","Talita","Ursula","Valéria","Rosângela","Silvia","Regina","Lúcia","Cláudia","Roberta","Carlos","João","Paulo","Rodrigo","Marcelo","André","Felipe","Lucas","Gustavo","Ricardo"];
 const SOBRE = ["Silva","Santos","Oliveira","Souza","Rodrigues","Ferreira","Alves","Pereira","Lima","Gomes","Costa","Ribeiro","Martins","Carvalho","Almeida","Lopes","Soares","Fernandes","Vieira","Barbosa","Rocha","Dias","Nascimento","Andrade","Moreira","Nunes","Marques","Machado","Mendes","Freitas","Cardoso","Ramos","Gonçalves","Santana","Teixeira","Moura","Correia","Pinto","Campos","Batista"];
@@ -57,14 +64,14 @@ const ultDia = c => c===CICLO_ATUAL ? DIA_HOJE : CICLO_DIAS;
 const ord = (c,d,m) => (c*100+d)*1440+(m||0);
 
 /* ---------- estado salvo (só conveniências do navegador) ---------- */
-const KEY = "gr-supervisores-v1";
+const KEY = "gr-supervisores-v2";
 let SAVE = {transf:{}, metas:{}, regra:"segmentação", faixas:{}, user:null};
 try{Object.assign(SAVE, JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const persist = () => {try{localStorage.setItem(KEY, JSON.stringify(SAVE))}catch(e){}};
 PAT.forEach(p=>{if(SAVE.faixas[p.id]!=null)p.min=SAVE.faixas[p.id]});
 
 /* ---------- dados de exemplo ---------- */
-const SUPS = SUPS_BASE.map((s,i)=>({id:"s"+(i+1),nome:s[0],seg:s[1]}));
+const SUPS = SUPS_BASE.map((s,i)=>({id:"s"+(i+1),nome:s[0],seg:s[1],est:s[2]}));
 const SUP = Object.fromEntries(SUPS.map(s=>[s.id,s]));
 const porSeg = p => SUPS.filter(s=>s.seg===p);
 const metaDe = (s,c) => (SAVE.metas[s.id] && SAVE.metas[s.id][c]) || META_SEG[s.seg];
@@ -80,7 +87,7 @@ function destino(pat, exceto){ /* supervisor da segmentação com a menor cartei
 }
 
 SUPS.forEach(s=>{
- const tam = TAM_SEG[s.seg] + Math.floor(R()*30) - 15;
+ const tam = Math.max(2, Math.round(TAM_SEG[s.seg]*(.9+R()*.2)));
  for(let i=0;i<tam;i++){
   const nm = pick(NOMES)+" "+pick(SOBRE)+(R()<.35?" "+pick(SOBRE):"");
   RVS.push({id:"RV"+(rvSeq+=Math.floor(1+R()*7)), nome:nm, cid:pick(CIDADES), sup0:s.id, p0:s.seg,
@@ -94,8 +101,8 @@ const RV = Object.fromEntries(RVS.map(r=>[r.id,r]));
 RVS.forEach(r=>{
  const i = PI[r.p0], x = R();
  let ev = null;
- if(x<.03 && i<5) ev = {c:16, d:3+Math.floor(R()*17), de:r.p0, para:PAT[i+1].id};
- else if(x<.052 && i<5) ev = {c:17, d:1+Math.floor(R()*(DIA_HOJE-1)), de:r.p0, para:PAT[i+1].id};
+ if(x<.03 && i<PAT.length-1) ev = {c:16, d:3+Math.floor(R()*17), de:r.p0, para:PAT[i+1].id};
+ else if(x<.052 && i<PAT.length-1) ev = {c:17, d:1+Math.floor(R()*(DIA_HOJE-1)), de:r.p0, para:PAT[i+1].id};
  else if(x<.058 && i>0) ev = {c:R()<.5?16:17, d:2+Math.floor(R()*12), de:r.p0, para:PAT[i-1].id};
  if(!ev) return;
  r.ev.push(ev); r.ativo = Math.max(r.ativo,.92);
@@ -128,7 +135,7 @@ function novoPedido(r,c,d,min,valorBase){
 }
 RVS.forEach(r=>{
  const seg = r.p0, sup = SUP[r.sup0];
- const porRv = META_SEG[seg]/(TAM_SEG[seg]*ATIVO_SEG[seg]);
+ const porRv = POR_ATIVO[seg];
  CICLOS.forEach(c=>{
   const ult = ultDia(c);
   const prob = c===CICLO_ATUAL ? r.ativo*.93 : r.ativo;
@@ -331,19 +338,19 @@ function ranking(rows, o){
  o=o||{}; const mx = Math.max(1,...rows.map(r=>Math.max(r.v, r.meta||0)));
  const lim = o.lim && !UI.rkTodos ? rows.slice(0,o.lim) : rows;
  const comSt = o.st!==false && rows.some(r=>'st' in r && r.st);
- return '<div class="rk'+(comSt?' rk-st':'')+'">'+lim.map((r,i)=>'<'+(r.go?'button data-go="'+r.go+'"':'div')+' class="rk-r'+(r.eu?' eu':'')+'"><span class="rk-n"><em>'+(i+1)+'</em><b>'+esc(r.nome)+'</b>'+(r.pat?'<small><i style="background:'+PAT[PI[r.pat]].c+'"></i>'+PAT[PI[r.pat]].n+'</small>':'')+'</span><span class="rk-b"><i style="width:'+((r.v-(r.h||0))/mx*100).toFixed(1)+'%;background:'+(r.cor||COR.VDI)+'"></i>'+(r.h?'<i class="hj" title="VD+ de hoje" style="width:'+(r.h/mx*100).toFixed(1)+'%;background:'+(r.cor||COR.VDI)+'"></i>':'')+''+(r.meta?'<u style="left:'+(r.meta/mx*100).toFixed(1)+'%" title="meta '+esc(brl(r.meta))+'"></u>':'')+'</span><span class="rk-v num">'+(r.fmt||(r.v?brl(r.v):'nada'))+(r.sub?'<small>'+r.sub+'</small>':'')+'</span>'+(comSt?(ST_TXT[r.st]?'<span class="rk-s chip '+r.st+'" title="Pela projeção do fim do ciclo">'+ST_TXT[r.st]+'</span>':'<span class="rk-s"></span>'):'')+'</'+(r.go?'button':'div')+'>').join("")+'</div>'
+ return '<div class="rk'+(comSt?' rk-st':'')+'">'+lim.map((r,i)=>'<'+(r.go?'button data-go="'+r.go+'"':'div')+' class="rk-r'+(r.eu?' eu':'')+'"><span class="rk-n"><em>'+(i+1)+'</em><b>'+esc(r.nome)+'</b>'+(r.pat?'<small><i style="background:'+PAT[PI[r.pat]].c+'"></i>'+(r.est||PAT[PI[r.pat]].n)+'</small>':'')+'</span><span class="rk-b"><i style="width:'+((r.v-(r.h||0))/mx*100).toFixed(1)+'%;background:'+(r.cor||COR.VDI)+'"></i>'+(r.h?'<i class="hj" title="VD+ de hoje" style="width:'+(r.h/mx*100).toFixed(1)+'%;background:'+(r.cor||COR.VDI)+'"></i>':'')+''+(r.meta?'<u style="left:'+(r.meta/mx*100).toFixed(1)+'%" title="meta '+esc(brl(r.meta))+'"></u>':'')+'</span><span class="rk-v num">'+(r.fmt||(r.v?brl(r.v):'nada'))+(r.sub?'<small>'+r.sub+'</small>':'')+'</span>'+(comSt?(ST_TXT[r.st]?'<span class="rk-s chip '+r.st+'" title="Pela projeção do fim do ciclo">'+ST_TXT[r.st]+'</span>':'<span class="rk-s"></span>'):'')+'</'+(r.go?'button':'div')+'>').join("")+'</div>'
  +(o.lim && rows.length>o.lim?'<button class="btn sm rk-mais" data-rk="todos">'+(UI.rkTodos?'Mostrar só as '+o.lim+' primeiras':'Ver todos os '+n(rows.length))+'</button>':'');
 }
 function rkSeg(){ return CIC===CICLO_ATUAL?'<div class="seg"><button data-rk="ciclo" class="'+(UI.rkHoje?"":"on")+'">Ciclo</button><button data-rk="hoje" class="'+(UI.rkHoje?"on":"")+'">Hoje</button></div>':'' }
 function rkAtiv(){
  const hj = UI.rkHoje && CIC===CICLO_ATUAL, A={};
  for(const o of PED){ if(o.c!==CIC || (hj && o.d!==DIA_HOJE)) continue; const sid=credito(o); if(!sid) continue; (A[sid]=A[sid]||new Set()).add(o.rv); }
- return SUPS.map(s=>{const c=carteiraDe(s.id).length, v=A[s.id]?A[s.id].size:0; return {nome:s.nome, pat:s.seg, v, fmt:n(v), sub:c?pct(v/c)+' de '+n(c)+' ativos':'', go:'sup-'+s.id}}).sort((a,b)=>b.v-a.v);
+ return SUPS.map(s=>{const c=carteiraDe(s.id).length, v=A[s.id]?A[s.id].size:0; return {nome:s.nome, pat:s.seg, est:s.est, v, fmt:n(v), sub:c?pct(v/c)+' de '+n(c)+' ativos':'', go:'sup-'+s.id}}).sort((a,b)=>b.v-a.v);
 }
 function rkMetSeg(){ return '<div class="seg"><button data-rk="fat" class="'+(UI.rkAtiv?"":"on")+'">Vendas</button><button data-rk="ativ" class="'+(UI.rkAtiv?"on":"")+'">Atividade</button></div>' }
 function rkSup(ap, eu){
  const hj = UI.rkHoje && CIC===CICLO_ATUAL;
- return linhasSup(ap).map(x=>({nome:x.s.nome, pat:x.s.seg, v:hj?x.a.hoje:x.a.fat, h:hj?0:x.a.hoje, meta:hj?0:x.m, sub:hj?'':pct(x.a.fat/x.m)+' da meta', st:hj?'':farol(x.pj/x.m), go:eu?'':'sup-'+x.s.id, eu:x.s.id===eu, cor:x.s.id===eu?COR["VD+"]:COR.VDI})).sort((a,b)=>b.v-a.v);
+ return linhasSup(ap).map(x=>({nome:x.s.nome, pat:x.s.seg, est:x.s.est, v:hj?x.a.hoje:x.a.fat, h:hj?0:x.a.hoje, meta:hj?0:x.m, sub:hj?'':pct(x.a.fat/x.m)+' da meta', st:hj?'':farol(x.pj/x.m), go:eu?'':'sup-'+x.s.id, eu:x.s.id===eu, cor:x.s.id===eu?COR["VD+"]:COR.VDI})).sort((a,b)=>b.v-a.v);
 }
 function rkRev(sid){
  const hj = UI.rkHoje && CIC===CICLO_ATUAL, M={};
@@ -369,7 +376,7 @@ function bullets(L, atual){
  const mx = Math.max(...L.map(x=>Math.max(x.m, x.pj, x.a.fat)))*1.04;
  const rt = atual ? ultDia(CIC)/CICLO_DIAS : 1;
  return '<div class="bul">'+L.map(x=>{ const f=farol(x.pj/x.m);
-  return '<div class="bl" data-sup="'+x.s.id+'"><div class="nm">'+esc(x.s.nome)+'<small>'+PAT[PI[x.s.seg]].n+' · meta '+brlK(x.m)+'</small></div><div class="tr" title="Realizado '+brl(x.a.fat)+' · projeção '+brl(x.pj)+' · meta '+brl(x.m)+'">'+(atual?'<span class="pj" style="width:'+(x.pj/mx*100).toFixed(1)+'%;background:'+FAROL_COR[f]+'"></span>':'')+'<span class="rl" style="width:'+(x.a.fat/mx*100).toFixed(1)+'%;background:'+FAROL_COR[f]+'"></span>'+(atual?'<span class="rt" style="left:'+(x.m*rt/mx*100).toFixed(1)+'%"></span>':'')+'<span class="mt" style="left:'+(x.m/mx*100).toFixed(1)+'%"></span></div><div class="pc">'+pct(x.a.fat/x.m)+'<small>'+(atual?"proj. "+(x.pj<x.m?Math.min(99,Math.round(x.pj/x.m*100)):Math.round(x.pj/x.m*100))+"%":FAROL_TXT[f])+'</small></div></div>' }).join("")+'</div>'
+  return '<div class="bl" data-sup="'+x.s.id+'"><div class="nm">'+esc(x.s.nome)+'<small>'+x.s.est+' · meta '+brlK(x.m)+'</small></div><div class="tr" title="Realizado '+brl(x.a.fat)+' · projeção '+brl(x.pj)+' · meta '+brl(x.m)+'">'+(atual?'<span class="pj" style="width:'+(x.pj/mx*100).toFixed(1)+'%;background:'+FAROL_COR[f]+'"></span>':'')+'<span class="rl" style="width:'+(x.a.fat/mx*100).toFixed(1)+'%;background:'+FAROL_COR[f]+'"></span>'+(atual?'<span class="rt" style="left:'+(x.m*rt/mx*100).toFixed(1)+'%"></span>':'')+'<span class="mt" style="left:'+(x.m/mx*100).toFixed(1)+'%"></span></div><div class="pc">'+pct(x.a.fat/x.m)+'<small>'+(atual?"proj. "+(x.pj<x.m?Math.min(99,Math.round(x.pj/x.m*100)):Math.round(x.pj/x.m*100))+"%":FAROL_TXT[f])+'</small></div></div>' }).join("")+'</div>'
  +'<div class="legend"><span><i style="background:'+COR.ok+'"></i>Vai bater</span><span><i style="background:'+COR.wn+'"></i>De 90% a 99%</span><span><i style="background:'+COR.bad+'"></i>Abaixo de 90%</span>'+(atual?'<span><i style="background:'+COR.ok+';opacity:.3"></i>Projeção até o fim</span><span><i class="dash" style="border-color:#6b6274"></i>Onde deveria estar hoje</span>':'')+'<span><i style="background:#1d1424;width:2px"></i>Meta</span></div>';
 }
 /* mapa de calor: vendido no dia contra a meta diária */
@@ -393,7 +400,7 @@ function funil(rows){
 /* diferença por supervisor: jeito antigo contra apurado por segmentação */
 function divergente(L){
  const mx = Math.max(1,...L.map(x=>Math.abs(x.a.fat-x.a.antigo)));
- return '<div class="bul">'+L.map(x=>{const d=x.a.fat-x.a.antigo,w=Math.abs(d)/mx*50;return '<div class="bl" data-sup="'+x.s.id+'"><div class="nm">'+esc(x.s.nome)+'<small>'+PAT[PI[x.s.seg]].n+'</small></div><div class="tr" style="background:none"><span style="position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#cfc8d4"></span><span class="rl" style="'+(d>=0?'left:50%':'left:'+(50-w)+'%')+';width:'+w.toFixed(1)+'%;background:'+(d>=0?COR.ok:COR.bad)+'"></span></div><div class="pc '+(d>0?"up":d<0?"dn":"")+'">'+(d>0?"+":d<0?"−":"")+brlK(Math.abs(d))+'</div></div>'}).join("")+'</div><div class="legend"><span><i style="background:'+COR.ok+'"></i>Recebe vendas de quem chegou à segmentação dela</span><span><i style="background:'+COR.bad+'"></i>Perde vendas de quem saiu da segmentação dela</span></div>';
+ return '<div class="bul">'+L.map(x=>{const d=x.a.fat-x.a.antigo,w=Math.abs(d)/mx*50;return '<div class="bl" data-sup="'+x.s.id+'"><div class="nm">'+esc(x.s.nome)+'<small>'+x.s.est+'</small></div><div class="tr" style="background:none"><span style="position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#cfc8d4"></span><span class="rl" style="'+(d>=0?'left:50%':'left:'+(50-w)+'%')+';width:'+w.toFixed(1)+'%;background:'+(d>=0?COR.ok:COR.bad)+'"></span></div><div class="pc '+(d>0?"up":d<0?"dn":"")+'">'+(d>0?"+":d<0?"−":"")+brlK(Math.abs(d))+'</div></div>'}).join("")+'</div><div class="legend"><span><i style="background:'+COR.ok+'"></i>Recebe vendas de quem chegou à segmentação dela</span><span><i style="background:'+COR.bad+'"></i>Perde vendas de quem saiu da segmentação dela</span></div>';
 }
 
 
@@ -435,20 +442,20 @@ function vInicio(){
  const agoraH = new Date().getHours();
  const sparkDias = Array.from({length:ult},(_,i)=>diaTot(i+1));
  const sparkPed = Array.from({length:ult},(_,i)=>ap.G.pedDia[i+1]);
- const altos = RVS.filter(r=>PI[patAtual(r)]>=4 && !rc[r.id]);
+ const altos = RVS.filter(r=>PI[patAtual(r)]>=PI.platina && !rc[r.id]);
  const titulo = atual ? "O grupo está em "+pct(ap.tot/meta)+" da meta e "+(proj>=meta?"deve fechar acima dela":"precisa de "+brlK((meta-ap.tot)/(CICLO_DIAS-ult))+" por dia para bater") : "O ciclo "+CIC+" fechou em "+pct(ap.tot/meta)+" da meta";
  /* precisa de atenção */
  const att = [];
  if(pend.length) att.push(["bad","patentes",pend.length+" revendedores mudaram de segmentação e seguem na carteira antiga, com "+brl(emJogo)+" já vendidos na segmentação nova."]);
- abaixo.slice(0,3).forEach(x=>att.push(["bad","sup-"+x.s.id,esc(x.s.nome)+" ("+PAT[PI[x.s.seg]].n+") deve fechar em "+pct(x.pj/x.m)+" da meta. Faltam "+brl(Math.max(0,x.m-x.a.fat))+"."]));
+ abaixo.slice(0,3).forEach(x=>att.push(["bad","sup-"+x.s.id,esc(x.s.nome)+" ("+x.s.est+") deve fechar em "+pct(x.pj/x.m)+" da meta. Faltam "+brl(Math.max(0,x.m-x.a.fat))+"."]));
  L.filter(x=>farol(x.pj/x.m)==="wn").slice(0,2).forEach(x=>att.push(["wn","sup-"+x.s.id,esc(x.s.nome)+" está perto, mas não bate no ritmo atual: faltariam "+brl(x.m-x.pj)+" no fim do ciclo."]));
- if(altos.length) att.push(["wn","carteiras",altos.length+" revendedores Platina e Diamante ainda não fizeram pedido neste ciclo."]);
+ if(altos.length) att.push(["wn","carteiras",altos.length+" revendedores de Platina para cima ainda não fizeram pedido neste ciclo."]);
  return head(cicloTxt(CIC), saudacao()+", "+GERENTE, titulo+".", '<button class="btn" data-go="apuracao">'+svg("apuracao")+'Conferência</button><button class="btn pri" data-csv="sup">'+svg("baixar")+'Arquivo Power BI</button>')
  +'<div class="demo"><b>Dados de exemplo.</b> Nomes, metas e vendas são ilustrativos e serão trocados pelos dados reais quando o VDI e o VD+ forem conectados.</div>'
  +'<div class="kpis k3">'
  +kpiHL("Faturamento do ciclo", ap.tot, meta, atual, proj)
  +kpi(atual?"Vendido hoje no VD+":"Pedidos no ciclo", '<span id="kHoje">'+(atual?brl(hojeTot):n(ap.ped))+'</span>', atual?'<span id="kHojeN">'+n(ap.G.pedDia[DIA_HOJE])+'</span> pedidos até '+agoraH+'h · VDI chega amanhã':"em "+CICLO_DIAS+" dias", spark(sparkDias,COR.VDI), atual&&ontem?'<span class="chip '+(hojeTot>=ontem*agoraH/21?"ok":"wn")+'">VD+ ontem '+brlK(ontem)+'</span>':'')
- +kpi("Supervisores no ritmo", noRitmo+" de 16", abaixo.length+" abaixo de 90% da meta", '<div style="display:flex;gap:3px;margin-top:12px">'+L.map(x=>'<span title="'+esc(x.s.nome)+'" style="flex:1;height:8px;border-radius:2px;background:'+FAROL_COR[farol(x.pj/x.m)]+'"></span>').join("")+'</div>')
+ +kpi("Supervisores no ritmo", noRitmo+" de "+SUPS.length, abaixo.length+" abaixo de 90% da meta", '<div style="display:flex;gap:3px;margin-top:12px">'+L.map(x=>'<span title="'+esc(x.s.nome)+'" style="flex:1;height:8px;border-radius:2px;background:'+FAROL_COR[farol(x.pj/x.m)]+'"></span>').join("")+'</div>')
  +'</div>'
  +'<div class="card"><div class="card-h"><div><h2>Quanto cada supervisor vendeu</h2><p class="hint">'+(UI.rkHoje&&atual?'Hoje':'No ciclo, com o risco da meta de cada um. A ponta clara é o VD+ de hoje')+'. Toque para abrir a carteira.</p></div>'+rkSeg()+'</div>'+ranking(rkSup(ap,''),{lim:8})+'</div>'
  +'<div class="grid g21"><div class="card"><div class="card-h"><div><h2>Acompanhamento do ciclo</h2></div></div>'+acumRes(Array.from({length:CICLO_DIAS+1},(_,d)=>ap.G.vdi[d]+ap.G.vdp[d]),meta,CIC)+chartBox({t:"acum",dia:Array.from({length:CICLO_DIAS+1},(_,d)=>ap.G.vdi[d]+ap.G.vdp[d]),meta,c:CIC,label:"Acumulado do grupo contra a meta"},280)+'</div>'
@@ -487,7 +494,7 @@ function vInicioSup(ap){
  +'<div class="card"><div class="card-h"><div><h2>Onde você está entre os supervisores</h2><p class="hint">'+(hj?'Hoje':'No ciclo, com o risco da meta de cada um. A ponta clara é o VD+ de hoje')+'. Você está em rosa.</p></div>'+rkSeg()+'</div>'+ranking(rkSup(ap,USER))+'</div>'
  +(sairam.length?'<div class="att"><button data-go="patentes"><i style="background:'+COR.bad+'"></i><span><b>'+sairam.length+' revendedores da sua carteira mudaram de segmentação.</b> As vendas deles na segmentação nova contam para o supervisor dessa segmentação. Eles continuam na sua carteira até a transferência.</span></button></div>':'')
  +'<div class="grid g21"><div class="card"><div class="card-h"><div><h2>Seu faturamento por dia</h2><p class="hint">Vendido em cada dia, por sistema, contra a sua meta do dia.</p></div></div>'+chartBox({t:"combo",vdi:a.vdi,vdp:a.vdp,meta:m,c:CIC,label:"Seu faturamento por dia"},280)+legendaCombo()+'</div>'
- +'<div class="card"><div class="card-h"><div><h2>Supervisão '+PAT[PI[s.seg]].n+'</h2><p class="hint">Você e os colegas da mesma segmentação. '+n(chegam.length)+' revendedores de outras carteiras somam '+brl(a.entra)+' para você.</p></div></div>'+bullets(pares, atual)+'</div></div>'
+ +'<div class="card"><div class="card-h"><div><h2>Supervisão '+s.est+'</h2><p class="hint">Você e os colegas da mesma segmentação. '+n(chegam.length)+' revendedores de outras carteiras somam '+brl(a.entra)+' para você.</p></div></div>'+bullets(pares, atual)+'</div></div>'
  +'<div class="grid g2"><div class="card"><div class="card-h"><h2>Quem mais vendeu</h2><span class="r">top 8</span></div><div class="scroll"><table class="stack"><thead><tr><th>Revendedor</th><th>Segmentação</th><th class="r">Pedidos</th><th class="r">Vendido</th></tr></thead><tbody>'+top.map(r=>'<tr><td><b>'+esc(r.nome)+'</b></td><td>'+patTag(patAtual(r))+'</td><td class="r num">'+rc[r.id].n+'</td><td class="r num">'+brl(rc[r.id].v)+'</td></tr>').join("")+'</tbody></table></div></div>'
  +'<div class="card"><div class="card-h"><h2>'+(atual?'Caindo agora':'Últimos pedidos')+'</h2><span class="r">contam para você</span></div><div class="feed" id="feed">'+feedHTML(PED.filter(o=>o.c===CIC && credito(o)===USER).slice(0,12))+'</div></div></div>'
  +'<div class="card"><div class="card-h"><div><h2>Chamar esta semana</h2><p class="hint">Revendedores da sua segmentação que ainda não fizeram pedido no ciclo.</p></div><span class="r">'+n(sem.length)+'</span></div><div class="scroll"><table class="stack"><thead><tr><th>Código</th><th>Revendedor</th><th>Região</th><th class="r">Vendeu no ciclo passado</th></tr></thead><tbody>'+sem.slice(0,10).map(r=>{const p=rvCicloCache(CIC-1)[r.id];return '<tr><td class="num">'+r.id+'</td><td><b>'+esc(r.nome)+'</b></td><td>'+esc(r.cid)+'</td><td class="r num">'+(p?brl(p.v):"nada")+'</td></tr>'}).join("")+'</tbody></table></div>'+(sem.length>10?'<p class="foot-note" style="margin-top:10px">E mais '+(sem.length-10)+'. A lista completa está em Revendedores.</p>':'')+'</div>'
@@ -534,7 +541,7 @@ function vSupervisores(){
  const meta = L.reduce((t,x)=>t+x.m,0), fat = L.reduce((t,x)=>t+x.a.fat,0);
  return head(cicloTxt(CIC), "Supervisores e metas", "Faturamento apurado pela segmentação. Entrou e Saiu mostram o que mudou de dono por causa de revendedor que trocou de segmentação.", '<button class="btn pri" data-csv="sup">'+svg("baixar")+'Arquivo Power BI</button>')
  +'<div class="card"><div class="card-h"><div><h2>Meta x realizado</h2><p class="hint">Todos os supervisores na mesma régua, ordenados pela projeção.</p></div></div>'+bullets(L.slice().sort((a,b)=>b.pj/b.m-a.pj/a.m), atual)+'</div>'
- +'<div class="kpis k4"><div class="kpi"><div class="l">Meta do grupo</div><div class="v num">'+brl(meta)+'</div></div><div class="kpi"><div class="l">Apurado</div><div class="v num">'+brl(fat)+'</div><div class="d">'+pct(fat/meta)+' da meta</div></div><div class="kpi"><div class="l">Retido aguardando transferência</div><div class="v num">'+brl(ap.retido)+'</div><div class="d">'+(SAVE.regra==="reter"?n(ap.retPed)+' pedidos':'regra atual credita direto')+'</div></div><div class="kpi"><div class="l">Supervisores</div><div class="v num">16</div><div class="d">em 6 segmentações</div></div></div>'
+ +'<div class="kpis k4"><div class="kpi"><div class="l">Meta do grupo</div><div class="v num">'+brl(meta)+'</div></div><div class="kpi"><div class="l">Apurado</div><div class="v num">'+brl(fat)+'</div><div class="d">'+pct(fat/meta)+' da meta</div></div><div class="kpi"><div class="l">Retido aguardando transferência</div><div class="v num">'+brl(ap.retido)+'</div><div class="d">'+(SAVE.regra==="reter"?n(ap.retPed)+' pedidos':'regra atual credita direto')+'</div></div><div class="kpi"><div class="l">Supervisores</div><div class="v num">'+SUPS.length+'</div><div class="d">estruturas em '+PAT.length+' segmentações</div></div></div>'
  +PAT.map(p=>{const G=L.filter(x=>x.s.seg===p.id);return '<div class="card"><h2>'+patTag(p.id)+' Supervisão '+p.n+'</h2><p class="hint">'+G.length+' supervisores · meta padrão '+brl(META_SEG[p.id])+' por ciclo</p><div class="scroll"><table class="stack"><thead><tr><th>Supervisor</th><th class="r">Carteira</th><th class="r">Com pedido</th><th class="r">Apurado</th><th class="r">Meta</th><th>Atingido</th><th class="r">'+(atual?"Projeção":"Resultado")+'</th><th class="r">Entrou</th><th class="r">Saiu</th><th></th></tr></thead><tbody>'
   +G.map(x=>'<tr class="click" data-sup="'+x.s.id+'"><td><b>'+esc(x.s.nome)+'</b></td><td class="r num">'+n(x.cart)+'</td><td class="r num">'+n(x.a.rvs.size)+'</td><td class="r num"><b>'+brl(x.a.fat)+'</b></td><td class="r num">'+brl(x.m)+'</td><td><div style="display:flex;gap:8px;align-items:center">'+meter(x.p,x.pj>=x.m?"hit":x.pj<x.m*.85?"low":"")+'<span class="num">'+pct(x.p)+'</span></div></td><td class="r num '+(x.pj>=x.m?"up":"dn")+'">'+brl(x.pj)+'</td><td class="r num up">'+(x.a.entra?"+"+brl(x.a.entra):"")+'</td><td class="r num dn">'+(x.a.sai?"−"+brl(x.a.sai):"")+'</td><td class="r"><button class="btn sm" data-meta="'+x.s.id+'">Meta</button></td></tr>').join("")+'</tbody></table></div></div>'}).join("");
 }
@@ -547,7 +554,7 @@ function vSupDetalhe(sid){
  const sairam = cart.filter(r=>r.ev.length && patAtual(r)!==s.seg);
  const chegam = RVS.filter(r=>r.ev.length && r.resp[patAtual(r)]===sid && donoAtual(r)!==sid);
  const lista = cart.slice().sort((x,y)=>((rc[y.id]||{}).v||0)-((rc[x.id]||{}).v||0)).slice(0,25);
- return head('<a href="#supervisores">Supervisores</a> · '+cicloTxt(CIC), esc(s.nome)+" "+patTag(s.seg), "Supervisão "+PAT[PI[s.seg]].n+" com "+n(cart.length)+" revendedores na carteira.", '<button class="btn" data-meta="'+sid+'">Editar meta</button><button class="btn pri" data-csv="cart" data-s="'+sid+'">'+svg("baixar")+'Carteira em planilha</button>')
+ return head('<a href="#supervisores">Supervisores</a> · '+cicloTxt(CIC), esc(s.nome)+" "+patTag(s.seg), "Supervisão "+s.est+" com "+n(cart.length)+" revendedores na carteira.", '<button class="btn" data-meta="'+sid+'">Editar meta</button><button class="btn pri" data-csv="cart" data-s="'+sid+'">'+svg("baixar")+'Carteira em planilha</button>')
  +'<div class="kpis k4"><div class="kpi"><div class="l">Apurado</div><div class="v num">'+brl(a.fat)+'</div><div class="d">'+pct(a.fat/m)+' de '+brl(m)+'</div></div><div class="kpi"><div class="l">'+(atual?"Projeção":"Resultado")+'</div><div class="v num '+(pj>=m?"up":"dn")+'">'+brl(pj)+'</div><div class="d">'+(pj>=m?"bate a meta":"faltariam "+brl(m-pj))+'</div></div><div class="kpi"><div class="l">No jeito antigo</div><div class="v num">'+brl(a.antigo)+'</div><div class="d">diferença '+(a.fat-a.antigo>=0?"+":"−")+brl(Math.abs(a.fat-a.antigo))+'</div></div><div class="kpi"><div class="l">Pedidos</div><div class="v num">'+n(a.ped)+'</div><div class="d">'+n(a.rvs.size)+' revendedores</div></div></div>'
  +'<div class="grid g21"><div class="card"><div class="card-h"><div><h2>Faturamento por dia</h2><p class="hint">Barras por sistema e linha acumulada contra o ritmo da meta.</p></div></div>'+chartBox({t:"combo",vdi:a.vdi,vdp:a.vdp,meta:m,c:CIC,label:"Faturamento por dia de "+s.nome},280)+legendaCombo()+'</div><div class="card"><div class="card-h"><h2>VDI e VD+</h2><span class="r">no ciclo</span></div>'+donut([["VDI",a.vdi.reduce((t,v)=>t+v,0),COR.VDI],["VD+",a.vdp.reduce((t,v)=>t+v,0),COR["VD+"]]])+'<div style="margin-top:18px">'+funil([["Carteira",cart.length],["Fizeram pedido",cart.filter(r=>rc[r.id]).length],["Dois pedidos ou mais",cart.filter(r=>rc[r.id]&&rc[r.id].n>=2).length]])+'</div></div></div>'
  +'<div class="grid g2"><div class="card"><h2>Subiram ou caíram de segmentação</h2><p class="hint">Estão ou estavam na carteira dela, mas hoje são de outra segmentação.</p>'+movTabela(sairam,false)+'</div><div class="card"><h2>Vindos de outras carteiras</h2><p class="hint">A segmentação nova é de '+esc(s.nome.split(" ")[0])+'. As vendas deles nessa segmentação contam aqui.</p>'+movTabela(chegam,true)+'</div></div>'
@@ -573,7 +580,7 @@ function vCarteiras(){
  const tot = L.reduce((t,r)=>t+((rc[r.id]||{}).v||0),0);
  return head(cicloTxt(CIC), USER?"Seus revendedores":"Carteiras", "Quem é de quem, em que segmentação está hoje e quanto vendeu no ciclo.", '<button class="btn" data-csv="cart" data-s="'+(USER||UI.cSup)+'">'+svg("baixar")+'Exportar</button>')
  +'<div class="card"><div class="filters"><input type="search" id="cBusca" placeholder="Código, nome ou região" value="'+esc(UI.cBusca)+'">'
- +(USER?'':'<select id="cSup"><option value="">Todas as carteiras</option>'+SUPS.map(s=>'<option value="'+s.id+'"'+(UI.cSup===s.id?" selected":"")+'>'+esc(s.nome)+' · '+PAT[PI[s.seg]].n+'</option>').join("")+'</select>')
+ +(USER?'':'<select id="cSup"><option value="">Todas as carteiras</option>'+SUPS.map(s=>'<option value="'+s.id+'"'+(UI.cSup===s.id?" selected":"")+'>'+esc(s.nome)+' · '+s.est+'</option>').join("")+'</select>')
  +'<select id="cPat"><option value="">Todas as segmentações</option>'+PAT.map(p=>'<option value="'+p.id+'"'+(UI.cPat===p.id?" selected":"")+'>'+p.n+'</option>').join("")+'</select>'
  +'<select id="cSit"><option value="">Todas as situações</option><option value="com"'+(UI.cSit==="com"?" selected":"")+'>Com pedido no ciclo</option><option value="sem"'+(UI.cSit==="sem"?" selected":"")+'>Sem pedido no ciclo</option><option value="mud"'+(UI.cSit==="mud"?" selected":"")+'>Mudou de segmentação</option></select></div>'
  +'<p class="foot-note" style="margin:12px 0 4px">'+n(L.length)+' revendedores · '+brl(tot)+' no ciclo</p>'
@@ -638,7 +645,7 @@ function vRegras(){
 function csvSup(c){
  const ap = apurar(c);
  const rows = [["ciclo","supervisor","segmentação","meta","apurado_por_patente","jeito_antigo","diferenca","pedidos","revendedores_com_pedido","carteira","pct_meta"]];
- SUPS.forEach(s=>{const a=ap.A[s.id],m=metaDe(s,c);rows.push([c+"/"+ANO,s.nome,PAT[PI[s.seg]].n,m,a.fat.toFixed(2),a.antigo.toFixed(2),(a.fat-a.antigo).toFixed(2),a.ped,a.rvs.size,carteiraDe(s.id).length,(a.fat/m*100).toFixed(1)])});
+ SUPS.forEach(s=>{const a=ap.A[s.id],m=metaDe(s,c);rows.push([c+"/"+ANO,s.nome,s.est,m,a.fat.toFixed(2),a.antigo.toFixed(2),(a.fat-a.antigo).toFixed(2),a.ped,a.rvs.size,carteiraDe(s.id).length,(a.fat/m*100).toFixed(1)])});
  return rows.map(r=>r.map(x=>/[;"\n]/.test(String(x))?'"'+String(x).replace(/"/g,'""')+'"':x).join(";")).join("\n");
 }
 function csvPed(c){
@@ -743,7 +750,7 @@ window.addEventListener("hashchange", ()=>{ if($("#app").hidden) return; render(
 
 function editarMeta(sid){
  const s=SUP[sid], m=metaDe(s,CIC), f=$("#dlgForm");
- f.innerHTML = '<h2>Meta de '+esc(s.nome)+'</h2><p class="foot-note">Ciclo '+CIC+'/'+ANO+' · supervisão '+PAT[PI[s.seg]].n+'</p><label>Meta do ciclo (R$)<input type="number" id="metaVal" min="0" step="1000" value="'+m+'"></label><div class="acts"><button class="btn pri" value="ok">Salvar meta</button><button class="btn" value="x" formnovalidate>Cancelar</button></div>';
+ f.innerHTML = '<h2>Meta de '+esc(s.nome)+'</h2><p class="foot-note">Ciclo '+CIC+'/'+ANO+' · supervisão '+s.est+'</p><label>Meta do ciclo (R$)<input type="number" id="metaVal" min="0" step="1000" value="'+m+'"></label><div class="acts"><button class="btn pri" value="ok">Salvar meta</button><button class="btn" value="x" formnovalidate>Cancelar</button></div>';
  $("#dlg").onclose = ()=>{ if($("#dlg").returnValue==="ok"){ const v=Math.max(0,+$("#metaVal").value||0); (SAVE.metas[sid]=SAVE.metas[sid]||{})[CIC]=v; persist(); toast("Meta salva: "+brl(v)); rerender(); } $("#dlg").onclose=null };
  $("#dlg").returnValue=""; $("#dlg").showModal();
 }
@@ -753,7 +760,7 @@ function tick(){
  if(document.hidden) return;
  const agora=new Date(), min=agora.getHours()*60+agora.getMinutes();
  const r = RVS[Math.floor(Math.random()*RVS.length)];
- const porRv = META_SEG[r.p0]/(TAM_SEG[r.p0]*ATIVO_SEG[r.p0])/2;
+ const porRv = POR_ATIVO[r.p0]/2;
  const o = novoPedido(r, CICLO_ATUAL, DIA_HOJE, Math.min(min, 23*60+59), porRv); o.sis = "VD+";
  PED.splice(PED.indexOf(o),1); PED.unshift(o);
  delete RVC[CICLO_ATUAL];
@@ -792,9 +799,9 @@ function demoHTML(){
  const sc = [
   ['s1','<span class="selo pop"><i></i><i></i><i></i><i></i></span><div class="tt fu" style="--d:.4s">Painel de supervisores</div><div class="st fu" style="--d:.8s">'+esc(GRUPO)+' · VDI + VD+</div>', "Um painel para ver o faturamento de cada supervisor do jeito certo: VD+ durante o dia, VDI todo dia de manhã."],
   ['s2','<div class="tt fu">VDI e VD+ numa base só</div><div class="rio"><div class="src pop" style="top:12%;background:'+COR.VDI+'">VDI<small>pedidos e segmentação</small></div><div class="src pop" style="top:58%;background:'+COR["VD+"]+';--d:.2s">VD+<small>pedidos e carteira</small></div><div class="base pop" style="--d:.3s"><b id="dvCnt">0</b><span>pedidos no ciclo</span></div>'+chips+'</div>', "O VD+ entra durante o dia. O VDI entra toda manhã com o dia anterior. Os dois se juntam pelo código do revendedor."],
-  ['s3','<div class="tt fu">A segmentação do dia de cada pedido</div><div class="lad">'+PAT.map((p,i)=>'<div class="stp gh" style="height:'+H(i)+'%;background:'+p.c+';--d:'+(i*.08)+'s">'+p.n+'</div>').join("")+'<span class="rv" style="--b0:calc('+H(i0)+'% + 1cqw);--b1:calc('+H(i1)+'% + 1cqw);--l0:'+((i0+.5)/6*100).toFixed(1)+'%;--l1:'+((i1+.5)/6*100).toFixed(1)+'%;left:'+((i0+.5)/6*100).toFixed(1)+'%;bottom:calc('+H(i0)+'% + 1cqw)">'+esc(iniciais(ex.nome))+'</span><span class="dt"><span class="a">'+esc(ex.nome.split(" ")[0])+' · '+PAT[i0].n+'</span><span class="b">'+dtx(e.c,e.d)+' · subiu para '+PAT[i1].n+'</span></span></div>', esc(ex.nome)+" era "+PAT[i0].n+" e em "+dtx(e.c,e.d)+" subiu para "+PAT[i1].n+". Cada pedido guarda a segmentação daquele dia."],
+  ['s3','<div class="tt fu">A segmentação do dia de cada pedido</div><div class="lad">'+PAT.map((p,i)=>'<div class="stp gh" style="height:'+H(i)+'%;background:'+p.c+';--d:'+(i*.08)+'s">'+p.n+'</div>').join("")+'<span class="rv" style="--b0:calc('+H(i0)+'% + 1cqw);--b1:calc('+H(i1)+'% + 1cqw);--l0:'+((i0+.5)/PAT.length*100).toFixed(1)+'%;--l1:'+((i1+.5)/PAT.length*100).toFixed(1)+'%;left:'+((i0+.5)/PAT.length*100).toFixed(1)+'%;bottom:calc('+H(i0)+'% + 1cqw)">'+esc(iniciais(ex.nome))+'</span><span class="dt"><span class="a">'+esc(ex.nome.split(" ")[0])+' · '+PAT[i0].n+'</span><span class="b">'+dtx(e.c,e.d)+' · subiu para '+PAT[i1].n+'</span></span></div>', esc(ex.nome)+" era "+PAT[i0].n+" e em "+dtx(e.c,e.d)+" subiu para "+PAT[i1].n+". Cada pedido guarda a segmentação daquele dia."],
   ['s4','<div class="tt fu">A venda vai para o supervisor certo</div><div class="row"><span class="rvc fu" style="--d:.3s">'+esc(ex.nome)+'</span><div class="sup fu" style="--d:.2s"><div class="pt">Supervisão '+PAT[i0].n+' · carteira atual</div><div class="nm">'+esc(sA.nome)+'</div><div class="vl"><span class="fu" style="--d:1.9s">'+brl(antes)+'</span></div><div class="pt fu" style="--d:2s">vendas até '+dtx(e.c,Math.max(1,e.d-1))+'</div></div><div class="sup fu" style="--d:.35s;border-color:'+COR["VD+"]+'"><div class="pt">Supervisão '+PAT[i1].n+'</div><div class="nm">'+esc(sB.nome)+'</div><div class="vl"><span class="fu" style="--d:4.4s">'+brl(depois)+'</span></div><div class="pt fu" style="--d:4.5s">vendas a partir de '+dtx(e.c,e.d)+'</div></div><span class="mv" style="background:'+COR.VDI+';--d:.7s;--tx:-22cqw;--ty:11cqw">'+PAT[i0].n+'</span><span class="mv" style="background:'+COR["VD+"]+';--d:3.2s;--tx:22cqw;--ty:11cqw">'+PAT[i1].n+'</span></div>', "Antes da subida, conta para "+esc(sA.nome)+". Depois, para "+esc(sB.nome)+", mesmo com o revendedor ainda na carteira antiga."],
-  ['s5','<div class="tt fu">Meta, projeção e ranking do dia</div><div class="bars">'+top5.map((x,k)=>{const f=farol(x.pj/x.m);return '<div class="br fu" style="--d:'+(.2+k*.15)+'s"><span>'+esc(x.s.nome)+'</span><div class="tr"><i class="gw" style="width:'+(x.a.fat/mxb*100).toFixed(1)+'%;background:'+FAROL_COR[f]+';--d:'+(.4+k*.15)+'s"></i><b style="left:'+(x.m/mxb*100).toFixed(1)+'%"></b></div><span class="pc">'+pct(x.a.fat/x.m)+'</span></div>'}).join("")+'</div>', "Cada supervisor contra a própria meta, com farol: verde vai bater, amarelo está perto, vermelho precisa de ajuda."],
+  ['s5','<div class="tt fu">Meta, projeção e ranking do dia</div><div class="bars">'+top5.map((x,k)=>{const f=farol(x.pj/x.m);return '<div class="br fu" style="--d:'+(.2+k*.15)+'s"><span>'+esc(x.s.nome)+'</span><div class="tr"><i class="gw" style="width:'+(x.a.fat/mxb*100).toFixed(1)+'%;background:'+FAROL_COR[f]+';--d:'+(.4+k*.15)+'s"></i><b style="left:'+(x.m/mxb*100).toFixed(1)+'%"></b></div><span class="pc">'+pct(x.a.fat/x.m)+'</span></div>'}).join("")+'</div>', "Cada supervisora contra a própria meta. Quem precisa de atenção recebe um aviso escrito: perto da meta ou atrasada."],
   ['s6','<div class="tt fu">O que o jeito antigo errava</div><div class="st fu big" style="--d:.3s">'+brl(ap.errado)+' iriam para o supervisor errado</div><div class="dv2">'+dv.map((x,k)=>{const d=x.a.fat-x.a.antigo,w=Math.abs(d)/mxd*50;return '<div class="dr fu" style="--d:'+(.5+k*.15)+'s"><span>'+esc(x.s.nome)+'</span><div class="tr"><i class="gw" style="'+(d>=0?'left:50%':'right:50%')+';width:'+w.toFixed(1)+'%;background:'+(d>=0?COR.ok:COR.bad)+';--d:'+(.7+k*.15)+'s"></i></div><span class="v '+(d>=0?"up":"dn")+'">'+(d>=0?"+":"−")+brlK(Math.abs(d))+'</span></div>'}).join("")+'</div>', "A conferência mostra, supervisor por supervisor, quanto o Power BI feito à mão contava errado."],
   ['s7','<div class="tt fu">E o Power BI recebe tudo pronto</div><div class="pipe"><div class="file pop" style="--d:.3s">CSV</div><div class="arr fu" style="--d:.8s">→</div><div class="bi pop" style="--d:1.1s">'+[45,70,55,85,65,95].map((h,k)=>'<i class="gh" style="height:'+h+'%;background:'+(k%2?COR["VD+"]:COR.VDI)+';--d:'+(1.4+k*.12)+'s"></i>').join("")+'</div></div>', "A base apurada sai num arquivo que o Power BI lê sozinho. Sem planilha e sem atualização manual."],
   ['s8','<div class="tt fu">Veja com os seus números</div><div class="st fu" style="--d:.3s">Dados de exemplo nesta demonstração</div><div class="cta pop" style="--d:.7s">Abrir o painel</div>', "Ligando o VDI e o VD+, o painel passa a mostrar os números reais do grupo."]];
@@ -851,13 +858,13 @@ function introHTML(){
  const tiles = [
   ["inicio","Visão geral","Faturamento do grupo, meta, projeção, farol de cada supervisor e o que precisa de atenção hoje."],
   ["vendas","Vendas","Cada pedido do VDI e do VD+ com a segmentação do dia e o supervisor que recebe o crédito. VD+ durante o dia, VDI no dia seguinte."],
-  ["supervisores","Supervisores e metas","Os 16 supervisores na mesma régua de meta x realizado, com projeção e meta editável por ciclo."],
+  ["supervisores","Supervisores e metas","As 14 estruturas na mesma régua de meta x realizado, com projeção e meta editável por ciclo."],
   ["carteiras","Carteiras","Quem é de quem, em que segmentação está hoje, quanto vendeu e quem está sem pedido no ciclo."],
   ["patentes","Mudanças de segmentação","Quem subiu ou caiu, quanto já vendeu na segmentação nova e o botão para transferir a carteira."],
   ["apuracao","Conferência e Power BI","Jeito antigo contra apurado por segmentação, supervisor por supervisor, e o arquivo pronto para o Power BI."]];
  const maxQ = Math.max(...PAT.map(p=>RVS.filter(r=>patAtual(r)===p.id).length));
  return '<header class="in-hero"><div class="in-wrap"><div class="in-top"><span class="selo"><i></i><i></i><i></i><i></i></span><span>'+esc(GRUPO)+'</span><span class="sp"></span><button class="btn sm" data-abrir="inicio">Abrir o painel</button></div>'
- +'<div class="in-grid"><div><h1>Cada supervisor com o faturamento que é dele</h1><p class="lead">Um painel só para as vendas do VDI e do VD+, com meta, carteira e ranking de cada supervisor, atualizado todo dia. Quando um revendedor muda de segmentação, a venda vai para o supervisor certo, sem ninguém atualizar o Power BI à mão.</p><div class="in-cta"><button class="btn big wh" data-abrir="inicio">Abrir o painel</button><a class="btn big gh" href="#como">Ver como funciona</a></div><p class="in-note"><a href="video/demonstracao-painel.mp4" download style="color:#fff">Baixar a demonstração em vídeo (MP4, 48 s)</a><br>Demonstração com dados de exemplo: '+n(RVS.length)+' revendedores, 16 supervisores e 6 segmentações.</p></div>'
+ +'<div class="in-grid"><div><h1>Cada supervisor com o faturamento que é dele</h1><p class="lead">Um painel só para as vendas do VDI e do VD+, com meta, carteira e ranking de cada supervisor, atualizado todo dia. Quando um revendedor muda de segmentação, a venda vai para o supervisor certo, sem ninguém atualizar o Power BI à mão.</p><div class="in-cta"><button class="btn big wh" data-abrir="inicio">Abrir o painel</button><a class="btn big gh" href="#como">Ver como funciona</a></div><p class="in-note"><a href="video/demonstracao-painel.mp4" download style="color:#fff">Baixar a demonstração em vídeo (MP4, 48 s)</a><br>Demonstração com dados de exemplo: '+n(RVS.length)+' revendedores, '+SUPS.length+' estruturas e '+PAT.length+' segmentações.</p></div>'
  +demoHTML()+'</div></div></header>'
  +'<section class="in-sec" id="como"><div class="in-wrap"><h2>O problema de hoje</h2><p class="lead2">A empresa trabalha por segmentação: cada supervisor cuida de revendedores de uma segmentação. Quando um revendedor cresce e muda de segmentação, a conta se perde.</p><div class="in-cards">'
  +'<div class="in-card"><div class="ic" style="background:#8b1a3a">'+svg("alerta")+'</div><div class="k">'+brl(ap.errado)+'</div><h3>na conta do supervisor errado</h3><p>Neste ciclo de exemplo, é o que iria para quem não cuida mais da segmentação do revendedor.</p></div>'
@@ -872,11 +879,11 @@ function introHTML(){
  +(ex?'<div class="ex"><div class="bx"><div class="l">'+esc(ex.nome)+' até '+dtx(e.c,Math.max(1,e.d-1))+', ainda '+PAT[PI[e.de]].n+'</div><div class="v">'+brl(antes)+'</div><p>contam para '+esc(SUP[ex.sup0].nome)+', da supervisão '+PAT[PI[e.de]].n+'.</p></div><div class="ar">→</div><div class="bx n"><div class="l">A partir de '+dtx(e.c,e.d)+', já '+PAT[PI[e.para]].n+'</div><div class="v">'+brl(depois)+'</div><p>contam para '+esc(SUP[ex.resp[e.para]].nome)+', da supervisão '+PAT[PI[e.para]].n+', mesmo com o revendedor ainda na carteira antiga.</p></div></div>':'')
  +'</div></section>'
  +'<section class="in-sec"><div class="in-wrap"><h2>O que tem dentro</h2><p class="lead2">Toque numa parte para abrir direto nela.</p><div class="tiles">'+tiles.map(t=>'<button class="tile" data-abrir="'+t[0]+'"><span class="ic">'+svg(t[0])+'</span><h3>'+t[1]+'</h3><p>'+t[2]+'</p><span class="go">Abrir →</span></button>').join("")+'</div></div></section>'
- +'<section class="in-sec alt"><div class="in-wrap"><h2>Seis segmentações, uma régua só</h2><p class="lead2">Do cobre ao diamante, cada segmentação com os seus supervisores. Nomes e faixas são ajustáveis.</p><div class="in-lad">'+PAT.map((p,i)=>{const q=RVS.filter(r=>patAtual(r)===p.id).length;return '<div style="background:'+p.c+';height:'+(34+i*13)+'%;--w:'+(55+i*9)+'%"><b>'+p.n+'</b>'+n(q)+' rev. · '+porSeg(p.id).length+' sup.</div>'}).join("")+'</div></div></section>'
+ +'<section class="in-sec alt"><div class="in-wrap"><h2>Nove segmentações, uma régua só</h2><p class="lead2">Do Bom Início à Esmeralda, cada segmentação com a sua estrutura. Nomes e faixas são ajustáveis.</p><div class="in-lad">'+PAT.map((p,i)=>{const q=RVS.filter(r=>patAtual(r)===p.id).length;return '<div style="background:'+p.c+';height:'+(34+i*13)+'%;--w:'+(55+i*9)+'%"><b>'+p.n+'</b>'+n(q)+' rev. · '+porSeg(p.id).length+' sup.</div>'}).join("")+'</div></div></section>'
  +'<section class="in-sec"><div class="in-wrap"><div class="in-end"><div><h2>Ver o painel</h2><p style="color:rgba(255,255,255,.85);margin-top:8px">Como gerente, com o grupo todo, ou do jeito que um supervisor vê só a carteira dele.</p></div><div class="ver"><select id="inQuem" aria-label="Ver como">'+opcoesQuem()+'</select><button class="btn big wh" data-abrir="inicio" data-quem="1">Abrir o painel</button></div></div></div></section>'
  +'<footer class="in-foot">Demonstração com dados de exemplo · Tecnologia por Hector Oliveira</footer>';
 }
-function opcoesQuem(sel){ return '<option value="">'+GERENTE+' · gerente, grupo todo</option>'+PAT.map(p=>'<optgroup label="Supervisão '+p.n+'">'+porSeg(p.id).map(s=>'<option value="'+s.id+'"'+(sel===s.id?" selected":"")+'>'+esc(s.nome)+'</option>').join("")+'</optgroup>').join("") }
+function opcoesQuem(sel){ return '<option value="">'+GERENTE+' · gerente, grupo todo</option>'+PAT.map(p=>'<optgroup label="Supervisão '+p.n+'">'+porSeg(p.id).map(s=>'<option value="'+s.id+'"'+(sel===s.id?" selected":"")+'>'+esc(s.est)+' · '+esc(s.nome)+'</option>').join("")+'</optgroup>').join("") }
 function entrarTela(){
  $("#app").hidden = true; $("#intro").hidden = false;
  $("#intro").innerHTML = introHTML();
