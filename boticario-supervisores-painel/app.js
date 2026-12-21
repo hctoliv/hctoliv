@@ -209,10 +209,11 @@ const svg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const patTag = id => { const p = PAT[PI[id]]; return '<span class="pat"><i style="background:'+p.c+'"></i>'+p.n+'</span>' };
 const meter = (v,cls) => '<div class="meter '+(cls||"")+'"><i style="width:'+Math.min(100,Math.max(0,v*100)).toFixed(1)+'%"></i></div>';
 
+const GERENTE = "Karina";
 let USER = null; /* null = gerente, ou id de supervisor */
 let CIC = CICLO_ATUAL;
 let VIEW = "inicio";
-const UI = {rkHoje:false,rkTodos:false,mTodos:false,vSup:"",vSis:"",vPat:"",vBusca:"",vHoje:false,vPag:0, cSup:"",cPat:"",cSit:"",cBusca:"",cPag:0, mFiltro:"pend"};
+const UI = {rkAtiv:false,rkHoje:false,rkTodos:false,mTodos:false,vSup:"",vSis:"",vPat:"",vBusca:"",vHoje:false,vPag:0, cSup:"",cPat:"",cSit:"",cBusca:"",cPag:0, mFiltro:"pend"};
 
 function navItens(){
  const pend = RVS.filter(r=>pendente(r) && (!USER || donoAtual(r)===USER || r.resp[mudanca(r).para]===USER)).length;
@@ -330,10 +331,16 @@ function ranking(rows, o){
  o=o||{}; const mx = Math.max(1,...rows.map(r=>Math.max(r.v, r.meta||0)));
  const lim = o.lim && !UI.rkTodos ? rows.slice(0,o.lim) : rows;
  const comSt = o.st!==false && rows.some(r=>'st' in r && r.st);
- return '<div class="rk'+(comSt?' rk-st':'')+'">'+lim.map((r,i)=>'<'+(r.go?'button data-go="'+r.go+'"':'div')+' class="rk-r'+(r.eu?' eu':'')+'"><span class="rk-n"><em>'+(i+1)+'</em><b>'+esc(r.nome)+'</b>'+(r.pat?'<small><i style="background:'+PAT[PI[r.pat]].c+'"></i>'+PAT[PI[r.pat]].n+'</small>':'')+'</span><span class="rk-b"><i style="width:'+((r.v-(r.h||0))/mx*100).toFixed(1)+'%;background:'+(r.cor||COR.VDI)+'"></i>'+(r.h?'<i class="hj" title="VD+ de hoje" style="width:'+(r.h/mx*100).toFixed(1)+'%;background:'+(r.cor||COR.VDI)+'"></i>':'')+''+(r.meta?'<u style="left:'+(r.meta/mx*100).toFixed(1)+'%" title="meta '+esc(brl(r.meta))+'"></u>':'')+'</span><span class="rk-v num">'+(r.v?brl(r.v):'nada')+(r.sub?'<small>'+r.sub+'</small>':'')+'</span>'+(comSt?(ST_TXT[r.st]?'<span class="rk-s chip '+r.st+'" title="Pela projeção do fim do ciclo">'+ST_TXT[r.st]+'</span>':'<span class="rk-s"></span>'):'')+'</'+(r.go?'button':'div')+'>').join("")+'</div>'
+ return '<div class="rk'+(comSt?' rk-st':'')+'">'+lim.map((r,i)=>'<'+(r.go?'button data-go="'+r.go+'"':'div')+' class="rk-r'+(r.eu?' eu':'')+'"><span class="rk-n"><em>'+(i+1)+'</em><b>'+esc(r.nome)+'</b>'+(r.pat?'<small><i style="background:'+PAT[PI[r.pat]].c+'"></i>'+PAT[PI[r.pat]].n+'</small>':'')+'</span><span class="rk-b"><i style="width:'+((r.v-(r.h||0))/mx*100).toFixed(1)+'%;background:'+(r.cor||COR.VDI)+'"></i>'+(r.h?'<i class="hj" title="VD+ de hoje" style="width:'+(r.h/mx*100).toFixed(1)+'%;background:'+(r.cor||COR.VDI)+'"></i>':'')+''+(r.meta?'<u style="left:'+(r.meta/mx*100).toFixed(1)+'%" title="meta '+esc(brl(r.meta))+'"></u>':'')+'</span><span class="rk-v num">'+(r.fmt||(r.v?brl(r.v):'nada'))+(r.sub?'<small>'+r.sub+'</small>':'')+'</span>'+(comSt?(ST_TXT[r.st]?'<span class="rk-s chip '+r.st+'" title="Pela projeção do fim do ciclo">'+ST_TXT[r.st]+'</span>':'<span class="rk-s"></span>'):'')+'</'+(r.go?'button':'div')+'>').join("")+'</div>'
  +(o.lim && rows.length>o.lim?'<button class="btn sm rk-mais" data-rk="todos">'+(UI.rkTodos?'Mostrar só as '+o.lim+' primeiras':'Ver todos os '+n(rows.length))+'</button>':'');
 }
 function rkSeg(){ return CIC===CICLO_ATUAL?'<div class="seg"><button data-rk="ciclo" class="'+(UI.rkHoje?"":"on")+'">Ciclo</button><button data-rk="hoje" class="'+(UI.rkHoje?"on":"")+'">Hoje</button></div>':'' }
+function rkAtiv(){
+ const hj = UI.rkHoje && CIC===CICLO_ATUAL, A={};
+ for(const o of PED){ if(o.c!==CIC || (hj && o.d!==DIA_HOJE)) continue; const sid=credito(o); if(!sid) continue; (A[sid]=A[sid]||new Set()).add(o.rv); }
+ return SUPS.map(s=>{const c=carteiraDe(s.id).length, v=A[s.id]?A[s.id].size:0; return {nome:s.nome, pat:s.seg, v, fmt:n(v), sub:c?pct(v/c)+' de '+n(c)+' ativos':'', go:'sup-'+s.id}}).sort((a,b)=>b.v-a.v);
+}
+function rkMetSeg(){ return '<div class="seg"><button data-rk="fat" class="'+(UI.rkAtiv?"":"on")+'">Vendas</button><button data-rk="ativ" class="'+(UI.rkAtiv?"on":"")+'">Atividade</button></div>' }
 function rkSup(ap, eu){
  const hj = UI.rkHoje && CIC===CICLO_ATUAL;
  return linhasSup(ap).map(x=>({nome:x.s.nome, pat:x.s.seg, v:hj?x.a.hoje:x.a.fat, h:hj?0:x.a.hoje, meta:hj?0:x.m, sub:hj?'':pct(x.a.fat/x.m)+' da meta', st:hj?'':farol(x.pj/x.m), go:eu?'':'sup-'+x.s.id, eu:x.s.id===eu, cor:x.s.id===eu?COR["VD+"]:COR.VDI})).sort((a,b)=>b.v-a.v);
@@ -436,7 +443,7 @@ function vInicio(){
  abaixo.slice(0,3).forEach(x=>att.push(["bad","sup-"+x.s.id,esc(x.s.nome)+" ("+PAT[PI[x.s.seg]].n+") deve fechar em "+pct(x.pj/x.m)+" da meta. Faltam "+brl(Math.max(0,x.m-x.a.fat))+"."]));
  L.filter(x=>farol(x.pj/x.m)==="wn").slice(0,2).forEach(x=>att.push(["wn","sup-"+x.s.id,esc(x.s.nome)+" está perto, mas não bate no ritmo atual: faltariam "+brl(x.m-x.pj)+" no fim do ciclo."]));
  if(altos.length) att.push(["wn","carteiras",altos.length+" revendedores Platina e Diamante ainda não fizeram pedido neste ciclo."]);
- return head(cicloTxt(CIC), saudacao()+", gerente", titulo+".", '<button class="btn" data-go="apuracao">'+svg("apuracao")+'Conferência</button><button class="btn pri" data-csv="sup">'+svg("baixar")+'Arquivo Power BI</button>')
+ return head(cicloTxt(CIC), saudacao()+", "+GERENTE, titulo+".", '<button class="btn" data-go="apuracao">'+svg("apuracao")+'Conferência</button><button class="btn pri" data-csv="sup">'+svg("baixar")+'Arquivo Power BI</button>')
  +'<div class="demo"><b>Dados de exemplo.</b> Nomes, metas e vendas são ilustrativos e serão trocados pelos dados reais quando o VDI e o VD+ forem conectados.</div>'
  +'<div class="kpis k3">'
  +kpiHL("Faturamento do ciclo", ap.tot, meta, atual, proj)
@@ -502,7 +509,7 @@ function vVendas(){
  const pp = 15, pag = Math.min(UI.vPag, Math.max(0,Math.ceil(L.length/pp)-1));
  const pg = L.slice(pag*pp,(pag+1)*pp);
  return head(cicloTxt(CIC), (atual?"Vendas":"Vendas do ciclo "+CIC), "Cada pedido do VDI e do VD+ entra aqui com a patente que o revendedor tinha no dia e o supervisor que recebe o crédito. O VD+ chega durante o dia; o VDI de hoje entra amanhã cedo.", '<button class="btn" data-csv="ped">'+svg("baixar")+'Exportar pedidos</button>')
- +(atual?(()=>{const G={vdi:{},vdp:{}};L.filter(o=>o.d===DIA_HOJE).forEach(o=>{const h=Math.floor(o.m/60),k=o.sis==="VDI"?"vdi":"vdp";G[k][h]=(G[k][h]||0)+o.v});return '<div class="card"><div class="card-h"><div><h2>Hoje, hora a hora no VD+</h2><p class="hint">O VD+ atualiza durante o dia. O VDI de hoje entra amanhã cedo.</p></div></div>'+chartBox({t:"horas",vdi:G.vdi,vdp:G.vdp,agora:new Date().getHours(),label:"Vendas de hoje por hora"},200)+'<div class="legend"><span><i style="background:'+COR.VDI+'"></i>VDI</span><span><i style="background:'+COR["VD+"]+'"></i>VD+</span></div></div>'})():'')
+ +(USER?'':'<div class="card"><div class="card-h"><div><h2>Ranking das supervisoras</h2><p class="hint">'+(UI.rkAtiv?'Atividade: revendedores que fizeram pedido '+(UI.rkHoje&&atual?'hoje no VD+':'no ciclo'):(UI.rkHoje&&atual?'Vendido hoje no VD+. O VDI de hoje entra amanhã cedo':'Vendido no ciclo, com o risco da meta de cada uma. A ponta clara é o VD+ de hoje'))+'. Toque para abrir a carteira.</p></div><div class="rk-ctl">'+rkMetSeg()+rkSeg()+'</div></div>'+ranking(UI.rkAtiv?rkAtiv():rkSup(apurar(CIC),''))+'</div>')
  +'<div class="card"><div class="filters">'
  +(atual?'<div class="seg"><button data-hoje="0" class="'+(UI.vHoje?"":"on")+'">Ciclo</button><button data-hoje="1" class="'+(UI.vHoje?"on":"")+'">Hoje</button></div>':'')
  +'<input type="search" id="vBusca" placeholder="Pedido, código ou nome" value="'+esc(UI.vBusca)+'">'
@@ -714,7 +721,7 @@ document.addEventListener("click", e=>{
   else { const r=RV[t.dataset.transf]; aplicaTransf(r,quando); toast(r.nome+" agora está na carteira de "+SUP[donoAtual(r)].nome); }
   return rerender();
  }
- if(t.dataset.rk){ if(t.dataset.rk==="todos") UI.rkTodos=!UI.rkTodos; else if(t.dataset.rk==="mtodos") UI.mTodos=!UI.mTodos; else UI.rkHoje=t.dataset.rk==="hoje"; return rerender() }
+ if(t.dataset.rk){ if(t.dataset.rk==="fat"||t.dataset.rk==="ativ"){ UI.rkAtiv=t.dataset.rk==="ativ"; return rerender() } if(t.dataset.rk==="todos") UI.rkTodos=!UI.rkTodos; else if(t.dataset.rk==="mtodos") UI.mTodos=!UI.mTodos; else UI.rkHoje=t.dataset.rk==="hoje"; return rerender() }
  if(t.dataset.hoje){ UI.vHoje = t.dataset.hoje==="1"; UI.vPag=0; return rerender() }
  if(t.dataset.mf){ UI.mFiltro = t.dataset.mf; return rerender() }
  if(t.dataset.regra){ SAVE.regra = t.dataset.regra; persist(); toast(SAVE.regra==="patente"?"Vendas na patente nova creditadas direto":"Vendas na patente nova retidas até transferir"); return rerender() }
@@ -869,7 +876,7 @@ function introHTML(){
  +'<section class="in-sec"><div class="in-wrap"><div class="in-end"><div><h2>Ver o painel</h2><p style="color:rgba(255,255,255,.85);margin-top:8px">Como gerente, com o grupo todo, ou do jeito que um supervisor vê só a carteira dele.</p></div><div class="ver"><select id="inQuem" aria-label="Ver como">'+opcoesQuem()+'</select><button class="btn big wh" data-abrir="inicio" data-quem="1">Abrir o painel</button></div></div></div></section>'
  +'<footer class="in-foot">Demonstração com dados de exemplo · Tecnologia por Hector Oliveira</footer>';
 }
-function opcoesQuem(sel){ return '<option value="">Gerente · grupo todo</option>'+PAT.map(p=>'<optgroup label="Supervisão '+p.n+'">'+porSeg(p.id).map(s=>'<option value="'+s.id+'"'+(sel===s.id?" selected":"")+'>'+esc(s.nome)+'</option>').join("")+'</optgroup>').join("") }
+function opcoesQuem(sel){ return '<option value="">'+GERENTE+' · gerente, grupo todo</option>'+PAT.map(p=>'<optgroup label="Supervisão '+p.n+'">'+porSeg(p.id).map(s=>'<option value="'+s.id+'"'+(sel===s.id?" selected":"")+'>'+esc(s.nome)+'</option>').join("")+'</optgroup>').join("") }
 function entrarTela(){
  $("#app").hidden = true; $("#intro").hidden = false;
  $("#intro").innerHTML = introHTML();
@@ -887,8 +894,8 @@ function trocarVisao(){
 function entrar(u){
  USER = u || null; SAVE.user = USER || ""; persist();
  $("#intro").hidden = true; $("#app").hidden = false; $("#intro").innerHTML = "";
- $("#whoPic").textContent = USER ? iniciais(SUP[USER].nome) : "G";
- $("#whoNome").textContent = USER ? SUP[USER].nome : "Gerente";
+ $("#whoPic").textContent = USER ? iniciais(SUP[USER].nome) : "K";
+ $("#whoNome").textContent = USER ? SUP[USER].nome : GERENTE;
  $("#ciclo").innerHTML = CICLOS.map(c=>'<option value="'+c+'"'+(c===CIC?" selected":"")+'>Ciclo '+c+(c===CICLO_ATUAL?" (atual)":"")+'</option>').join("");
  render();
 }
