@@ -20,7 +20,7 @@ const PAT = [
  {id:"diamante",n:"Diamante",c:"#38a6d6",min:16000},
  {id:"esmeralda",n:"Esmeralda",c:"#0f8f6a",min:24000}];
 const PI = Object.fromEntries(PAT.map((p,i)=>[p.id,i]));
-/* carteira de cada estrutura e quanto da carteira compra no ciclo, na proporção do Power BI do ciclo 17 */
+/* carteira de exemplo de cada estrutura e quanto dela compra no ciclo */
 const TAM_SEG = {inicio:105,cobre:100,bronze:235,prata:295,ouro:280,platina:175,rubi:27,diamante:12,esmeralda:3};
 const ATIVO_SEG = {inicio:.7,cobre:.68,bronze:.7,prata:.71,ouro:.72,platina:.73,rubi:.75,diamante:.78,esmeralda:.8};
 const POR_ATIVO = {inicio:420,cobre:520,bronze:640,prata:780,ouro:980,platina:1400,rubi:2100,diamante:2900,esmeralda:4200};
@@ -256,7 +256,10 @@ function drawCharts(){
   const cfg = CHARTS[el.id]; if(!cfg) return;
   const W = Math.max(280, el.clientWidth), H = el.clientHeight||260;
   el.setAttribute("viewBox","0 0 "+W+" "+H);
+  const primeira = !cfg.vis;
+  el.classList.toggle("entra", primeira);
   el.innerHTML = cfg.t==="combo" ? combo(cfg,W,H) : cfg.t==="horas" ? horas(cfg,W,H) : cfg.t==="acum" ? acum(cfg,W,H) : "";
+  cfg.vis = true;
  });
 }
 /* barras diárias empilhadas (VDI e VD+) no eixo da esquerda; acumulado, ritmo da meta e projeção no eixo da direita */
@@ -313,7 +316,7 @@ function acum(cfg,W,H){
  s+='<line x1="'+x(0)+'" y1="'+y(0)+'" x2="'+x(N)+'" y2="'+y(cfg.meta)+'" stroke="'+COR.meta+'" stroke-width="1.6" stroke-dasharray="3 4"/>';
  const pts = cum.map((v,d)=>x(d).toFixed(1)+' '+y(v).toFixed(1));
  s+='<path d="M'+pts.join(' L')+' L'+x(ult).toFixed(1)+' '+y(0)+' L'+x(0)+' '+y(0)+'Z" fill="'+COR.VDI+'" opacity=".14"/>';
- s+='<path d="M'+pts.join(' L')+'" fill="none" stroke="'+COR.VDI+'" stroke-width="3" stroke-linejoin="round"/>';
+ s+='<path d="M'+pts.join(' L')+'" fill="none" stroke="'+COR.VDI+'" stroke-width="3" stroke-linejoin="round" pathLength="1"'+(cfg.vis?'':' class="desenha"')+'/>';
  if(ult<N) s+='<line x1="'+x(ult)+'" y1="'+y(acc)+'" x2="'+x(N)+'" y2="'+y(proj)+'" stroke="'+COR.VDI+'" stroke-width="2" stroke-dasharray="6 4" opacity=".7"/>';
  const deve = cfg.meta*ult/N, ok = acc>=deve;
  s+='<circle cx="'+x(ult)+'" cy="'+y(deve)+'" r="3.5" fill="#fff" stroke="'+COR.meta+'" stroke-width="2"/>';
@@ -634,7 +637,7 @@ function vIntegracoes(){
 }
 
 function vRegras(){
- return head("Configuração", "Regras e patentes", "Ajuste aqui como o faturamento é apurado. Faixas e metas são exemplo até o grupo passar as oficiais.")
+ return head("Configuração", "Regras e segmentações", "Ajuste aqui como o faturamento é apurado. Faixas e metas são exemplo até o grupo passar as oficiais.")
  +'<div class="card"><h2>Quando o revendedor muda de segmentação</h2><p class="hint">As vendas feitas antes da mudança ficam sempre com o supervisor da segmentação antiga. O que muda é o que acontece até a carteira ser transferida.</p><div class="seg" role="radiogroup"><button data-regra="segmentação" class="'+(SAVE.regra==="segmentação"?"on":"")+'">Creditar já ao supervisor da segmentação nova</button><button data-regra="reter" class="'+(SAVE.regra==="reter"?"on":"")+'">Reter até transferir</button></div><p class="foot-note" style="margin-top:10px">'+(SAVE.regra==="segmentação"?"Hoje: a venda na segmentação nova conta direto para o supervisor dessa segmentação, mesmo com o revendedor ainda na carteira antiga.":"Hoje: a venda na segmentação nova fica retida, sem contar para ninguém, até o gerente transferir a carteira.")+'</p></div>'
  +'<div class="card"><h2>Segmentações</h2><p class="hint">Faturamento mínimo do revendedor nos últimos 3 ciclos para estar na segmentação.</p><div class="scroll"><table class="stack"><thead><tr><th>Segmentação</th><th>Mínimo em 3 ciclos</th><th class="r">Revendedores hoje</th><th class="r">Supervisores</th><th class="r">Meta padrão por ciclo</th></tr></thead><tbody>'
  +PAT.map(p=>'<tr><td>'+patTag(p.id)+'</td><td><input type="number" min="0" step="100" id="fx-'+p.id+'" data-faixa="'+p.id+'" value="'+p.min+'" style="max-width:150px" aria-label="Mínimo da segmentação '+p.n+'"></td><td class="r num">'+n(RVS.filter(r=>patAtual(r)===p.id).length)+'</td><td class="r num">'+porSeg(p.id).length+'</td><td class="r num">'+brl(META_SEG[p.id])+'</td></tr>').join("")+'</tbody></table></div></div>'
@@ -644,7 +647,7 @@ function vRegras(){
 /* ---------- CSV ---------- */
 function csvSup(c){
  const ap = apurar(c);
- const rows = [["ciclo","supervisor","segmentação","meta","apurado_por_patente","jeito_antigo","diferenca","pedidos","revendedores_com_pedido","carteira","pct_meta"]];
+ const rows = [["ciclo","supervisor","segmentação","meta","apurado_por_segmentacao","jeito_antigo","diferenca","pedidos","revendedores_com_pedido","carteira","pct_meta"]];
  SUPS.forEach(s=>{const a=ap.A[s.id],m=metaDe(s,c);rows.push([c+"/"+ANO,s.nome,s.est,m,a.fat.toFixed(2),a.antigo.toFixed(2),(a.fat-a.antigo).toFixed(2),a.ped,a.rvs.size,carteiraDe(s.id).length,(a.fat/m*100).toFixed(1)])});
  return rows.map(r=>r.map(x=>/[;"\n]/.test(String(x))?'"'+String(x).replace(/"/g,'""')+'"':x).join(";")).join("\n");
 }
@@ -671,7 +674,23 @@ function abrirTexto(nome, txt){
 function toast(t){ const el=document.createElement("div"); el.className="toast"; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),2600) }
 
 /* ---------- roteamento ---------- */
-const TITULOS = {inicio:"Visão geral",vendas:"Vendas",supervisores:"Supervisores e metas",carteiras:"Carteiras",patentes:"Mudanças de segmentação",apuracao:"Conferência de faturamento",integracoes:"VDI, VD+ e Power BI",regras:"Regras e patentes"};
+const TITULOS = {inicio:"Visão geral",vendas:"Vendas",supervisores:"Supervisores e metas",carteiras:"Carteiras",patentes:"Mudanças de segmentação",apuracao:"Conferência de faturamento",integracoes:"VDI, VD+ e Power BI",regras:"Regras e segmentações"};
+let ULTIMA_VIEW = "", T_NOVO = -1e9, QUIETO = false; /* QUIETO: refaz a tela sem animar (pedido novo chegando) */
+const MOV = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* números contando do zero ao valor, só quando a tela abre */
+function contar(root){
+ if(!MOV) return;
+ root.querySelectorAll('.kpi .v, .ares b').forEach(el=>{
+  if(el.children.length>1) return;
+  const alvo = el.children.length===1 ? el.children[0] : el;
+  const txt = alvo.textContent, m = txt.match(/^(R\$\s?)?([\d.]+)(,\d+)?(\s?(mi|mil))?$/);
+  if(!m) return;
+  const ini = performance.now(), dur = 900, num = parseFloat((m[2]+(m[3]||'')).replace(/\./g,'').replace(',','.')), dec = m[3]?m[3].length-1:0;
+  const fmt = v => (m[1]||'')+v.toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec})+(m[4]||'');
+  const passo = t => { const k=Math.min(1,(t-ini)/dur), e=1-Math.pow(1-k,3); alvo.textContent = k<1 ? fmt(num*e) : txt; if(k<1) requestAnimationFrame(passo) };
+  requestAnimationFrame(passo);
+ });
+}
 function render(){ for(const k in APC) delete APC[k];
  const h = (location.hash||"").replace("#","") || "inicio";
  VIEW = TITULOS[h] || h.startsWith("sup-") ? h : "inicio";
@@ -690,11 +709,15 @@ function render(){ for(const k in APC) delete APC[k];
   case VIEW==="regras": html=vRegras(); break;
   default: html=vInicio();
  }
+ if(VIEW!==ULTIMA_VIEW){ ULTIMA_VIEW = VIEW; T_NOVO = performance.now(); }
+ const novo = !QUIETO && performance.now()-T_NOVO<800;
+ $("#main").classList.toggle("anim", novo); $("#main").classList.toggle("quieto", QUIETO); QUIETO = false;
  $("#main").innerHTML = html;
  $("#crumb").innerHTML = (USER?esc(SUP[USER].nome):GRUPO)+' · <b>'+(VIEW.startsWith("sup-")?esc((SUP[VIEW.slice(4)]||{nome:""}).nome):TITULOS[VIEW])+'</b>';
  desenhaNav();
  document.querySelectorAll("svg.chart").forEach(el=>roCharts.observe(el));
  drawCharts();
+ if(novo && !$("#main").classList.contains("quieto")) contar($("#main"));
  fecharMenu();
 }
 function rerender(){ const y=window.scrollY; const foco=document.activeElement&&document.activeElement.id; render(); window.scrollTo(0,y); if(foco&&$("#"+foco)){const el=$("#"+foco); el.focus(); if(el.setSelectionRange&&el.type==="search"){const l=el.value.length;el.setSelectionRange(l,l)}} }
@@ -776,7 +799,7 @@ function tick(){
   const kh=$("#kHoje"); if(kh) kh.textContent = brl(ap.hoje);
   const kn=$("#kHojeN"); if(kn) kn.textContent = n(PED.filter(x=>x.c===CICLO_ATUAL&&x.d===DIA_HOJE).length);
  } else if(VIEW==="vendas" && UI.vPag===0 && !UI.vBusca && !UI.vSup && !UI.vSis && !UI.vPat){
-  rerender(); const tr=document.querySelector('#tbVendas tr[data-p="'+o.id+'"]'); if(tr) tr.classList.add("flash");
+  QUIETO = true; rerender(); const tr=document.querySelector('#tbVendas tr[data-p="'+o.id+'"]'); if(tr) tr.classList.add("flash");
  }
 }
 
