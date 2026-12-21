@@ -240,6 +240,7 @@ function chartBox(cfg, h){
  return '<svg id="'+id+'" class="chart" style="height:'+(h||260)+'px" role="img" aria-label="'+esc(cfg.label||"Gráfico")+'"></svg>';
 }
 const kfmt = v => v>=1e6 ? (v/1e6).toFixed(1).replace(".",",")+" mi" : v>=1e3 ? Math.round(v/1e3)+" mil" : String(Math.round(v));
+function niceStep(v){ const p=Math.pow(10,Math.floor(Math.log10(v||1))); const f=v/p; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p; }
 function niceMax(v){ if(v<=0) return 1; const p=Math.pow(10,Math.floor(Math.log10(v))); const f=v/p; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p; }
 function drawCharts(){
  document.querySelectorAll("svg.chart").forEach(el=>{
@@ -256,8 +257,8 @@ function combo(cfg,W,H){
  const tot = d => (cfg.vdi[d]||0)+(cfg.vdp[d]||0);
  let acc=0; const cum=[0]; for(let d=1; d<=ult; d++){ acc+=tot(d); cum.push(acc); }
  const proj = ult<N ? acc/ult*N : acc;
- const yMaxL = niceMax(Math.max(...Array.from({length:ult},(_,i)=>tot(i+1)))*1.15);
- const yMaxR = niceMax(Math.max(cfg.meta,proj,acc)*1.05);
+ const sL = niceStep(Math.max(1,...Array.from({length:ult},(_,i)=>tot(i+1)))*1.1/4), yMaxL = sL*4;
+ const sR = niceStep(Math.max(cfg.meta,proj,acc)*1.04/4), yMaxR = sR*4;
  const iw = W-pl-pr, ih = H-pt-pb, bw = iw/N;
  const x = d => pl+bw*(d-.5), yL = v => pt+ih*(1-v/yMaxL), yR = v => pt+ih*(1-v/yMaxR);
  let s = "";
@@ -282,9 +283,8 @@ function combo(cfg,W,H){
  s+='<circle cx="'+x(ult)+'" cy="'+yR(acc)+'" r="4.5" fill="'+COR.acc+'" stroke="#fff" stroke-width="2"/>';
  /* rótulos à esquerda do fim da linha, sem colar nas linhas */
  const lx = W-pr-6, yp = yR(proj), ym = yR(cfg.meta);
- let a1 = yp-8, a2 = ym+15;
- if(proj<cfg.meta){ a1 = yp+15; a2 = ym-8; }
- if(Math.abs(a1-a2)<13){ if(proj>=cfg.meta) a1=a2-14; else a2=a1-14; }
+ /* a reta da meta sobe para a direita, então o texto da meta fica sempre acima dela */
+ let a2 = ym-8, a1 = proj>=cfg.meta ? Math.min(yp-8, a2-15) : yp+16;
  if(ult<N) s+='<text x="'+lx+'" y="'+a1+'" text-anchor="end" font-size="11" font-weight="600" fill="'+COR.acc+'" paint-order="stroke" stroke="#fff" stroke-width="4">projeção '+esc(brlK(proj))+'</text>';
  s+='<text x="'+lx+'" y="'+a2+'" text-anchor="end" font-size="11" fill="#4c4354" paint-order="stroke" stroke="#fff" stroke-width="4">meta '+esc(brlK(cfg.meta))+'</text>';
  const tx = x(ult); s+='<text x="'+Math.min(tx, W-pr-90)+'" y="'+(yR(acc)-10)+'" text-anchor="'+(tx<pl+60?"start":"middle")+'" font-size="11" font-weight="600" fill="'+COR.acc+'" paint-order="stroke" stroke="#fff" stroke-width="4">'+esc(brlK(acc))+'</text>';
@@ -326,7 +326,7 @@ function bullets(L, atual){
  const mx = Math.max(...L.map(x=>Math.max(x.m, x.pj, x.a.fat)))*1.04;
  const rt = atual ? ultDia(CIC)/CICLO_DIAS : 1;
  return '<div class="bul">'+L.map(x=>{ const f=farol(x.pj/x.m);
-  return '<div class="bl" data-sup="'+x.s.id+'"><div class="nm">'+esc(x.s.nome)+'<small>'+PAT[PI[x.s.seg]].n+' · meta '+brlK(x.m)+'</small></div><div class="tr" title="Realizado '+brl(x.a.fat)+' · projeção '+brl(x.pj)+' · meta '+brl(x.m)+'">'+(atual?'<span class="pj" style="width:'+(x.pj/mx*100).toFixed(1)+'%;background:'+FAROL_COR[f]+'"></span>':'')+'<span class="rl" style="width:'+(x.a.fat/mx*100).toFixed(1)+'%;background:'+FAROL_COR[f]+'"></span>'+(atual?'<span class="rt" style="left:'+(x.m*rt/mx*100).toFixed(1)+'%"></span>':'')+'<span class="mt" style="left:'+(x.m/mx*100).toFixed(1)+'%"></span></div><div class="pc">'+pct(x.a.fat/x.m)+'<small>'+(atual?"proj. "+pct(x.pj/x.m):FAROL_TXT[f])+'</small></div></div>' }).join("")+'</div>'
+  return '<div class="bl" data-sup="'+x.s.id+'"><div class="nm">'+esc(x.s.nome)+'<small>'+PAT[PI[x.s.seg]].n+' · meta '+brlK(x.m)+'</small></div><div class="tr" title="Realizado '+brl(x.a.fat)+' · projeção '+brl(x.pj)+' · meta '+brl(x.m)+'">'+(atual?'<span class="pj" style="width:'+(x.pj/mx*100).toFixed(1)+'%;background:'+FAROL_COR[f]+'"></span>':'')+'<span class="rl" style="width:'+(x.a.fat/mx*100).toFixed(1)+'%;background:'+FAROL_COR[f]+'"></span>'+(atual?'<span class="rt" style="left:'+(x.m*rt/mx*100).toFixed(1)+'%"></span>':'')+'<span class="mt" style="left:'+(x.m/mx*100).toFixed(1)+'%"></span></div><div class="pc">'+pct(x.a.fat/x.m)+'<small>'+(atual?"proj. "+(x.pj<x.m?Math.min(99,Math.round(x.pj/x.m*100)):Math.round(x.pj/x.m*100))+"%":FAROL_TXT[f])+'</small></div></div>' }).join("")+'</div>'
  +'<div class="legend"><span><i style="background:'+COR.ok+'"></i>Vai bater</span><span><i style="background:'+COR.wn+'"></i>De 90% a 99%</span><span><i style="background:'+COR.bad+'"></i>Abaixo de 90%</span>'+(atual?'<span><i style="background:'+COR.ok+';opacity:.3"></i>Projeção até o fim</span><span><i class="dash" style="border-color:#7d7385"></i>Onde deveria estar hoje</span>':'')+'<span><i style="background:#1d1424;width:2px"></i>Meta</span></div>';
 }
 /* mapa de calor: vendido no dia contra a meta diária */
@@ -398,7 +398,7 @@ function vInicio(){
  const att = [];
  if(pend.length) att.push(["bad","patentes",pend.length+" revendedores mudaram de patente e seguem na carteira antiga, com "+brl(emJogo)+" já vendidos na patente nova."]);
  abaixo.slice(0,3).forEach(x=>att.push(["bad","sup-"+x.s.id,esc(x.s.nome)+" ("+PAT[PI[x.s.seg]].n+") deve fechar em "+pct(x.pj/x.m)+" da meta. Faltam "+brl(Math.max(0,x.m-x.a.fat))+"."]));
- L.filter(x=>farol(x.pj/x.m)==="wn").slice(0,2).forEach(x=>att.push(["wn","sup-"+x.s.id,esc(x.s.nome)+" está perto: projeção de "+pct(x.pj/x.m)+" da meta."]));
+ L.filter(x=>farol(x.pj/x.m)==="wn").slice(0,2).forEach(x=>att.push(["wn","sup-"+x.s.id,esc(x.s.nome)+" está perto, mas não bate no ritmo atual: faltariam "+brl(x.m-x.pj)+" no fim do ciclo."]));
  if(altos.length) att.push(["wn","carteiras",altos.length+" revendedores Platina e Diamante ainda não fizeram pedido neste ciclo."]);
  return head(cicloTxt(CIC), saudacao()+", gerente", titulo+". Vendas do VDI e do VD+ juntas, apuradas pela patente do revendedor no dia do pedido.", '<button class="btn" data-go="apuracao">'+svg("apuracao")+'Conferência</button><button class="btn pri" data-csv="sup">'+svg("baixar")+'Arquivo Power BI</button>')
  +'<div class="demo"><b>Dados de exemplo.</b> Nomes, metas e vendas são ilustrativos e serão trocados pelos dados reais quando o VDI e o VD+ forem conectados.</div>'
