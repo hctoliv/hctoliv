@@ -33,7 +33,7 @@
   }
   </script>
 </head>
-<body class="lp-quimicos">
+<body class="lp-quimicos" data-campanha="quimicos">
 
   <!-- HEADER -->
   <header class="topo">
@@ -80,27 +80,32 @@
           </div>
         </div>
 
-        <div class="lpq-tabela" aria-label="Linhas de reagentes">
-          <a class="lpq-elem" href="#produtos" data-ir-grupo="meios">
-            <span class="lpq-num" data-lpq-conta="meios">20</span>
-            <span class="lpq-simb">Mc</span>
-            <span class="lpq-nome">Meios de cultura</span>
-          </a>
-          <a class="lpq-elem" href="#produtos" data-ir-grupo="bases">
-            <span class="lpq-num" data-lpq-conta="bases">10</span>
-            <span class="lpq-simb">Pt</span>
-            <span class="lpq-nome">Peptonas, extratos e caldos</span>
-          </a>
-          <a class="lpq-elem" href="#produtos" data-ir-grupo="solucoes">
-            <span class="lpq-num" data-lpq-conta="solucoes">4</span>
-            <span class="lpq-simb">pH</span>
-            <span class="lpq-nome">Soluções de calibração</span>
-          </a>
-          <a class="lpq-elem lpq-elem-cta" href="#cotar">
-            <span class="lpq-num">50 mil+</span>
-            <span class="lpq-simb">Ct</span>
-            <span class="lpq-nome">Itens sob cotação</span>
-          </a>
+        <div class="tabela" aria-label="Linhas de reagentes">
+          <p class="tabela-legenda"><span>Tabela InoveLabor · reagentes</span><span>nº = itens</span></p>
+          <div class="tabela-grid lpq-tabela">
+            <a class="elemento elemento-grande" href="#produtos" data-ir-grupo="meios" style="--cor:var(--verde)">
+              <span class="elemento-num" data-lpq-conta="meios">20</span>
+              <span class="elemento-simbolo">Mc</span>
+              <span class="elemento-nome">Meios de cultura</span>
+              <img src="assets/produtos/agar-macconkey-frasco-500g-k25-1052.webp" alt="" width="200" height="200">
+            </a>
+            <a class="elemento" href="#produtos" data-ir-grupo="bases" style="--cor:var(--verde)">
+              <span class="elemento-num" data-lpq-conta="bases">10</span>
+              <span class="elemento-simbolo">Pt</span>
+              <span class="elemento-nome">Peptonas e caldos</span>
+              <img src="assets/produtos/peptona-bacteriologica-frasco-500g-k25-1616.webp" alt="" width="120" height="120">
+            </a>
+            <a class="elemento" href="#produtos" data-ir-grupo="solucoes" style="--cor:var(--verde)">
+              <span class="elemento-num" data-lpq-conta="solucoes">4</span>
+              <span class="elemento-simbolo">pH</span>
+              <span class="elemento-nome">Soluções de calibração</span>
+              <img src="assets/produtos/solucao-tampao-buffer-ph-7-00-500ml-dinamica.webp" alt="" width="120" height="120">
+            </a>
+            <a class="elemento elemento-cta lpq-cta" href="#cotar">
+              <strong>50 mil+</strong>
+              <span>itens sob cotação →</span>
+            </a>
+          </div>
         </div>
       </div>
 

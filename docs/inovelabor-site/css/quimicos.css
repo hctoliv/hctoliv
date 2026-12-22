@@ -1,0 +1,59 @@
+/* Landing de reagentes e meios de cultura (quimicos.html). Usa as variáveis e componentes do style.css. */
+
+/* Hero: tabela com 3 linhas + chamada de cotação */
+.lpq-tabela { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lpq-tabela .elemento { cursor: pointer; }
+.lpq-tabela .elemento-grande .elemento-nome { white-space: normal; }
+.lpq-tabela .elemento:not(.elemento-grande) .elemento-nome { white-space: normal; }
+.lpq-cta { grid-column: 1 / -1; aspect-ratio: auto; flex-direction: row; align-items: center; justify-content: space-between; padding: 16px 18px; color: var(--tinta); }
+.lpq-cta:hover { color: var(--tinta); }
+.lpq-cta::before { background: var(--ambar-2); }
+
+/* Aplicações */
+.lpq-aplicacoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.lpq-app { position: relative; display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 22px 22px 20px; background: #fff; border: 1px solid var(--linha); border-radius: var(--raio); cursor: pointer; transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .2s; }
+.lpq-app:hover { transform: translateY(-4px); box-shadow: var(--sombra); }
+.lpq-app.ativo { border-color: var(--verde); box-shadow: 0 0 0 2px var(--verde) inset; }
+.lpq-app h3 { font-size: 21px; margin-bottom: 8px; }
+.lpq-app p { color: var(--tinta-2); font-size: 15px; flex: 1; margin-bottom: 14px; }
+.lpq-app-num { font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--verde); margin-bottom: 10px; }
+
+/* Barra de filtros da grade */
+.lpq-barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+.lpq-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lpq-chip { padding: 9px 16px; border-radius: 999px; border: 1.5px solid var(--linha); background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.lpq-chip:hover { border-color: var(--tinta); }
+.lpq-chip.ativo { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.lpq-busca { position: relative; flex: 0 1 340px; }
+.lpq-busca svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: var(--tinta-2); stroke-width: 2; stroke-linecap: round; }
+.lpq-busca input { width: 100%; min-height: 44px; padding: 10px 14px 10px 42px; border: 1.5px solid var(--linha); border-radius: 999px; font: inherit; font-size: 15px; background: #fff; color: var(--tinta); }
+.lpq-busca input:focus { outline: none; border-color: var(--verde); }
+.lpq-filtro-ativo { margin: -6px 0 16px; color: var(--tinta-2); font-size: 15px; }
+.lpq-filtro-ativo button { margin-left: 8px; border: 0; background: none; color: var(--verde); font-weight: 600; cursor: pointer; }
+.lpq-filtro-ativo[hidden], .lpq-vazio[hidden] { display: none; }
+
+/* Card: linha de uso no lugar do preço */
+.lpq-uso { margin-top: auto; margin-bottom: 12px; color: var(--tinta-2); font-size: 13.5px; line-height: 1.4; }
+.lpq-vazio { display: grid; justify-items: center; gap: 12px; padding: 40px 20px; text-align: center; background: var(--papel); border-radius: var(--raio); }
+.lpq-vazio p { margin: 0; }
+.lpq-nota { margin: 22px 0 0; color: var(--tinta-2); font-size: 14px; }
+
+@media (max-width: 1120px) {
+  .lpq-aplicacoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .lpq-tabela { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lpq-tabela .elemento-grande { grid-column: 1 / -1; }
+  .lpq-aplicacoes { grid-template-columns: 1fr; }
+  .lpq-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; width: 100%; }
+  .lpq-chip { white-space: nowrap; }
+  .lpq-busca { flex-basis: 100%; }
+}
+
+/* Ações do card: "Ver preço" + "+" em cima, "Pedir orçamento" largo embaixo */
+.lp-quimicos .produto-acoes { grid-template-columns: minmax(0, 1fr) 36px; }
+.lp-quimicos .produto-acoes .btn-escuro { grid-column: 1; grid-row: 1; }
+.lp-quimicos .produto-acoes .btn-icone { grid-column: 2; grid-row: 1; }
+.lp-quimicos .produto-acoes .btn-linha:not(.btn-icone) { grid-column: 1 / -1; grid-row: 2; }
+.lp-quimicos .produto-acoes .btn-linha:not(.btn-icone):nth-child(1) { grid-column: 1; grid-row: 1; }
+@media (max-width: 560px) { .lp-quimicos .produto-acoes { grid-template-columns: minmax(0, 1fr) 36px; } }
