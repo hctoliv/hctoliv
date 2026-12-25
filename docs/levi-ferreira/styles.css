@@ -63,6 +63,22 @@ h1 em{color:var(--ver);-webkit-text-stroke-color:#fff;text-shadow:none;filter:dr
 .fita span:nth-child(even){color:#fff}
 @keyframes anda{to{transform:translateX(-50%)}}
 
+.rec{background:#fff;padding:var(--y) 0}
+.rec em{color:var(--ver)}
+.rec .cab{grid-template-columns:minmax(0,1fr)}
+.rec .som{top:auto;bottom:8px;right:8px;width:44px;height:44px}
+.rec__n{font:400 clamp(48px,15.2vw,210px)/.9 Pincel;color:var(--azul);white-space:nowrap;rotate:-3deg;transform-origin:0 100%;margin-bottom:6px}
+.rec .cab p:last-child{max-width:34em}
+.rec__g{display:grid;grid-template-columns:1fr 1fr;gap:26px 16px;padding:34px var(--mx) 0}
+.rec__i:first-child{grid-column:1/-1}
+.rec__v{position:relative;aspect-ratio:9/15;border:var(--b);border-radius:20px;overflow:hidden;box-shadow:5px 5px 0 var(--tinta);background:var(--tinta);cursor:pointer}
+.rec__i:first-child .rec__v{aspect-ratio:9/12.5}
+.rec__v video{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.rec__v b{position:absolute;left:8px;bottom:9px;background:var(--ama);border:var(--b);border-radius:14px;padding:4px 8px 5px;font:400 clamp(18px,5.2vw,24px)/1 Titan;rotate:-3deg}
+.rec__i:first-child b{font-size:46px;padding:9px 16px}
+.rec__v small{display:block;font:800 13px/1.2 Figtree}
+.rec__i p{font-weight:700;font-size:16px;line-height:1.3;margin-top:12px}
+.rec__i:first-child p{font-size:18px}
 .turma{background:var(--azul);color:#fff;padding:var(--y) 0}
 .turma em{color:var(--ama)}
 .trilho{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px max(var(--mx),calc(50vw - 150px)) 26px;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -217,6 +233,8 @@ h1 em{color:var(--ver);-webkit-text-stroke-color:#fff;text-shadow:none;filter:dr
  .preco{right:auto;left:-9%;top:auto;bottom:9%;width:min(18vw,240px)}
  .preco span{font-size:min(4vw,54px)}
  #caro{left:26%;bottom:34px}
+ .rec__g{grid-template-columns:1.65fr 1.25fr 1.1fr 1fr 1fr;gap:20px;align-items:start}.rec__i:first-child{grid-column:auto}
+ .rec__v,.rec__i:first-child .rec__v{aspect-ratio:9/16}.rec__v video{object-position:50%}
  .dic__g{grid-template-columns:repeat(3,1fr);width:66%;margin:0;padding-bottom:var(--y)}.pal{height:210px}.pal__v{font-size:18px}
  .dic__f{position:absolute;right:4vw;bottom:0;width:27vw}
  .grupo{grid-template-columns:1.15fr 1fr;align-items:center}

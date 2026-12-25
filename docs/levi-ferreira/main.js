@@ -40,9 +40,9 @@
 
   /* a turma */
   const turma = [
-    ['celular', 'O Perdido', 'Aquele amigo que sempre perde o celular', '2 milhões de views no Instagram', [['Memória', 3], ['Certeza de que foi roubado', 97]]],
-    ['estressa', 'O Pavio Curto', 'Aquela pessoa que se estressa fácil', '1,9 milhão de views no TikTok', [['Paciência', 2], ['Volume da voz', 100]]],
-    ['viagem', 'O Mala', 'A viagem com os amigos passou de 3 dias', '1,9 milhão de views no Instagram', [['Amizade no dia 1', 100], ['Amizade no dia 3', 5]]],
+    ['celular', 'O Perdido', 'Aquele amigo que sempre perde o celular', '2,5 milhões somando as redes', [['Memória', 3], ['Certeza de que foi roubado', 97]]],
+    ['estressa', 'O Pavio Curto', 'Aquela pessoa que se estressa fácil', '3,7 milhões somando as redes', [['Paciência', 2], ['Volume da voz', 100]]],
+    ['viagem', 'O Mala', 'A viagem com os amigos passou de 3 dias', '2,8 milhões somando as redes', [['Amizade no dia 1', 100], ['Amizade no dia 3', 5]]],
     ['palavras', 'O Professor', 'Aquela pessoa que sempre erra as palavras', '848,5 mil views no TikTok', [['Português', 6], ['Confiança', 100]]],
     ['coisas', 'O Fiscal', 'Aquele amigo que se estressa mais com suas coisas que você', '636,9 mil views no TikTok', [['Cuidado com o que é seu', 100], ['Cuidado com o que é dele', 4]]],
     ['vender', 'O Camelô', 'Aquele amigo que tenta vender tudo', '429,3 mil views no TikTok', [['Lábia', 100], ['Nota fiscal', 0]]]
@@ -89,6 +89,13 @@
     }
     if (e.target.closest('.amigo__v')) { if (c !== ativo) return vaiPara(cards.indexOf(c)); const v = $('video', c); mudo(v, !v.muted); toca(v); }
   });
+  /* mais vistos: toca só o que está na tela, um som por vez */
+  const recs = $$('.rec video');
+  recs.forEach(v => {
+    new IntersectionObserver(([e]) => { e.isIntersecting ? !calmo && toca(v) : (v.pause(), mudo(v, true)); }, { threshold: .4 }).observe(v);
+    v.parentNode.addEventListener('click', () => { const liga = v.muted; recs.forEach(o => o !== v && mudo(o, true)); mudo(v, !liga); toca(v); });
+  });
+
   const nv = $('.nuv video');
   new IntersectionObserver(([e]) => { e.isIntersecting ? !calmo && toca(nv) : (nv.pause(), mudo(nv, true)); }, { threshold: .3 }).observe(nv);
   $('.nuv__v').addEventListener('click', () => { mudo(nv, !nv.muted); toca(nv); });
