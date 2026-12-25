@@ -89,8 +89,16 @@
     }
     if (e.target.closest('.amigo__v')) { if (c !== ativo) return vaiPara(cards.indexOf(c)); const v = $('video', c); mudo(v, !v.muted); toca(v); }
   });
+  /* números grandes contam até o valor */
+  $$('.rec strong[data-n]').forEach(el => {
+    const alvo = parseFloat(el.dataset.n.replace(',', '.')), casas = el.dataset.n.includes(',') ? 1 : 0, p = el.dataset.p || '';
+    const poe = v => el.textContent = p + v.toFixed(casas).replace('.', ',');
+    if (calmo) return;
+    ver([el], () => { const t0 = performance.now(); const passo = t => { const x = Math.min(1, (t - t0) / 1100); poe(alvo * (1 - (1 - x) ** 3)); if (x < 1) requestAnimationFrame(passo); }; requestAnimationFrame(passo); }, { threshold: .5 });
+  });
+
   /* mais vistos: toca só o que está na tela, um som por vez */
-  const recs = $$('.rec video, .mar video');
+  const recs = $$('.rec video, .ovo video, .mar video');
   recs.forEach(v => {
     new IntersectionObserver(([e]) => { e.isIntersecting ? !calmo && toca(v) : (v.pause(), mudo(v, true)); }, { threshold: .4 }).observe(v);
     v.parentNode.addEventListener('click', () => { const liga = v.muted; recs.forEach(o => o !== v && mudo(o, true)); mudo(v, !liga); toca(v); });
@@ -138,7 +146,7 @@
   ver([dedos], () => filtra(chipsPub.find(b => b.classList.contains('on')) || chipsPub[0]));
 
   /* marcas */
-  const nomes = { adidas: 'adidas', byd: 'BYD Original', 'fiori-jeep': 'Fiori Jeep', neosaldina: 'Neosaldina', 'south-co': 'South & Co.', cazolla: 'Cazolla', cif: 'Cif', topway: 'Topway', outback: 'Outback', sprite: 'Sprite', santander: 'Santander', tim: 'TIM', paralela: 'Shopping Paralela', ibercup: 'IberCup', ftw: 'FTW Fitoway Labs', 'salvador-shopping': 'Salvador Shopping', abitah: 'Abitah', nuv: 'NUV', parvi: 'Grupo Parvi' };
+  const nomes = { adidas: 'adidas', ovomaltine: 'Ovomaltine', byd: 'BYD Original', 'fiori-jeep': 'Fiori Jeep', neosaldina: 'Neosaldina', 'south-co': 'South & Co.', cazolla: 'Cazolla', cif: 'Cif', topway: 'Topway', outback: 'Outback', sprite: 'Sprite', santander: 'Santander', tim: 'TIM', paralela: 'Shopping Paralela', ibercup: 'IberCup', ftw: 'FTW Fitoway Labs', 'salvador-shopping': 'Salvador Shopping', abitah: 'Abitah', nuv: 'NUV', parvi: 'Grupo Parvi' };
   const arena = $('#arena');
   const monta = () => {
     const W = arena.clientWidth, H = arena.clientHeight, D = Math.max(82, Math.min(168, W * .112));
