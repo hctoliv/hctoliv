@@ -227,7 +227,7 @@ h1 em{color:var(--ver);-webkit-text-stroke-color:#fff;text-shadow:none;filter:dr
  .pov{grid-template-columns:1.2fr .8fr}
  .fim{grid-template-columns:1.3fr .7fr;min-height:92svh;align-items:end}.fim__c{padding-bottom:var(--y);align-self:center}
  .fim__f img{width:min(27vw,40svh)}.fim__f .fala{font-size:22px}
- .rod{grid-template-columns:auto 1fr auto;align-items:center}
+ .rod{grid-template-columns:1fr auto;align-items:center}
  .espia{width:270px}
 }
 @media(max-width:380px){body{font-size:17px}h2{font-size:41px}.pal__v{font-size:15px}.papel td b{font-size:27px}.papel table{font-size:15px}.papel .ruim b{font-size:28px;padding:8px}.papel{padding-left:14px;padding-right:12px}}
