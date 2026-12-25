@@ -90,15 +90,12 @@
     if (e.target.closest('.amigo__v')) { if (c !== ativo) return vaiPara(cards.indexOf(c)); const v = $('video', c); mudo(v, !v.muted); toca(v); }
   });
   /* mais vistos: toca só o que está na tela, um som por vez */
-  const recs = $$('.rec video');
+  const recs = $$('.rec video, .mar video');
   recs.forEach(v => {
     new IntersectionObserver(([e]) => { e.isIntersecting ? !calmo && toca(v) : (v.pause(), mudo(v, true)); }, { threshold: .4 }).observe(v);
     v.parentNode.addEventListener('click', () => { const liga = v.muted; recs.forEach(o => o !== v && mudo(o, true)); mudo(v, !liga); toca(v); });
   });
 
-  const nv = $('.nuv video');
-  new IntersectionObserver(([e]) => { e.isIntersecting ? !calmo && toca(nv) : (nv.pause(), mudo(nv, true)); }, { threshold: .3 }).observe(nv);
-  $('.nuv__v').addEventListener('click', () => { mudo(nv, !nv.muted); toca(nv); });
 
   /* grupo */
   ver([$('.zap__msgs')], el => $$('.m', el).forEach((m, i) => setTimeout(() => m.classList.add('vi'), calmo ? 0 : 200 + i * 750)), { threshold: .15 });
