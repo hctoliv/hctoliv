@@ -135,7 +135,7 @@
   $('#denovo').addEventListener('click', () => { n = g = 0; ms.forEach(m => { m.className = ''; m.textContent = ''; }); $('#denovo').hidden = true; zonas.classList.remove('off'); pf.textContent = 'Revanche valendo o orgulho. Escolhe o canto.'; });
 
   /* humor do Bahia */
-  const hum = [['r-bahia', 'O Bahia é o mundooo!', 'Abraçando desconhecido', 'Sai no prazo'], ['r-interclasse', 'Se não for no sufoco, não é Bahia.', 'De braço cruzado', 'Sai no prazo, bufando'], ['r-perdeu', 'Eu não aguento mais me iludir!', 'Luto oficial de 3 dias', 'Sai no prazo, chorando']];
+  const hum = [['r-bahia', 'O Bahia é o mundooo!', 'Abraçando desconhecido', 'Sai no prazo'], ['r-empate', 'Se não for no sufoco, não é Bahia.', 'Segurando o escudo', 'Sai no prazo, bufando'], ['r-perdeu', 'Eu não aguento mais me iludir!', 'Luto oficial de 3 dias', 'Sai no prazo, chorando']];
   hum.slice(1).forEach(h => { new Image().src = `img/${h[0]}.webp`; });
   const hb = $$('#humor button');
   hb.forEach((b, i) => b.addEventListener('click', () => {
