@@ -1,6 +1,6 @@
 // Regras do fluxo automático: pedido da Tray -> painel -> aviso no WhatsApp;
 // movimento de estoque no painel -> Tray e VHSYS; pedido enviado -> status na Tray.
-const { docs, fila, agora } = require("./db");
+const { docs, fila, kv, agora } = require("./db");
 const tray = require("./tray");
 const vhsys = require("./vhsys");
 const zap = require("./whatsapp");
@@ -13,7 +13,7 @@ function faseDoStatus(st) {
   if (/ENTREGUE|FINALIZADO|CONCLU/.test(s)) return "entregue";
   if (/ENVIADO|TRANSPORTE|TR[AÂ]NSITO/.test(s)) return "transito";
   if (/FATURADO|NOTA/.test(s)) return "faturado";
-  if (/A ENVIAR|PAGO|APROVADO|SEPARA|PRONTO/.test(s)) return "separacao";
+  if (/A ENVIAR|AGUARDANDO ENVIO|\bPAGO\b|APROVADO|SEPARA|PRONTO/.test(s)) return "separacao";
   return "pagamento";
 }
 const cancelado = st => /CANCEL/i.test(String(st || ""));
@@ -21,7 +21,7 @@ const lista = (x, k) => (Array.isArray(x) ? x : x ? [x] : []).map(i => (k && i[k
 
 // quanto do produto já está prometido a outros pedidos ainda não conferidos
 function reservadoOutros(produtoId, excetoId) {
-  return docs.todos("pedidos").filter(p => p.id !== excetoId && !p.conferidoEm && !p.cancelado && p.fase !== "entregue")
+  return docs.todos("pedidos").filter(p => p.id !== excetoId && !p.conferidoEm && !p.cancelado && p.fase !== "transito" && p.fase !== "entregue")
     .reduce((a, p) => a + (p.itensLista || []).filter(i => i.produtoId === produtoId).reduce((b, i) => b + (Number(i.qtd) || 0), 0), 0);
 }
 
@@ -34,7 +34,16 @@ function acharProduto(item) {
     || null;
 }
 
-async function pedidoTray(idTray) {
+// a Tray manda datas sem fuso ("AAAA-MM-DD" ou "AAAA-MM-DD HH:MM:SS", horário de Brasília) e "0000-00-00" quando vazio
+function dataTray(d, h) {
+  const m = String(d || "").match(/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}:\d{2}))?/);
+  if (!m || m[1].startsWith("0000")) return null;
+  const x = new Date(`${m[1]}T${m[2] || h || "12:00:00"}-03:00`);
+  return isNaN(x) ? null : x.toISOString();
+}
+const NOVO_ATE_H = 24; // pedido mais velho que isso entra sem disparar "pedido novo" (ex.: histórico, ou edição de pedido antigo)
+
+async function pedidoTray(idTray, { silencioso = false, modificado = "" } = {}) {
   const j = await tray.pedidoCompleto(idTray);
   const o = j.Order || j;
   const cli = o.Customer || {};
@@ -76,18 +85,24 @@ async function pedidoTray(idTray) {
     itens: resumo.length > 140 ? resumo.slice(0, 137) + "…" : resumo,
     valor: Number(o.total) || 0, pagamento: o.payment_form || "",
     statusTray: o.status || "", fase: faseFinal,
-    criadoEm: antes?.criadoEm || (o.date ? new Date(`${o.date}T${o.hour || "00:00:00"}-03:00`).toISOString() : agora()),
+    criadoEm: antes?.criadoEm || dataTray(o.date, o.hour) || agora(),
+    trayModificado: modificado || o.modified || "",
     atualizadoEm: agora(),
   };
   if (semCadastro.length) dados.semCadastro = semCadastro;
-  if (fase !== "pagamento" && !antes?.dataPagamento) dados.dataPagamento = agora();
+  const pagoEm = dataTray(o.payment_date);
+  const recente = Date.now() - new Date(dados.criadoEm).getTime() < NOVO_ATE_H * 3600e3;
+  // sem a data na Tray: agora, se acompanhamos a mudança; a data do pedido, se ele já chegou pago no histórico
+  if (!antes?.dataPagamento && (pagoEm || fase !== "pagamento")) dados.dataPagamento = pagoEm || (antes || recente ? agora() : dados.criadoEm);
   // itens só entram enquanto o pedido não foi conferido no bip (a conferência é quem baixa o estoque)
   if (!antes?.conferidoEm) dados.itensLista = cancelado(o.status) ? [] : itensLista;
-  if (cancelado(o.status)) dados.cancelado = true;
+  dados.cancelado = cancelado(o.status); // volta a false se a loja reativar o pedido
+  if (dados.cancelado && !antes?.canceladoEm) dados.canceladoEm = antes || recente ? agora() : dataTray(modificado || o.modified) || dados.criadoEm;
+  if (!dados.cancelado && antes?.canceladoEm) dados.canceladoEm = null;
   if (o.sending_code && !antes?.rastreio) dados.rastreio = o.sending_code;
   docs.mesclar("pedidos", id, dados);
 
-  if (!antes && !cancelado(o.status) && zap.ligado()) {
+  if (!antes && !silencioso && recente && !dados.cancelado && zap.ligado()) {
     const painel = (process.env.PAINEL_URL || "").replace(/\/$/, "");
     // 1) equipe
     const txt = msg.pedidoNovo({ ...dados, link: painel ? `${painel}/#pedidos` : "" });
@@ -102,6 +117,39 @@ async function pedidoTray(idTray) {
     }
   }
 }
+
+// Busca automática: na primeira vez traz todo o histórico (sem avisar ninguém); depois confere os 100 pedidos
+// mais novos e só abre os que mudaram. Cobre webhook perdido, serviço fora do ar e mudança feita dentro da Tray.
+const espera = ms => new Promise(ok => setTimeout(ok, ms));
+let sincronizando = false;
+async function sincronizarTray({ pausa = 400 } = {}) { // 400 ms entre pedidos: fica abaixo de 180 chamadas por minuto
+  if (sincronizando || !tray.ligado()) return null;
+  sincronizando = true;
+  const sit = kv.ler("tray_sync") || {}; const primeira = !sit.importado;
+  let vistos = 0, gravados = 0, falhas = 0;
+  try {
+    const ids = new Set();
+    for (let pag = 1; pag <= (primeira ? 200 : 2); pag++) {
+      const itens = lista((await tray.listarPedidos(pag)).Orders, "Order").filter(o => o.id && !ids.has(String(o.id)));
+      if (!itens.length) break; // acabou (ou a página repetiu)
+      for (const o of itens) {
+        ids.add(String(o.id)); vistos++;
+        const tem = docs.um("pedidos", "tray-" + o.id);
+        if (tem && (!o.status || tem.statusTray === o.status) && (!o.modified || tem.trayModificado === o.modified)) continue;
+        const d = { id: o.id, silencioso: primeira, modificado: o.modified || "" };
+        try { await pedidoTray(o.id, d); gravados++; }
+        catch { falhas++; fila.pôr("tray_pedido", d, `tray-pedido-${o.id}-${o.modified || o.status || ""}`, 60); } // a fila tenta de novo
+        await espera(pausa);
+      }
+    }
+    kv.gravar("tray_sync", { importado: sit.importado || (vistos ? agora() : null), ultima: agora(), vistos, gravados, erro: null });
+  } catch (e) {
+    kv.gravar("tray_sync", { ...sit, erro: String(e.message || e).slice(0, 200) });
+    throw e;
+  } finally { sincronizando = false; }
+  return { vistos, gravados, falhas };
+}
+const situacaoTray = () => { const s = kv.ler("tray_sync") || {}; return { ligado: tray.ligado(), importado: s.importado || null, ultima: s.ultima || null, erro: s.erro ? "A última busca na Tray falhou" : null }; };
 
 // aviso de envio com rastreio, para o CLIENTE.
 // AVISO_CLIENTE=1 manda ao cliente; =teste manda o mesmo texto só para a equipe; outro valor: desligado.
@@ -136,7 +184,15 @@ function depoisDeGravar(col, doc, antes) {
 }
 
 const tarefas = {
-  async tray_evento(d) { if (/order/i.test(d.scope_name || "") && d.scope_id) await pedidoTray(d.scope_id); },
+  async tray_evento(d) {
+    if (!/^order$/i.test(d.scope_name || "") || !d.scope_id) return;
+    if (/delete/i.test(d.act || "")) { // pedido excluído na Tray: não dá mais para consultar
+      if (docs.um("pedidos", "tray-" + d.scope_id)) docs.mesclar("pedidos", "tray-" + d.scope_id, { cancelado: true, canceladoEm: agora() });
+      return;
+    }
+    await pedidoTray(d.scope_id);
+  },
+  async tray_pedido(d) { await pedidoTray(d.id, d); },
   async whatsapp(d) {
     await zap.enviar(d.numero, d.texto, d.instancia);
     if (d.marcar && docs.um("pedidos", d.marcar.pedidoId)) docs.mesclar("pedidos", d.marcar.pedidoId, { [d.marcar.campo]: agora() });
@@ -173,4 +229,4 @@ async function processarFila() {
   } finally { rodando = false; }
 }
 
-module.exports = { depoisDeGravar, processarFila, faseDoStatus, pedidoTray };
+module.exports = { depoisDeGravar, processarFila, faseDoStatus, pedidoTray, sincronizarTray, situacaoTray };
