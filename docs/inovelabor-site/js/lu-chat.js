@@ -1,206 +1,102 @@
-/* Mini chat da Lu (quimicos.html): três perguntas e o WhatsApp da InoveLabor abre com a mensagem pronta.
-   Usa window.PRODUTOS e window.LPQ.linkWhats (quimicos.js), que já inclui a campanha no texto. */
+/* Mini chat da Lu (quimicos.html), no formato do chat da Rosa França:
+   três toques e o WhatsApp da InoveLabor abre com o resumo pronto.
+   Os botões gerais de WhatsApp (data-whatsapp) abrem o chat; sem JavaScript, continuam indo direto. */
 (function () {
   "use strict";
-  var LU_FOTO = document.body.dataset.luFoto || "";
-  var PRODS = window.PRODUTOS || [];
-  var TIPOS = [
-    ["agar", "Ágar"], ["caldos", "Caldos"], ["peptonas", "Peptonas e extratos"],
-    ["calibracao", "Soluções de calibração"], ["indicadores", "Indicadores de pH"], ["kits", "Kits de reagentes"]
+  var FOTO = document.body.dataset.luFoto || "";
+  var PERG = [
+    { k: "tipo", txt: "O que você está procurando?", ops: ["Ágar", "Caldos", "Peptonas e extratos", "Soluções de calibração", "Indicadores de pH", "Kits de reagentes", "Outro produto"] },
+    { k: "local", txt: "Boa escolha! Para onde é a compra?", ops: ["Universidade ou escola", "Indústria", "Laboratório de análises", "Agronegócio", "Outro"] },
+    { k: "prazo", txt: "Perfeito. E para quando você precisa?", ops: ["O quanto antes", "Neste mês", "Só pesquisando por enquanto"] }
   ];
-  var LOCAIS = ["Universidade ou escola", "Indústria", "Laboratório de análises", "Agronegócio", "Outro"];
-  var calmo = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var ICONE = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.4-1.5-.9-.8-1.5-1.8-1.6-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.3 5.2 4.6.7.3 1.3.5 1.8.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2S21.8 6.6 21.8 12 17.4 21.8 12 21.8zM12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12S18.6 0 12 0z"/></svg>';
+  var AVATAR = FOTO ? '<img class="lu-avatar" src="' + FOTO + '" alt="" width="42" height="42">' : '<span class="lu-avatar" aria-hidden="true">Lu</span>';
 
-  function el(tag, cls, txt) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (txt != null) n.textContent = txt;
-    if (tag === "button") n.type = "button";
-    return n;
+  document.body.insertAdjacentHTML("beforeend",
+    '<button type="button" class="lu-lanc" id="lu-lanc">' + ICONE + "Fale com a Lu</button>" +
+    '<div class="lu-convite" id="lu-convite" hidden><button type="button" class="lu-convite-abrir">' + AVATAR + "<span>Oi! Quer uma cotação? Te ajudo em 3 toques 🙂</span></button>" +
+    '<button type="button" class="lu-convite-x" aria-label="Fechar convite">×</button></div>' +
+    '<div class="lu-fundo" id="lu-fundo" hidden></div>' +
+    '<section class="lu-chat" id="lu-chat" role="dialog" aria-label="Conversa com a Lu, assistente virtual da InoveLabor" hidden>' +
+      '<div class="lu-topo">' + AVATAR + "<div><b>Lu · InoveLabor</b><small>assistente virtual</small></div>" +
+      '<button type="button" class="lu-x" id="lu-x" aria-label="Fechar conversa">×</button></div>' +
+      '<div class="lu-msgs" id="lu-msgs" role="log" aria-live="polite"></div>' +
+      '<div class="lu-pe"><a class="lu-ir" id="lu-ir" target="_blank" rel="noopener" hidden>' + ICONE + "Continuar no WhatsApp</a>" +
+      '<a class="lu-pular" id="lu-pular" target="_blank" rel="noopener">Prefiro ir direto para o WhatsApp</a></div>' +
+    "</section>");
+
+  function $(id) { return document.getElementById(id); }
+  var chat = $("lu-chat"), msgs = $("lu-msgs"), fundo = $("lu-fundo"), ir = $("lu-ir"), pular = $("lu-pular"), lanc = $("lu-lanc"), convite = $("lu-convite");
+  var resp = {}, passo = 0, iniciado = false, veioDe = lanc;
+
+  function bolha(txt, quem) {
+    var d = document.createElement("p");
+    d.className = "lu-msg " + quem; d.textContent = txt;
+    msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+    return d;
   }
-  function avatar(cls) {
-    var a = el("span", "lu-avatar " + (cls || ""));
-    a.setAttribute("aria-hidden", "true");
-    if (LU_FOTO) { var i = el("img"); i.src = LU_FOTO; i.alt = ""; a.appendChild(i); } else a.textContent = "Lu";
-    return a;
-  }
-
-  // ---------- Estrutura ----------
-  var abrir = el("button", "lu-abrir");
-  abrir.setAttribute("aria-expanded", "false");
-  abrir.setAttribute("aria-controls", "lu-chat");
-  abrir.appendChild(avatar());
-  var rot = el("span", "lu-abrir-texto");
-  rot.appendChild(el("strong", "", "Fale com a Lu"));
-  rot.appendChild(el("span", "", "Cotação em 3 perguntas"));
-  abrir.appendChild(rot);
-
-  // Balão de convite: aparece uma vez por visita e some sozinho.
-  var convite = el("button", "lu-convite");
-  convite.hidden = true;
-  convite.appendChild(avatar("lu-avatar-mini"));
-  convite.appendChild(el("span", "", "Oi! Posso montar sua cotação?"));
-
-  var chat = el("section", "lu-chat");
-  chat.id = "lu-chat";
-  chat.hidden = true;
-  chat.setAttribute("role", "dialog");
-  chat.setAttribute("aria-label", "Conversa com a Lu, assistente virtual da InoveLabor");
-  var topo = el("div", "lu-topo");
-  topo.appendChild(avatar());
-  var quem = el("div", "lu-quem");
-  quem.appendChild(el("strong", "", "Lu"));
-  quem.appendChild(el("span", "", "Assistente virtual da InoveLabor"));
-  topo.appendChild(quem);
-  var refazer = el("button", "lu-topo-btn lu-refazer", "Recomeçar");
-  var fechar = el("button", "lu-topo-btn lu-fechar", "✕");
-  fechar.setAttribute("aria-label", "Fechar conversa");
-  topo.appendChild(refazer); topo.appendChild(fechar);
-  var barra = el("div", "lu-progresso");
-  barra.setAttribute("aria-hidden", "true");
-  barra.appendChild(el("span"));
-  var msgs = el("div", "lu-msgs");
-  msgs.setAttribute("role", "log");
-  msgs.setAttribute("aria-live", "polite");
-  var form = el("form", "lu-form");
-  var campo = el("input");
-  campo.type = "text"; campo.maxLength = 300; campo.autocomplete = "off"; campo.id = "lu-campo";
-  campo.setAttribute("aria-label", "Escreva sua resposta para a Lu");
-  var enviar = el("button", "lu-enviar", "Enviar");
-  enviar.type = "submit";
-  form.appendChild(campo); form.appendChild(enviar);
-  chat.appendChild(topo); chat.appendChild(barra); chat.appendChild(msgs); chat.appendChild(form);
-  document.body.appendChild(abrir); document.body.appendChild(convite); document.body.appendChild(chat);
-
-  // ---------- Conversa ----------
-  var passo, dados, rodada = 0, veioDe = abrir;
-
-  function rolar() { msgs.scrollTo({ top: msgs.scrollHeight, behavior: calmo.matches ? "auto" : "smooth" }); }
-  function progresso(n) { barra.firstChild.style.transform = "scaleX(" + n / 3 + ")"; }
-  function eu(t) { msgs.appendChild(el("p", "lu-msg lu-msg-eu", t)); rolar(); }
-  function limparOpcoes() { Array.prototype.forEach.call(msgs.querySelectorAll(".lu-opcoes"), function (o) { o.remove(); }); }
-  function lu(t, depois) {
-    var r = rodada, bolha = el("p", "lu-msg lu-digitando");
-    for (var i = 0; i < 3; i++) bolha.appendChild(el("i"));
-    chat.classList.add("lu-escrevendo");
-    msgs.appendChild(bolha); rolar();
+  function fala(txt, depois) {
+    var d = bolha("", "lu-dela lu-digitando");
+    d.innerHTML = "<i></i><i></i><i></i>";
     setTimeout(function () {
-      if (r !== rodada) return;
-      chat.classList.remove("lu-escrevendo");
-      bolha.className = "lu-msg lu-chegou"; bolha.textContent = t;
+      d.className = "lu-msg lu-dela"; d.textContent = txt;
       if (depois) depois();
-      rolar();
-    }, calmo.matches ? 0 : 750);
+      msgs.scrollTop = msgs.scrollHeight;
+    }, 650);
   }
-  function opcoes(lista, aoTocar) {
-    var g = el("div", "lu-opcoes");
-    lista.forEach(function (o, i) {
-      var b = el("button", "lu-op", o[1]);
-      b.style.setProperty("--n", Math.min(i, 9));
-      b.addEventListener("click", function () { aoTocar(o, b); });
-      g.appendChild(b);
-    });
-    msgs.appendChild(g);
-    return g;
+  function resumo() {
+    return window.LPQ.linkWhats("Olá! Falei com a Lu na página de químicos e quero uma cotação.\nProcuro: " + resp.tipo + "\nPara: " + resp.local + "\nPrazo: " + resp.prazo);
   }
-  function entrada(ativa, dica) { form.hidden = !ativa; campo.placeholder = dica || ""; campo.value = ""; }
-
-  function comecar() {
-    rodada++; msgs.textContent = ""; dados = { tipo: "", itens: "", local: "" }; passo = "tipo"; progresso(0);
-    entrada(true, "Ou escreva o que precisa…");
-    lu("Oi! Eu sou a Lu, da InoveLabor. O que você está procurando?", function () {
-      opcoes(TIPOS.concat([["", "Outro produto"]]), function (o) { responderTipo(o[0], o[1]); });
-    });
-  }
-  function responderTipo(id, nome) {
-    if (passo !== "tipo") return;
-    passo = "itens"; progresso(1); limparOpcoes(); eu(nome); dados.tipo = nome;
-    var lista = PRODS.filter(function (p) { return id && p.grupo === id; });
-    if (!lista.length) {
-      entrada(true, "Produto, marca e quantidade…");
-      lu("Me conta quais produtos, com marca e quantidade, se já souber.");
-      return;
-    }
-    entrada(true, "Ou escreva item e quantidade…");
-    lu("Quais destes você precisa? Pode marcar mais de um.", function () {
-      var marcados = [];
-      var seguir;
-      var g = opcoes(lista.map(function (p) { return [p.nomeCompleto, p.nome.replace(/ Frasco 500G$/i, "")]; }), function (o, b) {
-        var i = marcados.indexOf(o[0]);
-        if (i === -1) marcados.push(o[0]); else marcados.splice(i, 1);
-        b.setAttribute("aria-pressed", String(i === -1));
-        seguir.textContent = marcados.length ? "Continuar com " + marcados.length + (marcados.length === 1 ? " item" : " itens") : "Ainda não sei qual";
+  function pergunta() {
+    var P = PERG[passo];
+    fala(P.txt, function () {
+      var box = document.createElement("div");
+      box.className = "lu-ops";
+      P.ops.forEach(function (op) {
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = op;
+        b.addEventListener("click", function () {
+          box.remove(); bolha(op, "lu-minha"); resp[P.k] = op; passo++;
+          if (PERG[passo]) pergunta(); else fim();
+        });
+        box.appendChild(b);
       });
-      Array.prototype.forEach.call(g.children, function (b) { b.setAttribute("aria-pressed", "false"); });
-      g.classList.add("lu-opcoes-itens");
-      var pe = el("div", "lu-opcoes");
-      seguir = el("button", "lu-op lu-op-forte", "Ainda não sei qual");
-      seguir.addEventListener("click", function () {
-        responderItens(marcados.length ? marcados.map(function (m) { return "- " + m; }).join("\n") : "Ainda não sei qual, quero ajuda para escolher");
-      });
-      pe.appendChild(seguir); msgs.appendChild(pe);
+      msgs.appendChild(box);
     });
   }
-  function responderItens(t) {
-    if (passo !== "itens") return;
-    passo = "local"; progresso(2); limparOpcoes(); eu(t.replace(/^- /gm, "")); dados.itens = t;
-    entrada(true, "Ou escreva…");
-    lu("Anotado. Para onde é a compra?", function () {
-      opcoes(LOCAIS.map(function (l) { return [l, l]; }), function (o) { responderLocal(o[0]); });
-    });
-  }
-  function responderLocal(t) {
-    if (passo !== "local") return;
-    passo = "fim"; progresso(3); limparOpcoes(); eu(t); dados.local = t; entrada(false);
-    lu("Prontinho! Montei a mensagem. Toque abaixo para enviar no WhatsApp e um vendedor responde com preço e prazo.", function () {
-      var texto = "Olá, InoveLabor! Falei com a Lu na página de químicos e quero uma cotação.\n\n" +
-        (dados.tipo ? "Procuro: " + dados.tipo + "\n" : "") + "Itens:\n" + dados.itens + "\nPara: " + dados.local;
-      var g = el("div", "lu-opcoes lu-final");
-      var a = el("a", "btn btn-cta lu-whats", "Enviar no WhatsApp →");
-      a.href = window.LPQ.linkWhats(texto); a.target = "_blank"; a.rel = "noopener";
-      g.appendChild(a); msgs.appendChild(g);
-      a.focus({ preventScroll: true });
-    });
+  // Abre o WhatsApp ainda dentro do toque, senão o navegador bloqueia a janela.
+  function fim() {
+    ir.href = resumo(); ir.hidden = false; pular.hidden = true;
+    bolha("Prontinho! Abrindo o nosso WhatsApp com o seu resumo… Se não abrir, toque no botão abaixo.", "lu-dela");
+    ir.click();
+    ir.focus({ preventScroll: true });
   }
 
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var t = campo.value.trim();
-    if (!t) return;
-    if (passo === "tipo") { // quem já escreve o pedido pula a segunda pergunta
-      passo = "itens"; responderItens(t);
-    } else if (passo === "itens") responderItens(t);
-    else if (passo === "local") responderLocal(t);
-  });
-
-  // ---------- Abrir e fechar ----------
-  var saida, convidou = false;
-  function convidar(sim) { convite.hidden = !sim; if (sim) convidou = true; }
-  setTimeout(function () {
-    if (passo || convidou) return;
-    convidar(true);
-    setTimeout(function () { convidar(false); }, 9000);
-  }, 3500);
-  convite.addEventListener("click", function () { mostrar(window.innerWidth > 860 ? abrir : document.querySelector("[data-lu]")); });
-
-  function mostrar(origem) {
-    veioDe = origem || abrir;
-    clearTimeout(saida); chat.classList.remove("lu-saindo"); convidar(false);
-    chat.hidden = false; document.body.classList.add("lu-aberta");
-    abrir.setAttribute("aria-expanded", "true");
-    if (!passo) comecar();
-    fechar.focus({ preventScroll: true });
+  function abrir(origem) {
+    veioDe = origem;
+    convite.hidden = true; chat.hidden = false; fundo.hidden = false; lanc.classList.add("lu-off");
+    pular.href = window.LPQ.linkWhats("Olá, InoveLabor! Vim pela página de químicos e quero uma cotação.");
+    if (!iniciado) { iniciado = true; fala("Oi! Eu sou a Lu, da InoveLabor 👋 Em 3 toques eu anoto o seu pedido e te levo para o nosso WhatsApp, sem formulário.", pergunta); }
+    $("lu-x").focus({ preventScroll: true });
   }
-  function esconder() {
-    chat.classList.add("lu-saindo");
-    saida = setTimeout(function () { chat.hidden = true; chat.classList.remove("lu-saindo"); }, calmo.matches ? 0 : 200);
-    document.body.classList.remove("lu-aberta");
-    abrir.setAttribute("aria-expanded", "false");
+  function fechar() {
+    chat.hidden = true; fundo.hidden = true; lanc.classList.remove("lu-off");
     veioDe.focus({ preventScroll: true });
   }
-  abrir.addEventListener("click", function () { mostrar(abrir); });
-  fechar.addEventListener("click", esconder);
-  refazer.addEventListener("click", comecar);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.body.classList.contains("lu-aberta")) esconder(); });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-lu]"), function (b) { b.addEventListener("click", function () { mostrar(b); }); });
+
+  lanc.addEventListener("click", function () { abrir(lanc); });
+  $("lu-x").addEventListener("click", fechar);
+  fundo.addEventListener("click", fechar);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !chat.hidden) fechar(); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-lu], [data-whatsapp]"), function (b) {
+    b.addEventListener("click", function (e) { e.preventDefault(); abrir(b); });
+  });
+
+  // Convite discreto depois de 15 s, uma vez por visita.
+  function jaViu(marcar) {
+    try { if (marcar) sessionStorage.setItem("lu_convite", "1"); return sessionStorage.getItem("lu_convite") === "1"; } catch (e) { return false; }
+  }
+  setTimeout(function () { if (!iniciado && !jaViu()) { convite.hidden = false; jaViu(true); } }, 15000);
+  convite.querySelector(".lu-convite-abrir").addEventListener("click", function () { abrir(lanc); });
+  convite.querySelector(".lu-convite-x").addEventListener("click", function () { convite.hidden = true; });
 })();

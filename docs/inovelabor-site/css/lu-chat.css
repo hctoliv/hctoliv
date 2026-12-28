@@ -1,97 +1,53 @@
-/* Mini chat da Lu */
-.lu-avatar { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: var(--ambar); color: var(--tinta); font: 800 18px/1 var(--display); }
-.lu-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.lu-abrir { position: fixed; right: 24px; bottom: 24px; z-index: 80; display: flex; align-items: center; gap: 12px; padding: 8px 22px 8px 8px; border: 0; border-radius: 999px; background: var(--tinta); color: #fff; font: inherit; text-align: left; cursor: pointer; box-shadow: var(--sombra); transition: transform .3s var(--ease); }
-.lu-abrir:hover { transform: translateY(-3px); }
-.lu-abrir-texto { display: grid; line-height: 1.25; }
-.lu-abrir-texto strong { font-size: 15.5px; }
-.lu-abrir-texto span { font-size: 13px; color: #c9dcdc; }
-.lu-aberta .lu-abrir { visibility: hidden; }
+/* Mini chat da Lu: formato do chat da Rosa França (cara de WhatsApp), com a marca da InoveLabor */
+.lu-chat [hidden], .lu-chat[hidden], .lu-fundo[hidden], .lu-convite[hidden] { display: none; }
+.lu-avatar { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: var(--ambar); color: var(--tinta); font: 800 16px/1 var(--display); }
 
-.lu-chat { position: fixed; right: 24px; bottom: 24px; z-index: 90; display: flex; flex-direction: column; width: 390px; height: min(620px, calc(100dvh - 48px)); background: var(--papel); border: 1px solid var(--linha); border-radius: 20px; overflow: hidden; box-shadow: 0 30px 70px -20px rgba(10, 34, 51, .5); transform-origin: calc(100% - 40px) 100%; animation: lu-sobe .42s cubic-bezier(.2, 1.25, .4, 1); }
-.lu-chat[hidden], .lu-form[hidden] { display: none; }
-@keyframes lu-sobe { from { transform: translateY(30px) scale(.86); opacity: 0; } }
-.lu-topo { display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 14px; background: var(--tinta); color: #fff; }
-.lu-quem { flex: 1; display: grid; line-height: 1.25; min-width: 0; }
-.lu-quem strong { font-size: 17px; }
-.lu-quem span { font-size: 13px; color: #c9dcdc; }
-.lu-topo-btn { min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; background: none; color: #fff; font: 600 13px var(--texto); cursor: pointer; }
-.lu-topo-btn:hover { background: rgba(255, 255, 255, .12); }
-.lu-fechar { font-size: 17px; }
+.lu-lanc { position: fixed; right: 24px; bottom: 24px; z-index: 80; display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 22px 0 18px; border: 0; border-radius: 28px; background: #25d366; color: #06281a; font: 700 16px/1 var(--texto); cursor: pointer; box-shadow: 0 10px 30px -8px rgba(0, 0, 0, .45); }
+.lu-lanc:hover { background: #20c25c; }
+.lu-lanc.lu-off { display: none; }
+.lu-lanc svg, .lu-ir svg { fill: currentColor; flex: none; }
 
-.lu-msgs { flex: 1; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px 14px; }
-.lu-msg { margin: 0; max-width: 86%; padding: 10px 14px; border-radius: 4px 16px 16px 16px; background: #fff; border: 1px solid var(--linha); font-size: 15.5px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
-.lu-msg-eu { align-self: flex-end; border-radius: 16px 4px 16px 16px; background: #d6f6f0; border-color: #b9ebe2; }
-.lu-opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
-.lu-op { min-height: 44px; padding: 9px 15px; border: 1.5px solid var(--verde); border-radius: 22px; background: #fff; color: #0a5f67; font: 600 14.5px/1.25 var(--texto); text-align: left; cursor: pointer; }
-.lu-op:hover { background: #e9f8f5; }
-.lu-op[aria-pressed="true"], .lu-op-forte { background: var(--verde); color: #fff; }
-.lu-op[aria-pressed="true"]::before { content: "✓ "; }
-.lu-op-forte:hover { background: #0a5f67; }
-.lu-opcoes-itens { max-height: 236px; overflow-y: auto; padding: 2px; }
-.lu-final, .lu-whats { width: 100%; justify-content: center; }
+.lu-convite { position: fixed; right: 24px; bottom: 92px; z-index: 80; display: flex; align-items: flex-start; width: 300px; background: #fff; border-radius: 14px 14px 2px 14px; box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .45); animation: lu-in .3s ease-out; }
+.lu-convite-abrir { flex: 1; display: flex; align-items: center; gap: 11px; padding: 13px 0 13px 13px; border: 0; background: none; color: #1f1f1f; font: 500 15px/1.4 var(--texto); text-align: left; cursor: pointer; }
+.lu-convite-x { width: 40px; height: 40px; border: 0; background: none; color: #6b7680; font-size: 20px; cursor: pointer; }
 
-.lu-form { display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 1px solid var(--linha); }
-.lu-form input { flex: 1; min-width: 0; min-height: 46px; padding: 0 16px; border: 1.5px solid var(--linha); border-radius: 999px; background: #fff; color: var(--tinta); font: 16px var(--texto); }
-.lu-form input:focus { outline: none; border-color: var(--verde); }
-.lu-enviar { min-height: 46px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ambar); color: var(--tinta); font: 700 15px var(--texto); cursor: pointer; }
-.lu-chat button:focus-visible, .lu-abrir:focus-visible, .lu-whats:focus-visible { outline: 3px solid var(--agua); outline-offset: 2px; }
+.lu-fundo { position: fixed; inset: 0; z-index: 89; background: rgba(10, 34, 51, .5); }
+.lu-chat { position: fixed; inset: auto 0 0 0; z-index: 90; display: flex; flex-direction: column; max-height: 88vh; max-height: 88dvh; background: #ece5dd; color: #1f1f1f; border-radius: 16px 16px 0 0; overflow: hidden; box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, .55); font: 400 15.5px/1.45 var(--texto); animation: lu-in .28s ease-out; }
+@keyframes lu-in { from { transform: translateY(40px); opacity: 0; } }
 
-.barra-movel .lu-avatar { width: 30px; height: 30px; font-size: 12px; margin-right: 2px; }
-@media (max-width: 860px) {
-  .lu-abrir { display: none; } /* no celular a Lu fica na barra fixa */
-  .lu-chat { left: 0; right: 0; bottom: 0; width: auto; height: min(88dvh, 680px); border-radius: 20px 20px 0 0; border-width: 0; }
-}
+.lu-topo { display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 14px; background: var(--tinta); color: #fff; }
+.lu-topo b { display: block; font: 700 16px/1.25 var(--display); }
+.lu-topo small { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #c9dcdc; }
+.lu-topo small::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; }
+.lu-x { margin-left: auto; width: 44px; height: 44px; border: 0; background: none; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
 
-/* ---------- Animações ---------- */
-.lu-convite { position: fixed; right: 24px; bottom: 104px; z-index: 80; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 9px 18px 9px 9px; border: 1px solid var(--linha); border-radius: 20px 20px 4px 20px; background: #fff; color: var(--tinta); font: 600 15px var(--texto); text-align: left; cursor: pointer; box-shadow: var(--sombra); transform-origin: 100% 100%; animation: lu-pula .5s cubic-bezier(.2, 1.5, .4, 1); }
-.lu-convite[hidden] { display: none; }
-.lu-avatar-mini { width: 34px; height: 34px; font-size: 13px; animation: lu-acena 1.2s .5s ease-in-out 2; }
-
-/* Botão da Lu: entra e chama com um anel de tempos em tempos */
-.lu-abrir { animation: lu-entra .6s 1s cubic-bezier(.2, 1.3, .4, 1) backwards; }
-.lu-abrir::before { content: ""; position: absolute; left: 8px; top: 8px; width: 52px; height: 52px; border-radius: 50%; box-shadow: 0 0 0 3px var(--ambar); opacity: 0; pointer-events: none; animation: lu-anel 4s 2.5s ease-out infinite; }
-.lu-abrir:hover .lu-avatar { animation: lu-acena .7s ease-in-out; }
-
-/* Topo: a Lu balança enquanto digita e a barra mostra o avanço */
-.lu-escrevendo .lu-topo .lu-avatar { animation: lu-acena .8s ease-in-out infinite; }
-.lu-progresso { height: 4px; background: #17384b; }
-.lu-progresso span { display: block; height: 100%; background: var(--ambar); transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--ease); }
-
-/* Mensagens */
-.lu-msg { transform-origin: 0 100%; animation: lu-pula .38s cubic-bezier(.2, 1.35, .4, 1); }
-.lu-msg-eu { transform-origin: 100% 100%; }
-.lu-chegou { animation-name: lu-chega; }
-.lu-digitando { display: flex; gap: 5px; padding: 15px 16px; }
-.lu-digitando i { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); animation: lu-ponto 1s ease-in-out infinite; }
+.lu-msgs { flex: 1; min-height: 240px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 16px 12px 10px; }
+.lu-msg { max-width: 84%; margin: 0; padding: 8px 12px; border-radius: 10px; box-shadow: 0 1px 1px rgba(0, 0, 0, .1); animation: lu-in .2s ease-out; }
+.lu-dela { align-self: flex-start; background: #fff; border-top-left-radius: 2px; }
+.lu-minha { align-self: flex-end; background: #d9fdd3; border-top-right-radius: 2px; }
+.lu-digitando { display: flex; gap: 5px; padding: 14px; }
+.lu-digitando i { width: 7px; height: 7px; border-radius: 50%; background: #8a969c; animation: lu-ponto 1s ease-in-out infinite; }
 .lu-digitando i:nth-child(2) { animation-delay: .15s; }
 .lu-digitando i:nth-child(3) { animation-delay: .3s; }
+@keyframes lu-ponto { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-5px); opacity: 1; } }
 
-/* Opções entram uma a uma e reagem ao toque */
-.lu-op { animation: lu-pula .4s calc(var(--n, 0) * 55ms + 60ms) cubic-bezier(.2, 1.35, .4, 1) backwards; transition: background .2s, color .2s, scale .2s var(--ease); }
-.lu-op:active, .lu-enviar:active, .lu-convite:active { scale: .94; }
-.lu-op[aria-pressed="true"]::before { display: inline-block; white-space: pre; animation: lu-pula .35s cubic-bezier(.2, 1.8, .4, 1); }
+.lu-ops { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 2px 0 4px; animation: lu-in .25s ease-out; }
+.lu-ops button { min-height: 42px; padding: 9px 15px; border: 1px solid #128c7e; border-radius: 21px; background: #fff; color: #075e54; font: 600 15px/1.1 var(--texto); cursor: pointer; }
+.lu-ops button:active { background: #128c7e; color: #fff; }
+@media (hover: hover) { .lu-ops button:hover { background: #0b7a6e; color: #fff; } }
 
-/* Botão final do WhatsApp */
-.lu-whats { position: relative; overflow: hidden; animation: lu-pula .5s cubic-bezier(.2, 1.5, .4, 1), lu-pulsa 1.8s 1s ease-in-out 3; }
-.lu-whats::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .6) 50%, transparent 65%); transform: translateX(-100%); animation: lu-brilho 2.6s .7s ease-in-out 3; }
+.lu-pe { display: grid; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: #f0f0f0; }
+.lu-ir { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; margin-block: 4px; border-radius: 26px; background: #25d366; color: #06281a; font-weight: 700; font-size: 16.5px; text-decoration: none; }
+.lu-ir:hover { color: #06281a; background: #20c25c; }
+.lu-pular { display: grid; place-items: center; min-height: 44px; color: #4d5a62; font-size: 14px; text-decoration: underline; }
+.lu-chat :focus-visible, .lu-lanc:focus-visible, .lu-convite :focus-visible { outline: 3px solid var(--agua); outline-offset: 2px; }
 
-.lu-saindo { animation: lu-sai .2s ease-in forwards; pointer-events: none; }
-
-@keyframes lu-entra { from { transform: translateY(90px); opacity: 0; } }
-@keyframes lu-pula { from { transform: translateY(12px) scale(.8); opacity: 0; } }
-@keyframes lu-chega { from { transform: scale(.94); opacity: .3; } }
-@keyframes lu-sai { to { transform: translateY(24px) scale(.92); opacity: 0; } }
-@keyframes lu-ponto { 0%, 60%, 100% { transform: none; opacity: .4; } 30% { transform: translateY(-6px); opacity: 1; } }
-@keyframes lu-acena { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
-@keyframes lu-anel { 0% { transform: scale(1); opacity: .9; } 35%, 100% { transform: scale(1.5); opacity: 0; } }
-@keyframes lu-pulsa { 50% { transform: scale(1.03); } }
-@keyframes lu-brilho { 60%, 100% { transform: translateX(100%); } }
-
+@media (min-width: 861px) {
+  .lu-fundo { display: none; }
+  .lu-chat { inset: auto 24px 24px auto; width: 390px; max-height: min(640px, calc(100dvh - 48px)); border-radius: 14px; }
+}
 @media (max-width: 860px) {
-  .lu-chat { transform-origin: 25% 100%; }
-  .lu-convite { left: 16px; right: auto; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 20px 4px; transform-origin: 0 100%; }
+  .lu-lanc { display: none; } /* no celular, a barra fixa abre o chat */
+  .lu-convite { right: 16px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .lu-chat, .lu-chat *, .lu-chat *::before, .lu-chat *::after, .lu-abrir, .lu-abrir::before, .lu-abrir *, .lu-convite, .lu-convite * { animation: none !important; transition: none !important; }
-}
+@media (prefers-reduced-motion: reduce) { .lu-chat, .lu-chat *, .lu-convite { animation: none !important; } }
