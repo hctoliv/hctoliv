@@ -35,6 +35,12 @@
   rot.appendChild(el("span", "", "Cotação em 3 perguntas"));
   abrir.appendChild(rot);
 
+  // Balão de convite: aparece uma vez por visita e some sozinho.
+  var convite = el("button", "lu-convite");
+  convite.hidden = true;
+  convite.appendChild(avatar("lu-avatar-mini"));
+  convite.appendChild(el("span", "", "Oi! Posso montar sua cotação?"));
+
   var chat = el("section", "lu-chat");
   chat.id = "lu-chat";
   chat.hidden = true;
@@ -50,6 +56,9 @@
   var fechar = el("button", "lu-topo-btn lu-fechar", "✕");
   fechar.setAttribute("aria-label", "Fechar conversa");
   topo.appendChild(refazer); topo.appendChild(fechar);
+  var barra = el("div", "lu-progresso");
+  barra.setAttribute("aria-hidden", "true");
+  barra.appendChild(el("span"));
   var msgs = el("div", "lu-msgs");
   msgs.setAttribute("role", "log");
   msgs.setAttribute("aria-live", "polite");
@@ -60,29 +69,34 @@
   var enviar = el("button", "lu-enviar", "Enviar");
   enviar.type = "submit";
   form.appendChild(campo); form.appendChild(enviar);
-  chat.appendChild(topo); chat.appendChild(msgs); chat.appendChild(form);
-  document.body.appendChild(abrir); document.body.appendChild(chat);
+  chat.appendChild(topo); chat.appendChild(barra); chat.appendChild(msgs); chat.appendChild(form);
+  document.body.appendChild(abrir); document.body.appendChild(convite); document.body.appendChild(chat);
 
   // ---------- Conversa ----------
   var passo, dados, rodada = 0, veioDe = abrir;
 
-  function rolar() { msgs.scrollTop = msgs.scrollHeight; }
+  function rolar() { msgs.scrollTo({ top: msgs.scrollHeight, behavior: calmo.matches ? "auto" : "smooth" }); }
+  function progresso(n) { barra.firstChild.style.transform = "scaleX(" + n / 3 + ")"; }
   function eu(t) { msgs.appendChild(el("p", "lu-msg lu-msg-eu", t)); rolar(); }
   function limparOpcoes() { Array.prototype.forEach.call(msgs.querySelectorAll(".lu-opcoes"), function (o) { o.remove(); }); }
   function lu(t, depois) {
-    var r = rodada, bolha = el("p", "lu-msg lu-digitando", "…");
+    var r = rodada, bolha = el("p", "lu-msg lu-digitando");
+    for (var i = 0; i < 3; i++) bolha.appendChild(el("i"));
+    chat.classList.add("lu-escrevendo");
     msgs.appendChild(bolha); rolar();
     setTimeout(function () {
       if (r !== rodada) return;
-      bolha.className = "lu-msg"; bolha.textContent = t;
+      chat.classList.remove("lu-escrevendo");
+      bolha.className = "lu-msg lu-chegou"; bolha.textContent = t;
       if (depois) depois();
       rolar();
-    }, calmo.matches ? 0 : 450);
+    }, calmo.matches ? 0 : 750);
   }
   function opcoes(lista, aoTocar) {
     var g = el("div", "lu-opcoes");
-    lista.forEach(function (o) {
+    lista.forEach(function (o, i) {
       var b = el("button", "lu-op", o[1]);
+      b.style.setProperty("--n", Math.min(i, 9));
       b.addEventListener("click", function () { aoTocar(o, b); });
       g.appendChild(b);
     });
@@ -92,7 +106,7 @@
   function entrada(ativa, dica) { form.hidden = !ativa; campo.placeholder = dica || ""; campo.value = ""; }
 
   function comecar() {
-    rodada++; msgs.textContent = ""; dados = { tipo: "", itens: "", local: "" }; passo = "tipo";
+    rodada++; msgs.textContent = ""; dados = { tipo: "", itens: "", local: "" }; passo = "tipo"; progresso(0);
     entrada(true, "Ou escreva o que precisa…");
     lu("Oi! Eu sou a Lu, da InoveLabor. O que você está procurando?", function () {
       opcoes(TIPOS.concat([["", "Outro produto"]]), function (o) { responderTipo(o[0], o[1]); });
@@ -100,7 +114,7 @@
   }
   function responderTipo(id, nome) {
     if (passo !== "tipo") return;
-    passo = "itens"; limparOpcoes(); eu(nome); dados.tipo = nome;
+    passo = "itens"; progresso(1); limparOpcoes(); eu(nome); dados.tipo = nome;
     var lista = PRODS.filter(function (p) { return id && p.grupo === id; });
     if (!lista.length) {
       entrada(true, "Produto, marca e quantidade…");
@@ -129,7 +143,7 @@
   }
   function responderItens(t) {
     if (passo !== "itens") return;
-    passo = "local"; limparOpcoes(); eu(t.replace(/^- /gm, "")); dados.itens = t;
+    passo = "local"; progresso(2); limparOpcoes(); eu(t.replace(/^- /gm, "")); dados.itens = t;
     entrada(true, "Ou escreva…");
     lu("Anotado. Para onde é a compra?", function () {
       opcoes(LOCAIS.map(function (l) { return [l, l]; }), function (o) { responderLocal(o[0]); });
@@ -137,7 +151,7 @@
   }
   function responderLocal(t) {
     if (passo !== "local") return;
-    passo = "fim"; limparOpcoes(); eu(t); dados.local = t; entrada(false);
+    passo = "fim"; progresso(3); limparOpcoes(); eu(t); dados.local = t; entrada(false);
     lu("Prontinho! Montei a mensagem. Toque abaixo para enviar no WhatsApp e um vendedor responde com preço e prazo.", function () {
       var texto = "Olá, InoveLabor! Falei com a Lu na página de químicos e quero uma cotação.\n\n" +
         (dados.tipo ? "Procuro: " + dados.tipo + "\n" : "") + "Itens:\n" + dados.itens + "\nPara: " + dados.local;
@@ -160,21 +174,33 @@
   });
 
   // ---------- Abrir e fechar ----------
+  var saida, convidou = false;
+  function convidar(sim) { convite.hidden = !sim; if (sim) convidou = true; }
+  setTimeout(function () {
+    if (passo || convidou) return;
+    convidar(true);
+    setTimeout(function () { convidar(false); }, 9000);
+  }, 3500);
+  convite.addEventListener("click", function () { mostrar(window.innerWidth > 860 ? abrir : document.querySelector("[data-lu]")); });
+
   function mostrar(origem) {
     veioDe = origem || abrir;
+    clearTimeout(saida); chat.classList.remove("lu-saindo"); convidar(false);
     chat.hidden = false; document.body.classList.add("lu-aberta");
     abrir.setAttribute("aria-expanded", "true");
     if (!passo) comecar();
     fechar.focus({ preventScroll: true });
   }
   function esconder() {
-    chat.hidden = true; document.body.classList.remove("lu-aberta");
+    chat.classList.add("lu-saindo");
+    saida = setTimeout(function () { chat.hidden = true; chat.classList.remove("lu-saindo"); }, calmo.matches ? 0 : 200);
+    document.body.classList.remove("lu-aberta");
     abrir.setAttribute("aria-expanded", "false");
     veioDe.focus({ preventScroll: true });
   }
   abrir.addEventListener("click", function () { mostrar(abrir); });
   fechar.addEventListener("click", esconder);
   refazer.addEventListener("click", comecar);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !chat.hidden) esconder(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.body.classList.contains("lu-aberta")) esconder(); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-lu]"), function (b) { b.addEventListener("click", function () { mostrar(b); }); });
 })();
