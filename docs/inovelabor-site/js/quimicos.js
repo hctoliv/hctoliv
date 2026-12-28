@@ -42,14 +42,14 @@
   // ---------- Contagens ----------
   function conta(f) { return PRODS.filter(f).length; }
   $$("[data-lpq-total]").forEach(function (el) { el.textContent = PRODS.length; });
-  $$("[data-lpq-conta]").forEach(function (el) { var g = el.dataset.lpqConta; el.textContent = conta(function (p) { return p.grupo === g; }); });
+  $$("[data-lpq-conta]").forEach(function (el) { var g = el.dataset.lpqConta; el.textContent = conta(function (p) { return g === "todos" || p.grupo === g; }); });
   $$("[data-lpq-uso]").forEach(function (el) {
     var u = el.dataset.lpqUso, n = conta(function (p) { return p.usos.indexOf(u) !== -1; });
     el.textContent = n + (n === 1 ? " item" : " itens");
   });
 
   // ---------- Grade ----------
-  var GRUPOS = { meios: "Meio de cultura", bases: "Peptonas, extratos e caldos", solucoes: "Solução de calibração" };
+  var GRUPOS = { agar: "Ágar", caldos: "Caldos e meios líquidos", peptonas: "Peptonas, extratos e bases", calibracao: "Solução de calibração", indicadores: "Indicador de pH", kits: "Kit de reagentes" };
   var USOS = { alimentos: "Alimentos e bebidas", agua: "Água e efluentes", clinica: "Clínica e farmacêutica", pesquisa: "Pesquisa e biotecnologia", qualidade: "Controle de qualidade", ensino: "Ensino" };
 
   function card(p) {
@@ -77,13 +77,16 @@
     var lista = PRODS.filter(function (p) {
       if (estado.grupo !== "todos" && p.grupo !== estado.grupo) return false;
       if (estado.uso && p.usos.indexOf(estado.uso) === -1) return false;
-      var alvo = normalizar(p.nomeCompleto + " " + p.uso + " " + p.marca);
+      var alvo = normalizar(p.nomeCompleto + " " + p.uso + " " + p.marca + " " + GRUPOS[p.grupo]);
       return termos.every(function (t) { return alvo.indexOf(t) !== -1; });
     });
     grade.innerHTML = lista.map(card).join("");
     vazio.hidden = lista.length > 0;
     if (!lista.length) $("#lpq-vazio-whats").href = linkWhats("Olá, InoveLabor! Procurei " + (busca.value ? '"' + busca.value + '"' : "um reagente") + " na página de reagentes e não encontrei. Vocês cotam?");
     $$(".lpq-chip").forEach(function (b) { b.classList.toggle("ativo", b.dataset.grupo === estado.grupo); });
+    // No celular os filtros rolam de lado: traz o ativo para dentro da tela.
+    var fila = $(".lpq-chips"), chip = $(".lpq-chip.ativo");
+    if (fila && chip) fila.scrollLeft = chip.offsetLeft - fila.offsetLeft - 16;
     $$(".lpq-app").forEach(function (b) { b.classList.toggle("ativo", b.dataset.filtroUso === estado.uso); });
     if (estado.uso) {
       aviso.hidden = false;
@@ -109,4 +112,7 @@
   busca.addEventListener("input", function () { clearTimeout(t); t = setTimeout(render, 120); });
 
   render();
+
+  // No iPhone a pinça ignora o viewport; no resto, o touch-action do CSS já impede o zoom.
+  ["gesturestart", "gesturechange"].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }); });
 })();

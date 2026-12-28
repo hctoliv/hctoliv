@@ -23,6 +23,7 @@
 .lpq-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .lpq-chip { padding: 9px 16px; border-radius: 999px; border: 1.5px solid var(--linha); background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
 .lpq-chip:hover { border-color: var(--tinta); }
+.lpq-chip span { margin-left: 3px; font: 500 12px var(--mono); opacity: .7; }
 .lpq-chip.ativo { background: var(--tinta); border-color: var(--tinta); color: #fff; }
 .lpq-busca { position: relative; flex: 0 1 340px; }
 .lpq-busca svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: var(--tinta-2); stroke-width: 2; stroke-linecap: round; }
@@ -44,6 +45,8 @@
 @media (max-width: 560px) {
   .lpq-tabela { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lpq-tabela .elemento-grande { grid-column: 1 / -1; }
+  .lpq-cta { grid-column: auto; flex-direction: column; align-items: flex-start; justify-content: center; }
+  .lpq-busca input { font-size: 16px; }
   .lpq-aplicacoes { grid-template-columns: 1fr; }
   .lpq-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; width: 100%; }
   .lpq-chip { white-space: nowrap; }
@@ -57,3 +60,9 @@
 .lp-quimicos .produto-acoes .btn-linha:not(.btn-icone) { grid-column: 1 / -1; grid-row: 2; }
 .lp-quimicos .produto-acoes .btn-linha:not(.btn-icone):nth-child(1) { grid-column: 1; grid-row: 1; }
 @media (max-width: 560px) { .lp-quimicos .produto-acoes { grid-template-columns: minmax(0, 1fr) 36px; } }
+
+/* Sem zoom no celular (toque duplo e pinça); a rolagem continua normal */
+.lp-quimicos, .lp-quimicos * { touch-action: pan-x pan-y; }
+
+/* O topo é fixo: o título da seção não pode parar embaixo dele */
+.lp-quimicos section[id] { scroll-margin-top: 90px; }
