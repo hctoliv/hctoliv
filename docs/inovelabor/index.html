@@ -1746,19 +1746,48 @@ function vClientes(){
    +'</section>';
 }
 
+/* tabela de preços B2B: colada da planilha (SKU, nome opcional, preço) */
+function lerPreco(t){ // "R$ 1.234,56", "1234.56" e "1.234" (milhar) viram número
+  let v=String(t||"").replace(/R\$|\s/g,"");if(!/^\d[\d.,]*$/.test(v))return 0;
+  if(v.includes(","))v=v.lastIndexOf(",")>v.lastIndexOf(".")?v.replace(/\./g,"").replace(",","."):v.replace(/,/g,"");
+  else if(/^[1-9]\d{0,2}(\.\d{3})+$/.test(v))v=v.replace(/\./g,"");
+  return N(v)}
+function lerTabelaB2B(txt){
+  const ok=new Map(),erros=[];
+  String(txt||"").split(/\r?\n/).forEach((l,i)=>{if(!l.trim())return;
+    const sep=l.includes("\t")?"\t":l.includes(";")?";":",",c=l.split(sep).map(x=>x.trim().replace(/^"(.*)"$/,"$1"));while(c.length>1&&!c[c.length-1])c.pop();
+    const cod=c[0],preco=c.length>1?lerPreco(c[c.length-1]):0;
+    if(!i&&!preco&&/pre[cç]o|valor|^sku|^c[oó]d|^ref/i.test(l))return; // cabeçalho
+    if(!cod||!preco){erros.push([cod||"linha "+(i+1),"sem preço válido"]);return}
+    const k=chaveNome(cod),ja=ok.get(k);
+    if(ja&&ja.preco!==preco){ja.dup=true;return}
+    if(!ja)ok.set(k,{cod,preco,nome:c.length>2?c[1]:""})});
+  const itens=[];ok.forEach(x=>x.dup?erros.push([x.cod,"aparece com dois preços"]):itens.push(x));
+  return {itens,erros}}
+function importarB2B(){openForm("Importar tabela de preços B2B",[{k:"txt",l:"Cole aqui as linhas da planilha: SKU, nome (opcional) e preço na última coluna",area:1},{k:"criar",l:"Itens que ainda não estão no painel",opts:[["","Só avisar"],["1","Cadastrar, se a linha tiver o nome"]]}],{},async d=>{
+  if(!needDb())throw new Error("entre com sua conta.");
+  const {itens,erros}=lerTabelaB2B(d.txt);if(!itens.length)throw new Error("não achei nenhuma linha com SKU e preço.");
+  let mudou=0,igual=0,novos=0;const col=S.db.collection("produtos"),prods=S.produtos.slice();
+  for(const t of itens){const k=chaveNome(t.cod),x=prods.find(p=>chaveNome(p.sku)===k)||prods.find(p=>p.codigoBarras&&chaveNome(p.codigoBarras)===k);
+    if(x){if(N(x.precoB2B)===t.preco)igual++;else{await col.doc(x.id).update({precoB2B:t.preco});mudou++}}
+    else if(d.criar&&t.nome){await col.add({nome:t.nome,sku:t.cod,precoB2B:t.preco,estoque:0,minimo:0,criadoEm:now()});novos++}
+    else erros.push([t.cod,"não está no cadastro"])}
+  S.b2bRes={mudou,igual,novos,erros};toast("Tabela B2B importada");render()})}
+const b2bResumo=()=>{const r=S.b2bRes;if(!r)return "";const e=r.erros;
+  return '<div class="banner" data-b2b><b>Tabela B2B importada.</b><span>'+esc(r.mudou+" com preço novo, "+r.igual+" sem mudança"+(r.novos?", "+r.novos+" cadastrados":"")+(e.length?". "+e.length+" ficaram de fora: "+e.slice(0,20).map(x=>x[0]+" ("+x[1]+")").join("; ")+(e.length>20?" e mais "+(e.length-20):"")+".":"."))+'</span></div>'};
 function vCatalogo(){
-  const SC={ok:"var(--good)",comprar:"var(--mid)",zerado:"var(--bad)",semcod:"#8A9BA5"};
+  const SC={ok:"var(--good)",comprar:"var(--mid)",zerado:"var(--bad)",semcod:"#8A9BA5",semb2b:"var(--bronze)"};
   const sit=x=>N(x.estoque)<=0?"zerado":N(x.estoque)<N(x.minimo)?"comprar":"ok";
   const all=S.produtos.slice().sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
-  const st=S.prodSt||"todos",cnt=k=>all.filter(x=>k==="todos"||(k==="semcod"?!x.codigoBarras:sit(x)===k)).length;
-  const ps=all.filter(x=>st==="todos"||(st==="semcod"?!x.codigoBarras:sit(x)===st));
-  return head("Cadastros","Produtos","Cadastro de cada item: código de barras, SKU, preço e onde fica. A entrada por bip fica em Estoque.",'<button class="btn pri" data-act="novoProduto">Novo produto</button>')
-   +stateMsg()+exemploBanner()
+  const st=S.prodSt||"todos",cnt=k=>all.filter(x=>k==="todos"||(k==="semb2b"?semB2B(x):k==="semcod"?!x.codigoBarras:sit(x)===k)).length;
+  const ps=all.filter(x=>st==="todos"||(st==="semb2b"?semB2B(x):st==="semcod"?!x.codigoBarras:sit(x)===st));
+  return head("Cadastros","Produtos","Cadastro de cada item: código de barras, SKU, preço e onde fica. A entrada por bip fica em Estoque.",'<button class="btn" data-act="importarB2B">Importar tabela B2B</button><button class="btn pri" data-act="novoProduto">Novo produto</button>')
+   +stateMsg()+exemploBanner()+b2bResumo()
    +'<div class="kpis">'+kpi("Produtos",int(all.length),"cadastrados")+kpi("Sem código de barras",int(cnt("semcod")),"não dá para bipar")+kpi("Sem preço",int(all.filter(x=>!N(x.preco)).length),"completar o cadastro")+kpi("Valor em estoque",brl(all.reduce((a,x)=>a+Math.max(0,N(x.estoque))*N(x.preco),0)),"pelo preço de venda","accent")+'</div>'
    +'<section class="panel"><div class="ltb">'+filtroBox("Pesquise por nome, SKU ou código")+'</div>'
-   +stabs([["todos","Todos"],["ok","Em estoque"],["comprar","Comprar"],["zerado","Sem estoque"],["semcod","Sem código"]],st,"prodSt",cnt,k=>SC[k])
-   +(ps.length?'<div class="tablewrap"><table><thead><tr><th>Produto</th><th>SKU</th><th>Código de barras</th><th>Marca</th><th>NCM</th><th>Situação</th><th class="r">Preço</th><th class="r">Saldo</th><th></th></tr></thead><tbody>'
-     +ps.map(x=>{const s=sit(x);return '<tr data-busca="'+esc(chaveNome([x.nome,x.sku,x.codigoBarras,x.marca].join(" ")))+'"><td><b>'+esc(x.nome)+'</b>'+(x.local?'<div class="faint">'+esc(x.local)+'</div>':"")+'</td><td class="num" style="white-space:nowrap">'+esc(x.sku||"—")+'</td><td class="num">'+(x.codigoBarras?esc(x.codigoBarras):'<span class="sdot" style="--sc:'+SC.semcod+'">Falta</span>')+'</td><td>'+esc(x.marca||"—")+'</td><td class="num">'+esc(x.ncm||"—")+'</td><td><span class="sdot" style="--sc:'+SC[s]+'">'+({ok:"Em estoque",comprar:"Comprar",zerado:"Sem estoque"}[s])+'</span></td><td class="r">'+(N(x.preco)?brl2(x.preco):"—")+'</td><td class="r">'+int(x.estoque)+'</td><td class="r"><button class="btn sm" data-act="editarProduto" data-id="'+esc(x.id)+'">Editar</button></td></tr>'}).join("")+'</tbody></table></div>'
+   +stabs([["todos","Todos"],["ok","Em estoque"],["comprar","Comprar"],["zerado","Sem estoque"],["semcod","Sem código"],["semb2b","Sem preço B2B"]],st,"prodSt",cnt,k=>SC[k])
+   +(ps.length?'<div class="tablewrap"><table><thead><tr><th>Produto</th><th>SKU</th><th>Código de barras</th><th>Marca</th><th>NCM</th><th>Situação</th><th class="r">Preço</th><th class="r">Preço B2B</th><th class="r">Saldo</th><th></th></tr></thead><tbody>'
+     +ps.map(x=>{const s=sit(x);return '<tr data-busca="'+esc(chaveNome([x.nome,x.sku,x.codigoBarras,x.marca].join(" ")))+'"><td><b>'+esc(x.nome)+'</b>'+(x.local?'<div class="faint">'+esc(x.local)+'</div>':"")+'</td><td class="num" style="white-space:nowrap">'+esc(x.sku||"—")+'</td><td class="num">'+(x.codigoBarras?esc(x.codigoBarras):'<span class="sdot" style="--sc:'+SC.semcod+'">Falta</span>')+'</td><td>'+esc(x.marca||"—")+'</td><td class="num">'+esc(x.ncm||"—")+'</td><td><span class="sdot" style="--sc:'+SC[s]+'">'+({ok:"Em estoque",comprar:"Comprar",zerado:"Sem estoque"}[s])+'</span></td><td class="r">'+(N(x.preco)?brl2(x.preco):"—")+'</td><td class="r">'+(semB2B(x)?"—":brl2(x.precoB2B))+'</td><td class="r">'+int(x.estoque)+'</td><td class="r"><button class="btn sm" data-act="editarProduto" data-id="'+esc(x.id)+'">Editar</button></td></tr>'}).join("")+'</tbody></table></div>'
      :'<div class="empty">Nenhum produto nesta situação.</div>')+'</section>';
 }
 
@@ -2264,6 +2293,7 @@ main.addEventListener("click",e=>{
     S.db.collection("pedidos").doc(id).update({conf:cf,confHist:h}).then(()=>avisoBip("mid","Desfeito: "+((prodDe(k)||{}).nome||"item")+" saiu da conferência.")).catch(()=>toast("Não deu para salvar."));return}
   if(a==="concluirConf"){const p=S.pedidos.find(x=>x.id===id);if(!p||!needDb())return;b.disabled=true;concluirConf(p).catch(e=>{toast(e&&e.message||"Não deu para salvar.");b.disabled=false});return}
   if(a==="novoProduto"){novoProduto("");return}
+  if(a==="importarB2B"){importarB2B();return}
   if(a==="editarProduto"){const x=S.produtos.find(y=>y.id===id);if(!x)return;openForm("Editar produto",prodFields,x,d=>upd("produtos",id,Object.assign(d,{atualizadoEm:now()})));return}
   if(a==="paraReposicao"){const n=S.negocios.find(x=>x.id===id);if(!n)return;add("negocios",{funil:"reposicao",etapa:"repor",cliente:n.cliente,segmento:n.segmento||"",origem:"Cliente antigo",itens:n.itens||"",valor:N(n.valor),telefone:n.telefone||"",ultimaCompra:n.fechadoEm,criadoEm:now(),atualizadoEm:now()}).then(()=>{S.funil="reposicao";toast("Foi para o pipeline de reposição")});return}
   if(a==="rdSync"){b.disabled=true;b.textContent="Atualizando…";fetch("/api/rd/sincronizar",{method:"POST",headers:{"content-type":"application/json"},body:"{}"}).then(r=>r.json().then(j=>{toast(r.ok?"RD Station atualizado":(j.erro||"Não deu para falar com o RD"));return S.db&&S.db._refresh&&S.db._refresh()})).catch(()=>toast("Não deu para falar com o RD")).finally(()=>render());return}
