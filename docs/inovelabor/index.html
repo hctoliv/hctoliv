@@ -583,6 +583,7 @@ dialog label input,dialog label select,dialog label textarea,.lf input{border-ra
 .chips-filter button:hover{color:var(--ink)}
 .chips-filter button.on{background:transparent;color:var(--ink);border-bottom-color:var(--bronze);box-shadow:none;font-weight:600}
 /* barra de busca da lista */
+.fu-acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .ltb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .filtro{border-radius:999px;padding:9px 16px 9px 38px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371817F' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 14px 50%/16px;width:min(380px,100%);font-size:.875rem}
 /* abas de situação com bolinha e contador */
@@ -885,6 +886,7 @@ const IC={
  clientes:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5"/>',
  catalogo:'<path d="M4 7l8-4 8 4-8 4z"/><path d="M4 7v10l8 4 8-4V7M12 11v10"/>',
  notas:'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>',
+ followup:'<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/><path d="M12 8v4l3 2"/>',
  propostas:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/>',
  envio:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><path d="M6 11h5"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
  compras:'<path d="M4 5h2l2 10h10l2-7H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
@@ -896,7 +898,7 @@ const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const GRUPOS=[
  ["Principal",[["inicio","Visão geral"]]],
  ["Cadastros",[["clientes","Clientes"],["catalogo","Produtos"]]],
- ["Vendas",[["leads","Leads do WhatsApp"],["vendas","Orçamentos"],["propostas","Propostas B2B"],["pedidos","Pedidos de venda"],["notas","Notas fiscais"]]],
+ ["Vendas",[["leads","Leads do WhatsApp"],["vendas","Orçamentos"],["propostas","Propostas B2B"],["followup","Follow-up"],["pedidos","Pedidos de venda"],["notas","Notas fiscais"]]],
  ["Suprimentos",[["estoque","Estoque"],["compras","Compras"]]],
  ["Expedição",[["conferencia","Separação e conferência"],["envio","Cotação de frete"]]],
  ["Marketing",[["calendario","Calendário de conteúdo"],["influenciadores","Influenciadores"],["marketing","Anúncios"],["instagram","Instagram"],["emails","E-mail marketing"]]],
@@ -921,7 +923,7 @@ const PAGAS=["Meta Ads","Google Ads"];
 const LEAD_STATUS=["Novo","Em conversa","Lista recebida","Virou cotação","Sem interesse"];
 const SEGMENTOS=["Escola","Universidade / pesquisa","Indústria / controle de qualidade","Microbiologia / análises","Saúde (hospital, clínica)","Estudante / pessoa física","Revenda"];
 const CATALOGO=[["Vidrarias",142],["Equipamentos",118],["Plásticos",62],["Inox e ferragens",58],["Kits didáticos",53],["Consumíveis",49],["Reagentes e meios de cultura",34],["Modelos anatômicos",9],["Porcelanas",9],["Termômetros",8]];
-const S={propostas:[],propSel:null,propSt:"aprovar",propBusca:"",pedFicha:null,freteSel:null,freteOps:null,freteMsg:"",freteVol:null,compras:[],ocSel:null,ocSt:"abertas",sugSel:new Set(),estModo:"entrada",estSt:"todos",ultimoProd:null,contagem:(()=>{try{return JSON.parse(localStorage.getItem("inove_contagem")||"{}")||{}}catch(_){return {}}})(),pedSt:"abertos",pedSel:new Set(),cliSt:"todos",cliSelSet:new Set(),prodSt:"todos",nfSt:"todos",clientes:[],cliSel:null,conteudos:[],influenciadores:[],parcerias:[],calModo:"mes",calMes:null,infModo:"funil",ctSt:"todos",ctSel:new Set(),pcSt:"todos",infSt:"todos",navGrp:null,produtos:[],movimentos:[],confPed:null,ultimoBip:null,entradaQtd:1,leads:[],negocios:[],pedidos:[],envios:[],campanhas:[],instagram:[],config:{},loaded:false,db:null,dbState:"loading",periodo:"90",leadFiltro:"Todos",funil:"direta"};
+const S={fuSt:"hoje",propostas:[],propSel:null,propSt:"aprovar",propBusca:"",pedFicha:null,freteSel:null,freteOps:null,freteMsg:"",freteVol:null,compras:[],ocSel:null,ocSt:"abertas",sugSel:new Set(),estModo:"entrada",estSt:"todos",ultimoProd:null,contagem:(()=>{try{return JSON.parse(localStorage.getItem("inove_contagem")||"{}")||{}}catch(_){return {}}})(),pedSt:"abertos",pedSel:new Set(),cliSt:"todos",cliSelSet:new Set(),prodSt:"todos",nfSt:"todos",clientes:[],cliSel:null,conteudos:[],influenciadores:[],parcerias:[],calModo:"mes",calMes:null,infModo:"funil",ctSt:"todos",ctSel:new Set(),pcSt:"todos",infSt:"todos",navGrp:null,produtos:[],movimentos:[],confPed:null,ultimoBip:null,entradaQtd:1,leads:[],negocios:[],pedidos:[],envios:[],campanhas:[],instagram:[],config:{},loaded:false,db:null,dbState:"loading",periodo:"90",leadFiltro:"Todos",funil:"direta"};
 const main=document.getElementById("main"),nav=document.getElementById("nav");
 
 /* ---------- utilidades ---------- */
@@ -972,7 +974,7 @@ function curView(){const h=(location.hash||"").slice(1);return VIEWS.some(v=>v[0
 const GRP_IC={"Principal":"inicio","Vendas":"vendas","Suprimentos":"estoque","Expedição":"pedidos","Marketing":"marketing","Relatórios":"produtos","Configurações":"conexoes"};
 function renderNav(){
   const c=curView();const cv=VIEWS.find(x=>x[0]===c)||VIEWS[0];
-  const badge={leads:S.leads.filter(l=>l.status==="Novo").length,vendas:S.negocios.filter(n=>tp(n)==="entrada").length,pedidos:S.pedidos.filter(p=>p.fase!=="entregue").length};
+  const badge={followup:fuLista().filter(f=>f.atraso>=0).length,leads:S.leads.filter(l=>l.status==="Novo").length,vendas:S.negocios.filter(n=>tp(n)==="entrada").length,pedidos:S.pedidos.filter(p=>p.fase!=="entregue").length};
   const g=S.navGrp&&GRUPOS.some(x=>x[0]===S.navGrp)?S.navGrp:cv[2];
   const gb=gn=>((GRUPOS.find(x=>x[0]===gn)||[0,[]])[1]).reduce((a,[k])=>a+(N(badge[k])||0),0);
   document.getElementById("rail").innerHTML=GRUPOS.map(([gn,its])=>{const ik=IC[GRP_IC[gn]]?GRP_IC[gn]:its[0][0];const nm=gn==="Principal"?"Início":gn;return '<button type="button" class="rb'+(gn===g?" on":"")+'" data-grp="'+esc(gn)+'" data-tip="'+esc(nm)+'" data-tip-sub="'+esc(its.map(x=>x[1]).join(" · "))+'" aria-label="'+esc(nm)+'"'+(gn===cv[2]?' aria-current="true"':"")+'>'+svg(ik)+(gb(gn)?'<i class="dot"></i>':"")+'<span>'+esc(nm)+'</span></button>'}).join("");
@@ -995,8 +997,7 @@ function alertas(){
   S.leads.filter(l=>l.status==="Novo"&&daysAgo(l.criadoEm)>1/6).forEach(l=>al.push(["bad",esc(l.nome)+(l.instituicao?" ("+esc(l.instituicao)+")":"")+" chamou no WhatsApp "+esc(ago(l.criadoEm))+" e ainda não foi atendido.","leads"]));
   S.negocios.filter(n=>tp(n)==="aberto"&&funilDe(n).k==="direta"&&daysAgo(n.atualizadoEm)>1).forEach(n=>al.push(["mid","A lista de "+esc(n.cliente)+" está em cotação "+esc(ago(n.atualizadoEm))+". Quem manda lista costuma esperar resposta no mesmo dia.","vendas"]));
   S.negocios.filter(n=>funilDe(n).k==="licitacao"&&["entrada","aberto"].includes(tp(n))&&n.prazo&&daysAgo(n.prazo)>-4&&daysAgo(n.prazo)<1).forEach(n=>al.push(["bad","A proposta para "+esc(n.cliente)+" precisa ser entregue até "+esc(dtFull(n.prazo))+" (licitação).","vendas"]));
-  S.negocios.filter(n=>n.etapa==="repor").forEach(n=>al.push(["mid",esc(n.cliente)+" está na hora de repor. Chame no WhatsApp com a última compra.","vendas"]));
-  S.negocios.filter(n=>tp(n)==="enviado"&&funilDe(n).k!=="licitacao"&&daysAgo(n.atualizadoEm)>3).forEach(n=>al.push(["mid","Cotação de "+esc(n.cliente)+" ("+brl(n.valor)+") sem resposta "+esc(ago(n.atualizadoEm))+". Vale ligar.","vendas"]));
+  fuLista().filter(f=>f.atraso>=0).forEach(f=>al.push([f.atraso>=3?"bad":"mid","Follow-up de "+esc(f.cliente)+(f.valor?" ("+brl(f.valor)+")":"")+": "+esc(f.passo.toLowerCase())+".","followup"]));
   S.pedidos.filter(p=>(p.fase==="pagamento"||p.fase==="separacao")&&p.dataPagamento&&daysAgo(p.dataPagamento)>2).forEach(p=>al.push(["bad","Pedido de "+esc(p.cliente)+" foi pago "+esc(ago(p.dataPagamento))+" e ainda não saiu. O prazo prometido é de 1 a 2 dias úteis.","pedidos"]));
   S.pedidos.filter(p=>p.fase==="transito"&&p.previsaoEntrega&&daysAgo(p.previsaoEntrega)>0).forEach(p=>al.push(["mid","Pedido de "+esc(p.cliente)+" passou da previsão de entrega ("+esc(dtFull(p.previsaoEntrega))+"). Confira o rastreio.","pedidos"]));
   S.negocios.filter(n=>tp(n)==="enviado"&&n.validade&&daysAgo(n.validade)>-2&&daysAgo(n.validade)<1).forEach(n=>al.push(["mid","A cotação de "+esc(n.cliente)+" vence em "+esc(dtFull(n.validade))+". Confirme com o cliente antes que o preço mude.","vendas"]));
@@ -2036,8 +2037,76 @@ function vPropostas(){
 const propFields=[{k:"cliente",l:"Cliente ou instituição",req:1},{k:"cnpj",l:"CNPJ",half:1},{k:"contato",l:"Pessoa de contato",half:1},{k:"telefone",l:"WhatsApp",half:1},{k:"email",l:"E-mail",t:"email",half:1},{k:"descontoPct",l:"Desconto (%)",t:"number",half:1},{k:"frete",l:"Frete (R$, 0 = a combinar)",t:"number",half:1},{k:"validadeDias",l:"Validade (dias)",t:"number",half:1},{k:"prazoEntrega",l:"Prazo de entrega",half:1},{k:"pagamento",l:"Condição de pagamento"},{k:"obs",l:"Observações para o cliente",area:1}];
 async function propSalvar(pr,d){await S.db.collection("propostas").doc(pr.id).update(d)}
 
+/* ---------- vendas: follow-up (quem chamar hoje, para nenhuma proposta ficar sem resposta) ---------- */
+// 1º contato 3 dias depois do envio; 2º, 4 dias depois do 1º; 3º, 3 dias depois do 2º (dia 10, quando a validade acaba).
+// Conta a partir do último contato feito, para um atraso não empilhar os seguintes.
+const FU_DIAS=[3,4,3];
+// pedido fechado e ainda não pago (Pix ou boleto): cobra 1 dia depois, antes de o pagamento vencer
+const FU_PAG=[1,2,3];
+const FU_PASSOS=["Confirmar se recebeu","Tirar dúvidas e negociar","Última chamada"];
+const FU_ST=[["hoje","Chamar hoje"],["prox","Próximos dias"],["encerrar","Decidir se encerra"],["todos","Todos"]];
+const FU_COMO=["WhatsApp","Ligação","E-mail"];
+function fuData(x,base,dias){ // data do próximo contato: a combinada com o cliente vale mais que a cadência
+  if(x.proxContato)return x.proxContato;
+  return new Date(new Date(base).getTime()+dias*864e5).toISOString()}
+const fuDia=iso=>{const d=new Date(iso);d.setHours(0,0,0,0);return d.getTime()};
+function fuItem(col,x,funil,base,valor,ref){
+  const f=x.fups||[],n=f.length;let dias,passo,fim3=false;
+  if(funil==="pagamento"){fim3=n>=3;dias=FU_PAG[Math.min(n,2)];passo=fim3?"Três contatos sem pagar":n?"Oferecer novo Pix ou boleto":"Confirmar o pagamento"}
+  else if(funil==="licitacao"){dias=7;passo=x.etapa==="resultado"?"Cobrar a nota de empenho":"Acompanhar a sessão e os recursos"}
+  else if(x.etapa==="repor"){dias=n?7:0;passo="Oferecer reposição";fim3=n>=3}
+  else{fim3=n>=3;dias=FU_DIAS[Math.min(n,2)];passo=fim3?"Três contatos sem fechar":FU_PASSOS[n]}
+  if(fim3&&x.proxContato&&fuDia(x.proxContato)>fuDia(now()))fim3=false;
+  const quando=fuData(x,n?f[n-1].em:base,dias),atraso=Math.round((fuDia(now())-fuDia(quando))/864e5);
+  return {col,id:x.id,cliente:x.cliente||"Cliente sem nome",contato:x.contato||"",telefone:x.telefone||"",funil,etapa:x.etapa||"",valor,ref,base,n,passo,quando,atraso,encerrar:fim3,ult:f[n-1]||null}}
+function fuLista(){
+  const pr=S.propostas.filter(x=>x.status==="enviada"),comProp=new Set(pr.map(x=>x.negocioId).filter(Boolean));
+  const a=pr.map(x=>fuItem("propostas",x,"b2b",x.enviadaEm||x.criadoEm,totaisProp(x).total,"Proposta nº "+x.numero));
+  const b=S.negocios.filter(n=>!comProp.has(n.id)&&(tp(n)==="enviado"||n.etapa==="repor")).map(n=>fuItem("negocios",n,funilDe(n).k,n.etapa==="repor"?n.criadoEm:n.cotadoEm||n.atualizadoEm||n.criadoEm,N(n.valor),n.itens||""));
+  const c=S.pedidos.filter(p=>p.fase==="pagamento"&&!p.dataPagamento&&!p.cancelado).map(p=>fuItem("pedidos",p,"pagamento",p.criadoEm||now(),N(p.valor),p.itens||""));
+  return a.concat(b,c).sort((x,y)=>y.atraso-x.atraso||y.valor-x.valor)}
+const fuFunil=f=>f.funil==="b2b"?"Proposta B2B":f.funil==="pagamento"?"Pedido sem pagamento":(FUNIS.find(x=>x.k===f.funil)||FUNIS[0]).nome;
+function fuTexto(f){
+  const ola="Olá"+(f.contato?", "+f.contato.split(" ")[0]:"")+"! Aqui é da InoveLabor. ",o=f.funil==="b2b"?"a proposta nº "+f.ref.replace(/\D/g,""):"a cotação";
+  if(f.funil==="pagamento")return ola+(f.n?"O pagamento do seu pedido ainda não apareceu por aqui. Quer que eu gere um novo Pix ou boleto?":"Recebemos o seu pedido e falta só o pagamento. Precisa de ajuda com o Pix ou o boleto?");
+  if(f.funil==="licitacao")return ola+(f.etapa==="resultado"?"Gostaria de saber se há previsão para a emissão da nota de empenho.":"Gostaria de saber como está o andamento do processo da nossa proposta.");
+  if(f.etapa==="repor")return ola+"Está na hora de repor os itens da sua última compra"+(f.ref?" ("+f.ref+")":"")+"? Se quiser, já preparo a cotação.";
+  if(f.n===0)return ola+"Passando para confirmar se "+o+" chegou direitinho. Ficou alguma dúvida sobre os itens, o prazo ou o pagamento?";
+  if(f.n===1)return ola+"Conseguiu avaliar "+o+"? Se precisar ajustar quantidade, marca ou condição, eu refaço para você.";
+  return ola+"Estou finalizando "+o+" por aqui. Quer que eu mantenha em aberto ou prefere retomar em outro momento?"}
+function fuQuando(f){return f.atraso===0?"hoje":f.atraso===1?"era ontem":f.atraso>1?"atrasado "+f.atraso+" dias":f.atraso===-1?"amanhã":"em "+(-f.atraso)+" dias"}
+function vFollowup(){
+  const L=fuLista(),em=(f,k)=>k==="todos"||(k==="encerrar"?f.encerrar:!f.encerrar&&(k==="hoje"?f.atraso>=0:f.atraso<0));
+  const st=S.fuSt,ls=L.filter(f=>em(f,st)),hoje=L.filter(f=>em(f,"hoje")),soma=a=>a.reduce((t,f)=>t+f.valor,0);
+  const feitos=[...S.propostas,...S.negocios,...S.pedidos].flatMap(x=>x.fups||[]).filter(c=>daysAgo(c.em)<=7).length;
+  return head("Vendas","Follow-up","Quem precisa de um retorno hoje. A cadência é de 3 contatos: 3, 7 e 10 dias depois do envio.")
+   +stateMsg()+exemploBanner()
+   +'<div class="kpis">'+kpi("Chamar hoje",int(hoje.length),brl(soma(hoje))+" em jogo","accent")+kpi("Atrasados",int(hoje.filter(f=>f.atraso>0).length),"passaram do dia combinado")+kpi("Esperando resposta",int(L.length),brl(soma(L)))+kpi("Contatos feitos",int(feitos),"nos últimos 7 dias")+'</div>'
+   +'<section class="panel">'+stabs(FU_ST,st,"fuSt",k=>L.filter(f=>em(f,k)).length,k=>({hoje:"var(--bad)",prox:"#278787",encerrar:"var(--bronze)"})[k])
+   +(ls.length?'<div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Próximo passo</th><th>Quando</th><th>Último contato</th><th class="r">Valor</th><th></th></tr></thead><tbody>'
+     +ls.map(f=>{const fone=f.telefone.replace(/\D/g,""),d=' data-id="'+esc(f.id)+'" data-col="'+f.col+'"';
+       return '<tr><td><b>'+esc(f.cliente)+'</b><div class="faint">'+esc(fuFunil(f)+(f.funil==="b2b"?" · nº "+f.ref.replace(/\D/g,""):""))+'</div></td><td>'+esc(f.passo)+'<div class="faint">'+esc(f.encerrar?(f.col==="pedidos"?"Abra o pedido e decida se cancela":"Marque se fechou ou não fechou"):f.funil==="licitacao"?"uma vez por semana":(f.n+1)+"º contato de 3")+'</div></td>'
+       +'<td><span class="sdot" style="--sc:'+(f.atraso>0?"var(--bad)":f.atraso===0?"var(--bronze)":"#278787")+'">'+esc(fuQuando(f))+'</span><div class="faint">'+esc(dtFull(f.quando))+'</div></td>'
+       +'<td>'+(f.ult?esc(f.ult.como+" "+ago(f.ult.em))+'<div class="faint">'+esc([f.ult.por,f.ult.nota].filter(Boolean).join(": "))+'</div>':'<span class="faint">nenhum ainda</span>')+'</td>'
+       +'<td class="r">'+(f.valor?brl(f.valor):"a cotar")+'</td><td class="r"><div class="fu-acts">'
+       +(fone.length>=10?'<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/'+(fone.length>=12&&fone.startsWith("55")?fone:"55"+fone)+'?text='+encodeURIComponent(fuTexto(f))+'">WhatsApp</a>':"")
+       +'<button class="btn sm pri" data-act="fuRegistrar"'+d+'>Registrar</button><button class="btn sm" data-act="fuAbrir"'+d+'>Abrir</button>'+(f.col==="pedidos"?"":'<button class="btn sm" data-act="fuPerdeu"'+d+'>Não fechou</button>')+'</div></td></tr>'}).join("")+'</tbody></table></div>'
+     :'<div class="empty">'+(st==="hoje"?"Ninguém para chamar hoje.":"Nada nesta lista.")+'</div>')
+   +'<p class="faint" style="margin-top:12px">O botão WhatsApp abre a conversa com a mensagem pronta: revise e envie. Depois clique em Registrar, e o painel marca o próximo contato. Licitação é acompanhada uma vez por semana, e pedido sem pagamento é cobrado já no dia seguinte.</p></section>'}
+function fuAcao(a,col,id){const x=S[col].find(y=>y.id===id),f=fuLista().find(y=>y.col===col&&y.id===id);if(!x||!f)return;
+  if(a==="fuAbrir"){if(col==="propostas"){S.propSel=id;location.hash="propostas"}else if(col==="pedidos"){S.pedFicha=id;location.hash="pedidos"}else editarNeg(id);return}
+  if(a==="fuRegistrar"){openForm("Contato com "+f.cliente,[{k:"como",l:"Como falou",opts:FU_COMO,half:1},{k:"prox",l:"Próximo contato (vazio = seguir a cadência)",t:"date",half:1},{k:"nota",l:"O que o cliente respondeu",area:1}],{},
+    async d=>{if(!needDb())return;await S.db.collection(col).doc(id).update({fups:(x.fups||[]).concat({em:now(),como:d.como,nota:d.nota||"",por:ME.name||""}),proxContato:d.prox||null});toast("Contato registrado");render()});return}
+  if(a==="fuPerdeu")openForm(f.cliente+" não fechou",[{k:"motivoPerda",l:"Motivo",opts:MOTIVOS},{k:"nota",l:"Observação",area:1}],{},
+    async d=>{if(!d.motivoPerda)throw new Error("escolha o motivo.");if(!needDb())return;
+      const perdido=n=>({etapa:funilDe(n).etapas.find(e=>e[2]==="perdido")[0],motivoPerda:d.motivoPerda,atualizadoEm:now()});
+      if(col==="propostas"){await S.db.collection(col).doc(id).update({status:"recusada",fechadaEm:now(),motivoPerda:d.motivoPerda,obsPerda:d.nota||""});
+        const n=S.negocios.find(y=>y.id===x.negocioId);if(n&&!fim(n))await S.db.collection("negocios").doc(n.id).update(perdido(n))}
+      else await S.db.collection(col).doc(id).update(Object.assign(perdido(x),d.nota?{obs:[x.obs,d.nota].filter(Boolean).join("\n")}:{}));
+      toast("Registrado como não fechou");render()})}
+
 let raf=0;function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
-  const v=curView();const fn={inicio:vInicio,marketing:vMarketing,instagram:vInstagram,calendario:vCalendario,influenciadores:vInfluenciadores,leads:vLeads,emails:vEmails,vendas:vVendas,produtos:vProdutos,pedidos:vPedidos,compras:vCompras,propostas:vPropostas,envio:vFrete,clientes:vClientes,catalogo:vCatalogo,notas:vNotas,conferencia:vConferencia,estoque:vEstoque,conexoes:vConexoes,equipe:vEquipe}[v];
+  const v=curView();const fn={inicio:vInicio,marketing:vMarketing,instagram:vInstagram,calendario:vCalendario,influenciadores:vInfluenciadores,leads:vLeads,emails:vEmails,vendas:vVendas,produtos:vProdutos,pedidos:vPedidos,compras:vCompras,propostas:vPropostas,followup:vFollowup,envio:vFrete,clientes:vClientes,catalogo:vCatalogo,notas:vNotas,conferencia:vConferencia,estoque:vEstoque,conexoes:vConexoes,equipe:vEquipe}[v];
   const bv=(document.getElementById("bip")||{}).value||"";const fvo=main.querySelector(".filtro"),fv=fvo&&main.dataset.v===v?fvo.value:"";const novo=main.dataset.v!==v;main.innerHTML=fn();main.dataset.v=v;if(novo)animarTela();const fvn=main.querySelector(".filtro");if(fvn&&fv){fvn.value=fv;fvn.dispatchEvent(new Event("input",{bubbles:true}))}const nb=document.getElementById("bip");if(nb&&bv)nb.value=bv;focoBip();renderNav();renderTop();const fo=main.querySelector(".funil.on");if(fo&&fo.parentNode.scrollWidth>fo.parentNode.clientWidth)fo.parentNode.scrollLeft=fo.offsetLeft-fo.parentNode.offsetLeft-4;})}
 
 /* ---------- formulários ---------- */
@@ -2134,6 +2203,8 @@ main.addEventListener("click",e=>{
   if(a==="cliBulkRepor"){if(!needDb())return;const cs=[...S.cliSelSet].map(x=>S.clientes.find(c=>c.id===x)).filter(Boolean);Promise.all(cs.map(c=>{const h=histCliente(c);const ult=h.peds[0]||h.negs[0]||{};return S.db.collection("negocios").add({funil:"reposicao",etapa:"repor",cliente:c.nome,segmento:c.segmento||"",telefone:c.telefone||"",origem:"Cliente antigo",itens:ult.itens||"",valor:0,criadoEm:now(),atualizadoEm:now()})})).then(()=>{S.cliSelSet=new Set();toast(cs.length+(cs.length>1?" ofertas abertas":" oferta aberta")+" em Orçamentos › Reposição")}).catch(()=>toast("Não deu para salvar."));return}
   if(a==="ocSt"){S.ocSt=b.dataset.v;render();return}
   if(a==="ocAbrir"){S.ocSel=id;S.ultimoBip=null;render();window.scrollTo(0,0);return}
+  if(a==="fuSt"){S.fuSt=b.dataset.v;render();return}
+  if(a==="fuRegistrar"||a==="fuAbrir"||a==="fuPerdeu"){fuAcao(a,b.dataset.col,id);return}
   if(a==="propAbrir"){S.propSel=id;S.propBusca="";render();window.scrollTo(0,0);return}
   if(a==="propVoltar"){S.propSel=null;render();return}
   if(a==="propNova"){if(!needDb())return;novaPropostaDe(null).then(nid=>{S.propSel=nid;render()});return}
