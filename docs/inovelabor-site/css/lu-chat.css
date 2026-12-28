@@ -1,0 +1,46 @@
+/* Mini chat da Lu */
+.lu-avatar { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: var(--ambar); color: var(--tinta); font: 800 18px/1 var(--display); }
+.lu-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.lu-abrir { position: fixed; right: 24px; bottom: 24px; z-index: 80; display: flex; align-items: center; gap: 12px; padding: 8px 22px 8px 8px; border: 0; border-radius: 999px; background: var(--tinta); color: #fff; font: inherit; text-align: left; cursor: pointer; box-shadow: var(--sombra); transition: transform .3s var(--ease); }
+.lu-abrir:hover { transform: translateY(-3px); }
+.lu-abrir-texto { display: grid; line-height: 1.25; }
+.lu-abrir-texto strong { font-size: 15.5px; }
+.lu-abrir-texto span { font-size: 13px; color: #c9dcdc; }
+.lu-aberta .lu-abrir { visibility: hidden; }
+
+.lu-chat { position: fixed; right: 24px; bottom: 24px; z-index: 90; display: flex; flex-direction: column; width: 390px; height: min(620px, calc(100dvh - 48px)); background: var(--papel); border: 1px solid var(--linha); border-radius: 20px; overflow: hidden; box-shadow: 0 30px 70px -20px rgba(10, 34, 51, .5); animation: lu-sobe .3s var(--ease); }
+.lu-chat[hidden], .lu-form[hidden] { display: none; }
+@keyframes lu-sobe { from { transform: translateY(20px); opacity: 0; } }
+.lu-topo { display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 14px; background: var(--tinta); color: #fff; }
+.lu-quem { flex: 1; display: grid; line-height: 1.25; min-width: 0; }
+.lu-quem strong { font-size: 17px; }
+.lu-quem span { font-size: 13px; color: #c9dcdc; }
+.lu-topo-btn { min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; background: none; color: #fff; font: 600 13px var(--texto); cursor: pointer; }
+.lu-topo-btn:hover { background: rgba(255, 255, 255, .12); }
+.lu-fechar { font-size: 17px; }
+
+.lu-msgs { flex: 1; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px 14px; }
+.lu-msg { margin: 0; max-width: 86%; padding: 10px 14px; border-radius: 4px 16px 16px 16px; background: #fff; border: 1px solid var(--linha); font-size: 15.5px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.lu-msg-eu { align-self: flex-end; border-radius: 16px 4px 16px 16px; background: #d6f6f0; border-color: #b9ebe2; }
+.lu-digitando { color: var(--tinta-2); }
+.lu-opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.lu-op { min-height: 44px; padding: 9px 15px; border: 1.5px solid var(--verde); border-radius: 22px; background: #fff; color: #0a5f67; font: 600 14.5px/1.25 var(--texto); text-align: left; cursor: pointer; }
+.lu-op:hover { background: #e9f8f5; }
+.lu-op[aria-pressed="true"], .lu-op-forte { background: var(--verde); color: #fff; }
+.lu-op[aria-pressed="true"]::before { content: "✓ "; }
+.lu-op-forte:hover { background: #0a5f67; }
+.lu-opcoes-itens { max-height: 236px; overflow-y: auto; padding: 2px; }
+.lu-final, .lu-whats { width: 100%; justify-content: center; }
+
+.lu-form { display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 1px solid var(--linha); }
+.lu-form input { flex: 1; min-width: 0; min-height: 46px; padding: 0 16px; border: 1.5px solid var(--linha); border-radius: 999px; background: #fff; color: var(--tinta); font: 16px var(--texto); }
+.lu-form input:focus { outline: none; border-color: var(--verde); }
+.lu-enviar { min-height: 46px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ambar); color: var(--tinta); font: 700 15px var(--texto); cursor: pointer; }
+.lu-chat button:focus-visible, .lu-abrir:focus-visible, .lu-whats:focus-visible { outline: 3px solid var(--agua); outline-offset: 2px; }
+
+.barra-movel .lu-avatar { width: 30px; height: 30px; font-size: 12px; margin-right: 2px; }
+@media (max-width: 860px) {
+  .lu-abrir { display: none; } /* no celular a Lu fica na barra fixa */
+  .lu-chat { left: 0; right: 0; bottom: 0; width: auto; height: min(88dvh, 680px); border-radius: 20px 20px 0 0; border-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .lu-chat { animation: none; } .lu-abrir { transition: none; } }

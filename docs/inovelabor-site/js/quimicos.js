@@ -21,6 +21,7 @@
   var CAMPANHA = (params.get("utm_campaign") || document.body.dataset.campanha || "").replace(/[()\n]/g, "").slice(0, 60);
   function marcaCampanha(t) { return CAMPANHA ? t + "\n(campanha: " + CAMPANHA + ")" : t; }
   function linkWhats(t) { return "https://wa.me/" + WHATS + "?text=" + encodeURIComponent(marcaCampanha(t)); }
+  window.LPQ = { linkWhats: linkWhats }; // usado pelo mini chat (lu-chat.js)
 
   // Links para a loja levam a UTM de quem chegou (anúncio, e-mail) ou a da própria landing.
   var UTM = {};
