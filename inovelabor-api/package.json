@@ -1,0 +1,6 @@
+{
+  "name": "inovelabor-api",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node src/server.js", "test": "node --test test/*.test.js" }
+}

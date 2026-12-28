@@ -974,7 +974,7 @@ function curView(){const h=(location.hash||"").slice(1);return VIEWS.some(v=>v[0
 const GRP_IC={"Principal":"inicio","Vendas":"vendas","Suprimentos":"estoque","Expedição":"pedidos","Marketing":"marketing","Relatórios":"produtos","Configurações":"conexoes"};
 function renderNav(){
   const c=curView();const cv=VIEWS.find(x=>x[0]===c)||VIEWS[0];
-  const badge={followup:fuLista().filter(f=>f.atraso>=0).length,leads:S.leads.filter(l=>l.status==="Novo").length,vendas:S.negocios.filter(n=>tp(n)==="entrada").length,pedidos:S.pedidos.filter(p=>p.fase!=="entregue").length};
+  const badge={followup:fuLista().filter(f=>f.atraso>=0).length,leads:S.leads.filter(l=>l.status==="Novo").length,vendas:S.negocios.filter(n=>tp(n)==="entrada").length,pedidos:S.pedidos.filter(pedAberto).length};
   const g=S.navGrp&&GRUPOS.some(x=>x[0]===S.navGrp)?S.navGrp:cv[2];
   const gb=gn=>((GRUPOS.find(x=>x[0]===gn)||[0,[]])[1]).reduce((a,[k])=>a+(N(badge[k])||0),0);
   document.getElementById("rail").innerHTML=GRUPOS.map(([gn,its])=>{const ik=IC[GRP_IC[gn]]?GRP_IC[gn]:its[0][0];const nm=gn==="Principal"?"Início":gn;return '<button type="button" class="rb'+(gn===g?" on":"")+'" data-grp="'+esc(gn)+'" data-tip="'+esc(nm)+'" data-tip-sub="'+esc(its.map(x=>x[1]).join(" · "))+'" aria-label="'+esc(nm)+'"'+(gn===cv[2]?' aria-current="true"':"")+'>'+svg(ik)+(gb(gn)?'<i class="dot"></i>':"")+'<span>'+esc(nm)+'</span></button>'}).join("");
@@ -998,11 +998,11 @@ function alertas(){
   S.negocios.filter(n=>tp(n)==="aberto"&&funilDe(n).k==="direta"&&daysAgo(n.atualizadoEm)>1).forEach(n=>al.push(["mid","A lista de "+esc(n.cliente)+" está em cotação "+esc(ago(n.atualizadoEm))+". Quem manda lista costuma esperar resposta no mesmo dia.","vendas"]));
   S.negocios.filter(n=>funilDe(n).k==="licitacao"&&["entrada","aberto"].includes(tp(n))&&n.prazo&&daysAgo(n.prazo)>-4&&daysAgo(n.prazo)<1).forEach(n=>al.push(["bad","A proposta para "+esc(n.cliente)+" precisa ser entregue até "+esc(dtFull(n.prazo))+" (licitação).","vendas"]));
   fuLista().filter(f=>f.atraso>=0).forEach(f=>al.push([f.atraso>=3?"bad":"mid","Follow-up de "+esc(f.cliente)+(f.valor?" ("+brl(f.valor)+")":"")+": "+esc(f.passo.toLowerCase())+".","followup"]));
-  S.pedidos.filter(p=>(p.fase==="pagamento"||p.fase==="separacao")&&p.dataPagamento&&daysAgo(p.dataPagamento)>2).forEach(p=>al.push(["bad","Pedido de "+esc(p.cliente)+" foi pago "+esc(ago(p.dataPagamento))+" e ainda não saiu. O prazo prometido é de 1 a 2 dias úteis.","pedidos"]));
+  S.pedidos.filter(p=>!p.cancelado&&(p.fase==="pagamento"||p.fase==="separacao")&&p.dataPagamento&&daysAgo(p.dataPagamento)>2).forEach(p=>al.push(["bad","Pedido de "+esc(p.cliente)+" foi pago "+esc(ago(p.dataPagamento))+" e ainda não saiu. O prazo prometido é de 1 a 2 dias úteis.","pedidos"]));
   S.pedidos.filter(p=>p.fase==="transito"&&p.previsaoEntrega&&daysAgo(p.previsaoEntrega)>0).forEach(p=>al.push(["mid","Pedido de "+esc(p.cliente)+" passou da previsão de entrega ("+esc(dtFull(p.previsaoEntrega))+"). Confira o rastreio.","pedidos"]));
   S.negocios.filter(n=>tp(n)==="enviado"&&n.validade&&daysAgo(n.validade)>-2&&daysAgo(n.validade)<1).forEach(n=>al.push(["mid","A cotação de "+esc(n.cliente)+" vence em "+esc(dtFull(n.validade))+". Confirme com o cliente antes que o preço mude.","vendas"]));
   S.produtos.filter(x=>N(x.estoque)<N(x.minimo)).forEach(x=>al.push([N(x.estoque)<=0?"bad":"mid",esc(x.nome)+" está com "+int(x.estoque)+" em estoque (mínimo "+int(x.minimo)+"). Hora de comprar.","estoque"]));
-  S.pedidos.filter(p=>p.conferidoEm&&!p.nf&&daysAgo(p.conferidoEm)>1/12).forEach(p=>al.push(["mid","Pedido de "+esc(p.cliente)+" foi conferido "+esc(ago(p.conferidoEm))+" e ainda está sem nota fiscal.","conferencia"]));
+  S.pedidos.filter(p=>!p.cancelado&&p.conferidoEm&&!p.nf&&daysAgo(p.conferidoEm)>1/12).forEach(p=>al.push(["mid","Pedido de "+esc(p.cliente)+" foi conferido "+esc(ago(p.conferidoEm))+" e ainda está sem nota fiscal.","conferencia"]));
   const rc=recompra().length;if(rc)al.push(["mid",rc+" cliente"+(rc>1?"s":"")+" sem pedido há mais de 60 dias. Hora de oferecer reposição.","produtos"]);
   S.envios.forEach(e=>{const v=veredEmail(e);if(v&&v.nivel==="bad"&&daysAgo(e.enviadoEm)<60)al.push(["bad","O e-mail “"+esc(e.assunto)+"” teve resultado fraco.","emails"])});
   const atr=S.conteudos.filter(ctAtrasado).length;if(atr)al.push(["mid",atr+" conteúdo"+(atr>1?"s":"")+" do calendário passou da data e não foi publicado.","calendario"]);
@@ -1053,12 +1053,12 @@ function vInicio(){
   const al=alertas();
   const porMes={};S.leads.forEach(l=>{const k=mesKey(l.criadoEm);porMes[k]=(porMes[k]||0)+1});
   const meses=Object.keys(porMes).sort().slice(-6).map(k=>({l:mesNome(k),v:porMes[k]}));
-  const ativos=S.pedidos.filter(p=>p.fase!=="entregue").sort((a,b)=>FASES.findIndex(f=>f[0]===a.fase)-FASES.findIndex(f=>f[0]===b.fase));
+  const ativos=S.pedidos.filter(pedAberto).sort((a,b)=>FASES.findIndex(f=>f[0]===a.fase)-FASES.findIndex(f=>f[0]===b.fase));
   const sem=(arr,campo,val)=>{const o=Array(8).fill(0);arr.forEach(x=>{const d=daysAgo(x[campo]);if(d>=0&&d<56)o[7-Math.floor(d/7)]+=val?N(x[val]):1});return o};
   const delta=(c,a)=>{if(!P||!a)return "";const pc=Math.round((c-a)/a*100);return '<em class="dl '+(pc>=0?"up":"down")+'" title="Comparado aos '+P+' dias anteriores">'+(pc>=0?"▲ ":"▼ ")+Math.abs(pc)+'%</em>'};
   const h=new Date().getHours(),saud=h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";
   let dia=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});dia=dia.charAt(0).toUpperCase()+dia.slice(1);
-  const fila=S.pedidos.filter(x=>(x.fase==="separacao"||x.fase==="pagamento")&&!x.conferidoEm).length;
+  const fila=S.pedidos.filter(x=>!x.cancelado&&(x.fase==="separacao"||x.fase==="pagamento")&&!x.conferidoEm).length;
   const cot=S.negocios.filter(n=>["entrada","aberto"].includes(tp(n))).length;
   const comprar=S.produtos.filter(x=>N(x.estoque)<N(x.minimo)).length;
   const hoje0=new Date();hoje0.setHours(0,0,0,0);
@@ -1242,7 +1242,7 @@ function resumoFunis(){
 
 /* ---------- ficha do pedido: as etapas do processo, da compra no site ao rastreio ---------- */
 function situacaoItens(p){ // estoque livre para este pedido, descontando o reservado para pedidos mais antigos
-  const antes=S.pedidos.filter(o=>o.id!==p.id&&!o.conferidoEm&&!o.cancelado&&o.fase!=="entregue"&&String(o.criadoEm||"")<=String(p.criadoEm||""));
+  const antes=S.pedidos.filter(o=>o.id!==p.id&&!o.conferidoEm&&!o.cancelado&&o.fase!=="transito"&&o.fase!=="entregue"&&String(o.criadoEm||"")<=String(p.criadoEm||""));
   return itensDo(p).map(i=>{const x=prodDe(i.produtoId)||{nome:"Produto removido"};const res=antes.reduce((a,o)=>a+itensDo(o).filter(j=>j.produtoId===i.produtoId).reduce((b,j)=>b+N(j.qtd),0),0);
     const livre=Math.max(0,N(x.estoque)-res),q=N(i.qtd);return {i,x,q,livre,falta:p.conferidoEm?0:Math.max(0,q-livre)}})}
 function etapasPedido(p){
@@ -1273,9 +1273,10 @@ function etapasPedido(p){
   return {E,its,falta}}
 const ETQ={feito:["var(--good)","Feito"],agora:["var(--bronze)","Fazer agora"],alerta:["var(--bad)","Atenção"],espera:["var(--mid)","Aguardando"],auto:["var(--ink-faint)","Automático"],pendente:["var(--ink-faint)","Depois"],pulado:["var(--ink-faint)","Não se aplica"]};
 function fichaPedido(p){
-  const {E,its,falta}=etapasPedido(p);const feitas=E.filter(e=>e.st==="feito"||e.st==="pulado").length,agora=E.find(e=>e.st==="agora"||e.st==="alerta");
+  const {E,its,falta:semEst}=etapasPedido(p),falta=p.cancelado?0:semEst;if(p.cancelado)E.forEach(e=>{e.acao=null;if(e.st!=="feito")e.st="pulado"});const feitas=E.filter(e=>e.st==="feito"||e.st==="pulado"&&!p.cancelado).length,agora=E.find(e=>e.st==="agora"||e.st==="alerta");
   return head("Pedidos de venda",p.cliente,(p.numero?"Pedido #"+p.numero+" · ":"")+brl2(p.valor)+(p.pagamento?" · "+p.pagamento:"")+(p.telefone?" · "+p.telefone:""),'<button class="btn" data-act="pedFichaFechar">Voltar</button><button class="btn" data-act="editarPed" data-id="'+esc(p.id)+'">Editar</button>')
-   +'<div class="cprog-l"><div class="cprog"><i style="width:'+Math.round(feitas/E.length*100)+'%"></i></div><b class="num">'+feitas+' / '+E.length+'</b><span class="faint">'+(agora?"agora: "+esc(agora.nome.toLowerCase()):"tudo feito")+'</span></div>'
+   +(p.cancelado?'<div class="banner"><b>Pedido cancelado'+(p.canceladoEm?" em "+esc(dtFull(p.canceladoEm)):"")+'.</b><span>'+(p.dataPagamento?"Ele já estava pago: confira o estorno.":"O pagamento não foi feito.")+'</span></div>':"")
+   +'<div class="cprog-l"><div class="cprog"><i style="width:'+Math.round(feitas/E.length*100)+'%"></i></div><b class="num">'+feitas+' / '+E.length+'</b><span class="faint">'+(p.cancelado?"cancelado":agora?"agora: "+esc(agora.nome.toLowerCase()):"tudo feito")+'</span></div>'
    +'<div class="ficha-ped"><section class="panel"><div class="panel-h"><h2>Etapas do pedido</h2></div><ol class="etapas">'
    +E.map(e=>{const c=ETQ[e.st];return '<li class="et-'+e.st+'"><span class="et-dot" style="--sc:'+c[0]+'"></span><div class="et-b"><div class="et-t"><b>'+esc(e.nome)+'</b><span class="sdot" style="--sc:'+c[0]+'">'+c[1]+'</span></div><div class="faint">'+esc(e.txt||"")+(e.quando?" · "+esc(dtFull(e.quando)):"")+'</div>'
      +(e.acao?'<button class="btn sm pri" data-act="'+e.acao[0]+'" data-id="'+esc(p.id)+'">'+esc(e.acao[1])+'</button>':"")+'</div></li>'}).join("")+'</ol></section>'
@@ -1286,24 +1287,27 @@ function fichaPedido(p){
    +(p.cep||p.cidade?'<p class="faint">Entrega: '+esc([p.cidade,p.uf].filter(Boolean).join("/")+(p.cep?" · CEP "+p.cep:""))+'</p>':"")+'</section></div>';
 }
 
+const pedAberto=p=>p.fase!=="entregue"&&!p.cancelado;
+const faseNome=p=>p.cancelado?"Cancelado":(FASES.find(f=>f[0]===p.fase)||[0,p.fase])[1];
+const trayLinha=()=>!S.tray||!S.tray.ligado?"":'<p class="faint" data-tray>'+esc(S.tray.erro?S.tray.erro+". O sistema tenta de novo sozinho.":S.tray.ultima?"Pedidos da Tray atualizados "+ago(S.tray.ultima)+".":"Trazendo os pedidos da Tray pela primeira vez.")+'</p>';
 function vPedidos(){
   const pf=S.pedidos.find(x=>x.id===S.pedFicha);if(pf)return fichaPedido(pf);S.pedFicha=null;
   const FCOR={pagamento:"var(--mid)",separacao:"#5B6CC9",faturado:"#278787",transito:"#B7791F",entregue:"var(--good)"};
   const ord=k=>FASES.findIndex(f=>f[0]===k);
-  const st=S.pedSt||"abertos",cnt=k=>S.pedidos.filter(p=>k==="todos"||(k==="abertos"?p.fase!=="entregue":p.fase===k)).length;
-  const ps=S.pedidos.filter(p=>st==="todos"||(st==="abertos"?p.fase!=="entregue":p.fase===st)).sort((a,b)=>ord(a.fase)-ord(b.fase)||String(a.previsaoEntrega).localeCompare(String(b.previsaoEntrega)));
+  const st=S.pedSt||"abertos",naAba=(p,k)=>k==="todos"||(k==="cancelados"?!!p.cancelado:k==="abertos"?pedAberto(p):p.fase===k&&!p.cancelado),cnt=k=>S.pedidos.filter(p=>naAba(p,k)).length;
+  const ps=S.pedidos.filter(p=>naAba(p,st)).sort((a,b)=>!!a.cancelado-!!b.cancelado||ord(a.fase)-ord(b.fase)||String(a.previsaoEntrega).localeCompare(String(b.previsaoEntrega)));
   const sel=S.pedSel;[...sel].forEach(x=>{if(!ps.some(p=>p.id===x))sel.delete(x)});
   const prox={pagamento:"Confirmar pagamento",separacao:"Concluir separação",faturado:"Despachar",transito:"Confirmar entrega"};
   return head("Pedidos de venda","Pedidos de venda","Do pagamento até a entrega. Itens em estoque saem em 1 a 2 dias úteis.",'<button class="btn pri" data-act="novoPedido">Novo pedido</button>')
-   +stateMsg()+exemploBanner()
+   +stateMsg()+exemploBanner()+trayLinha()
    +'<section class="panel"><div class="ltb">'+filtroBox("Pesquise por cliente, itens, NF ou rastreio")+'</div>'
-   +stabs([["abertos","Em aberto"],["todos","Todos"],...FASES],st,"pedSt",cnt,k=>FCOR[k])
+   +stabs([["abertos","Em aberto"],["todos","Todos"],...FASES,["cancelados","Cancelados"]],st,"pedSt",cnt,k=>k==="cancelados"?"var(--bad)":FCOR[k])
    +(ps.length?'<div class="tablewrap"><table><thead><tr><th class="ck"><input type="checkbox" data-act="pedSelTodos" aria-label="Selecionar todos"'+(ps.every(p=>sel.has(p.id))?" checked":"")+'></th><th>Cliente e itens</th><th>Situação</th><th>NF</th><th>Envio</th><th>Previsão</th><th class="r">Valor</th><th></th></tr></thead><tbody>'
      +ps.map(p=>'<tr data-busca="'+esc(chaveNome([p.cliente,p.itens,p.nf,p.rastreio,p.transportadora].join(" ")))+'"'+(sel.has(p.id)?' class="sel"':"")+'><td class="ck"><input type="checkbox" data-act="pedSel" data-id="'+esc(p.id)+'" aria-label="Selecionar '+esc(p.cliente)+'"'+(sel.has(p.id)?" checked":"")+'></td>'
        +'<td><button class="lnk" data-act="pedFicha" data-id="'+esc(p.id)+'"><b>'+esc(p.cliente)+'</b></button><div class="faint">'+esc([p.numero?"#"+p.numero:"",p.itens,p.obs].filter(Boolean).join(" · "))+'</div></td>'
-       +'<td><span class="sdot" style="--sc:'+FCOR[p.fase]+'">'+esc((FASES.find(f=>f[0]===p.fase)||[0,p.fase])[1])+'</span>'+(p.conferidoEm&&p.fase==="separacao"?'<div class="faint">conferido</div>':"")+'</td>'
+       +'<td><span class="sdot" style="--sc:'+(p.cancelado?"var(--bad)":FCOR[p.fase])+'">'+esc(faseNome(p))+'</span>'+(p.cancelado?'<div class="faint">'+esc((p.dataPagamento?"já estava pago":"sem pagamento")+(p.canceladoEm?" · "+dtFull(p.canceladoEm):""))+'</div>':p.conferidoEm&&p.fase==="separacao"?'<div class="faint">conferido</div>':"")+'</td>'
        +'<td class="num">'+esc(p.nf||"—")+'</td><td>'+esc(p.transportadora||"—")+(p.rastreio?'<div class="faint num">'+esc(p.rastreio)+'</div>':"")+'</td><td>'+esc(dtFull(p.previsaoEntrega))+'</td><td class="r">'+brl(p.valor)+'</td>'
-       +'<td class="r" style="white-space:nowrap">'+(p.fase!=="entregue"?'<button class="btn sm pri" data-act="avancarPed" data-id="'+esc(p.id)+'" title="'+esc(prox[p.fase]||"Avançar")+'">Avançar</button> ':"")+'<button class="btn sm" data-act="editarPed" data-id="'+esc(p.id)+'">Editar</button></td></tr>').join("")+'</tbody></table></div>'
+       +'<td class="r" style="white-space:nowrap">'+(pedAberto(p)?'<button class="btn sm pri" data-act="avancarPed" data-id="'+esc(p.id)+'" title="'+esc(prox[p.fase]||"Avançar")+'">Avançar</button> ':"")+'<button class="btn sm" data-act="editarPed" data-id="'+esc(p.id)+'">Editar</button></td></tr>').join("")+'</tbody></table></div>'
      :'<div class="empty">Nenhum pedido nesta situação.</div>')
    +(sel.size?'<div class="bulk" role="toolbar" aria-label="Ações em lote"><b>'+sel.size+' selecionado'+(sel.size>1?"s":"")+'</b><button class="btn sm pri" data-act="pedBulkAvancar">Avançar etapa</button><button class="btn sm" data-act="pedSelLimpar">Limpar seleção</button></div>':"")
    +'</section>';
@@ -1372,7 +1376,7 @@ function resumoConf(p){const it=itensDo(p),cf=confDo(p);let falta=0,sobra=0,tota
   Object.keys(cf).forEach(k=>{if(!it.some(i=>i.produtoId===k))sobra+=N(cf[k])});
   return {falta,sobra,total,lidos,ok:it.length>0&&falta===0&&sobra===0}}
 
-const reservadoDe=pid=>S.pedidos.filter(p=>!p.conferidoEm&&!p.cancelado&&p.fase!=="entregue").reduce((a,p)=>a+itensDo(p).filter(i=>i.produtoId===pid).reduce((b,i)=>b+N(i.qtd),0),0);
+const reservadoDe=pid=>S.pedidos.filter(p=>!p.conferidoEm&&!p.cancelado&&p.fase!=="transito"&&p.fase!=="entregue").reduce((a,p)=>a+itensDo(p).filter(i=>i.produtoId===pid).reduce((b,i)=>b+N(i.qtd),0),0);
 const saida30=pid=>S.movimentos.filter(m=>m.produtoId===pid&&m.tipo==="saida"&&daysAgo(m.em)<=30).reduce((a,m)=>a+N(m.qtd),0);
 const coberturaDe=x=>{const d=saida30(x.id)/30;return d>0?Math.floor(Math.max(0,N(x.estoque)-reservadoDe(x.id))/d):null};
 const partirQtd=c=>{const m=/^(\d{1,4})\s*[*xX]\s*(.+)$/.exec(c);return m&&N(m[1])>0?{q:N(m[1]),cod:limpaCod(m[2])}:{q:1,cod:c}};
@@ -1444,8 +1448,8 @@ const svgCam='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke
 function vConferencia(){
   const p=S.pedidos.find(x=>x.id===S.confPed);
   if(!p){S.confPed=null;
-    const fila=S.pedidos.filter(x=>(x.fase==="separacao"||x.fase==="pagamento")&&!x.conferidoEm).sort((a,b)=>(a.fase==="separacao"?0:1)-(b.fase==="separacao"?0:1)||String(a.criadoEm).localeCompare(String(b.criadoEm)));
-    const semNf=S.pedidos.filter(x=>x.conferidoEm&&!x.chaveNfe&&!x.nf);
+    const fila=S.pedidos.filter(x=>!x.cancelado&&(x.fase==="separacao"||x.fase==="pagamento")&&!x.conferidoEm).sort((a,b)=>(a.fase==="separacao"?0:1)-(b.fase==="separacao"?0:1)||String(a.criadoEm).localeCompare(String(b.criadoEm)));
+    const semNf=S.pedidos.filter(x=>!x.cancelado&&x.conferidoEm&&!x.chaveNfe&&!x.nf);
     const conf30=S.pedidos.filter(x=>x.conferidoEm&&daysAgo(x.conferidoEm)<=30),semErro=conf30.filter(x=>!(x.confErros||[]).length).length;
     const erros30=S.pedidos.flatMap(x=>(x.confErros||[]).filter(e=>daysAgo(e.em)<=30).map(e=>Object.assign({cliente:x.cliente},e))).sort((a,b)=>String(b.em).localeCompare(String(a.em)));
     return head("Expedição","Separação e conferência","Abra o pedido, bipe cada item que vai na caixa e o painel avisa na hora se algo está errado ou faltando. No fim, bipe o DANFE para ligar a nota ao pedido.","")
@@ -1708,7 +1712,7 @@ const chaveNome=v=>String(v||"").trim().toLowerCase();
 function histCliente(c){const k=chaveNome(c.nome);
   const negs=S.negocios.filter(n=>chaveNome(n.cliente)===k).sort((a,b)=>String(b.criadoEm).localeCompare(String(a.criadoEm)));
   const peds=S.pedidos.filter(p=>chaveNome(p.cliente)===k).sort((a,b)=>String(b.criadoEm).localeCompare(String(a.criadoEm)));
-  const pagos=peds.filter(p=>p.fase!=="pagamento");
+  const pagos=peds.filter(p=>p.fase!=="pagamento"&&!p.cancelado);
   return {negs,peds,total:pagos.reduce((a,p)=>a+N(p.valor),0),ultimo:peds[0]&&(peds[0].dataPagamento||peds[0].criadoEm)}}
 const filtroBox=ph=>'<input type="search" class="filtro" data-filtro placeholder="'+esc(ph)+'" aria-label="'+esc(ph)+'">';
 const cliFields=[{k:"nome",l:"Cliente ou instituição",req:1},{k:"tipo",l:"Tipo",opts:["Empresa (CNPJ)","Órgão público","Pessoa física (CPF)"],half:1},{k:"documento",l:"CNPJ ou CPF",half:1},{k:"segmento",l:"Segmento",opts:["",...SEGMENTOS],half:1},{k:"contato",l:"Pessoa de contato",half:1},{k:"telefone",l:"WhatsApp",half:1},{k:"email",l:"E-mail",t:"email",half:1},{k:"cidade",l:"Cidade",half:1},{k:"uf",l:"UF",half:1},{k:"obs",l:"Observações",area:1}];
@@ -1718,7 +1722,7 @@ function fichaCliente(c){const h=histCliente(c);
      +'<div class="kpis">'+kpi("Comprado",brl(h.total),"em pedidos pagos")+kpi("Pedidos",int(h.peds.length),"no total")+kpi("Cotações",int(h.negs.length),"no total")+kpi("Último pedido",h.ultimo?ago(h.ultimo):"—",h.ultimo?dtFull(h.ultimo):"nenhum ainda","accent")+'</div>'
      +'<section class="panel"><div class="panel-h"><h2>Contato</h2></div><div class="tablewrap"><table><tbody>'
        +[["Pessoa de contato",c.contato],["WhatsApp",c.telefone],["E-mail",c.email],["Cidade",[c.cidade,c.uf].filter(Boolean).join(" / ")],["Observações",c.obs]].map(([l,v])=>'<tr><th style="width:180px">'+esc(l)+'</th><td>'+esc(v||"—")+'</td></tr>').join("")+'</tbody></table></div></section>'
-     +'<section class="panel"><div class="panel-h"><h2>Pedidos</h2></div>'+(h.peds.length?'<div class="tablewrap"><table><thead><tr><th>Data</th><th>Itens</th><th>Etapa</th><th>NF</th><th class="r">Valor</th></tr></thead><tbody>'+h.peds.map(p=>'<tr><td>'+esc(dtFull(p.dataPagamento||p.criadoEm))+'</td><td>'+esc(p.itens||"")+'</td><td>'+esc((FASES.find(f=>f[0]===p.fase)||[0,p.fase])[1])+'</td><td>'+esc(p.nf||"—")+'</td><td class="r">'+brl(p.valor)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Nenhum pedido deste cliente.</div>')+'</section>'
+     +'<section class="panel"><div class="panel-h"><h2>Pedidos</h2></div>'+(h.peds.length?'<div class="tablewrap"><table><thead><tr><th>Data</th><th>Itens</th><th>Etapa</th><th>NF</th><th class="r">Valor</th></tr></thead><tbody>'+h.peds.map(p=>'<tr><td>'+esc(dtFull(p.dataPagamento||p.criadoEm))+'</td><td>'+esc(p.itens||"")+'</td><td>'+esc(faseNome(p))+'</td><td>'+esc(p.nf||"—")+'</td><td class="r">'+brl(p.valor)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Nenhum pedido deste cliente.</div>')+'</section>'
      +'<section class="panel"><div class="panel-h"><h2>Cotações</h2></div>'+(h.negs.length?'<div class="tablewrap"><table><thead><tr><th>Data</th><th>Itens</th><th>Etapa</th><th class="r">Valor</th></tr></thead><tbody>'+h.negs.map(n=>'<tr><td>'+esc(dtFull(n.criadoEm))+'</td><td>'+esc(n.itens||"")+'</td><td>'+esc(funilDe(n).curto+" · "+etapaNome(n.etapa))+'</td><td class="r">'+(N(n.valor)?brl(n.valor):"—")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Nenhuma cotação deste cliente.</div>')+'</section>'}
 function vClientes(){
   const c=S.clientes.find(x=>x.id===S.cliSel);
@@ -1760,7 +1764,7 @@ function vCatalogo(){
 
 function vNotas(){
   const SC={emitida:"var(--good)",esperando:"var(--mid)"};
-  const linhas=S.pedidos.filter(p=>p.nf||p.conferidoEm||p.fase==="faturado").map(p=>({p,s:p.nf?"emitida":"esperando",data:p.dataFaturamento||p.conferidoEm||p.criadoEm})).sort((a,b)=>(a.s===b.s?0:a.s==="esperando"?-1:1)||String(b.data).localeCompare(String(a.data)));
+  const linhas=S.pedidos.filter(p=>p.nf||!p.cancelado&&(p.conferidoEm||p.fase==="faturado")).map(p=>({p,s:p.nf?"emitida":"esperando",data:p.dataFaturamento||p.conferidoEm||p.criadoEm})).sort((a,b)=>(a.s===b.s?0:a.s==="esperando"?-1:1)||String(b.data).localeCompare(String(a.data)));
   const st=S.nfSt||"todos",cnt=k=>linhas.filter(x=>k==="todos"||x.s===k).length,rows=linhas.filter(x=>st==="todos"||x.s===st);
   const mes=mesKey(now()),doMes=linhas.filter(x=>x.s==="emitida"&&mesKey(x.data)===mes);
   return head("Vendas","Notas fiscais","Notas emitidas e pedidos que ainda esperam nota. A emissão continua no VHSYS; bipar o DANFE na conferência liga a nota ao pedido.","")
@@ -1807,7 +1811,7 @@ const emCompraDe=pid=>S.compras.filter(ocAberta).reduce((a,o)=>a+(o.itens||[]).f
 const fornDe=x=>x.fornecedor||x.marca||"Fornecedor a definir";
 function faltaPedidos(){
   return S.produtos.map(x=>{const dem=reservadoDe(x.id);if(!dem)return null;const em=emCompraDe(x.id),falta=dem-Math.max(0,N(x.estoque))-em;if(falta<=0)return null;
-    const peds=S.pedidos.filter(p=>!p.conferidoEm&&!p.cancelado&&p.fase!=="entregue"&&itensDo(p).some(i=>i.produtoId===x.id));
+    const peds=S.pedidos.filter(p=>!p.conferidoEm&&!p.cancelado&&p.fase!=="transito"&&p.fase!=="entregue"&&itensDo(p).some(i=>i.produtoId===x.id));
     return {x,motivo:"pedido",dem,em,disp:N(x.estoque)-dem,prazo:N(x.prazoDias)||7,sug:falta,peds}}).filter(Boolean).sort((a,b)=>b.sug-a.sug)}
 function sugestaoCompra(){
   const fp=faltaPedidos(),ids=new Set(fp.map(f=>f.x.id));
@@ -1845,7 +1849,7 @@ async function concluirRecebimento(o,tudo){
   const completa=its.every(i=>N(i.recebido)>=N(i.qtd));
   await S.db.collection("compras").doc(o.id).update({itens:its,status:completa?"recebida":"parcial",recebidaEm:completa?now():null});
   S.ultimoBip={nivel:completa?"good":"mid",txt:(completa?"Compra nº "+o.numero+" recebida. O estoque foi atualizado.":"Recebimento parcial lançado no estoque. A ordem continua aberta para o que falta.")+liberados(its)+" Lance a nota do fornecedor no VHSYS pelo XML.",em:Date.now()};render()}
-function liberados(its){const ids=[...new Set(its.flatMap(i=>i.pedidos||[]))];const ps=ids.map(id=>S.pedidos.find(p=>p.id===id)).filter(p=>p&&!p.conferidoEm);
+function liberados(its){const ids=[...new Set(its.flatMap(i=>i.pedidos||[]))];const ps=ids.map(id=>S.pedidos.find(p=>p.id===id)).filter(p=>p&&!p.conferidoEm&&!p.cancelado);
   return ps.length?" Pode separar: "+ps.map(p=>p.cliente+(p.numero?" #"+p.numero:"")).join(", ")+".":""}
 
 function vCompras(){
@@ -2053,6 +2057,7 @@ const fuDia=iso=>{const d=new Date(iso);d.setHours(0,0,0,0);return d.getTime()};
 function fuItem(col,x,funil,base,valor,ref){
   const f=x.fups||[],n=f.length;let dias,passo,fim3=false;
   if(funil==="pagamento"){fim3=n>=3;dias=FU_PAG[Math.min(n,2)];passo=fim3?"Três contatos sem pagar":n?"Oferecer novo Pix ou boleto":"Confirmar o pagamento"}
+  else if(funil==="recuperar"){fim3=n>=3;dias=FU_PAG[Math.min(n,2)];passo=fim3?"Três contatos sem retorno":n?"Oferecer Pix ou outra condição":"Entender por que não pagou e refazer o pedido"}
   else if(funil==="licitacao"){dias=7;passo=x.etapa==="resultado"?"Cobrar a nota de empenho":"Acompanhar a sessão e os recursos"}
   else if(x.etapa==="repor"){dias=n?7:0;passo="Oferecer reposição";fim3=n>=3}
   else{fim3=n>=3;dias=FU_DIAS[Math.min(n,2)];passo=fim3?"Três contatos sem fechar":FU_PASSOS[n]}
@@ -2064,11 +2069,16 @@ function fuLista(){
   const a=pr.map(x=>fuItem("propostas",x,"b2b",x.enviadaEm||x.criadoEm,totaisProp(x).total,"Proposta nº "+x.numero));
   const b=S.negocios.filter(n=>!comProp.has(n.id)&&(tp(n)==="enviado"||n.etapa==="repor")).map(n=>fuItem("negocios",n,funilDe(n).k,n.etapa==="repor"?n.criadoEm:n.cotadoEm||n.atualizadoEm||n.criadoEm,N(n.valor),n.itens||""));
   const c=S.pedidos.filter(p=>p.fase==="pagamento"&&!p.dataPagamento&&!p.cancelado).map(p=>fuItem("pedidos",p,"pagamento",p.criadoEm||now(),N(p.valor),p.itens||""));
-  return a.concat(b,c).sort((x,y)=>y.atraso-x.atraso||y.valor-x.valor)}
-const fuFunil=f=>f.funil==="b2b"?"Proposta B2B":f.funil==="pagamento"?"Pedido sem pagamento":(FUNIS.find(x=>x.k===f.funil)||FUNIS[0]).nome;
+  // pedido que venceu sem pagamento: vale recuperar por 30 dias, se o cliente não comprou de novo depois
+  const quem=p=>[p.telefone,p.email,p.cliente].map(chaveNome).filter(Boolean),comprouDepois=p=>{const k=quem(p);return S.pedidos.some(o=>o.id!==p.id&&String(o.criadoEm)>String(p.criadoEm)&&quem(o).some(v=>k.includes(v)))};
+  const d=S.pedidos.filter(p=>p.cancelado&&!p.dataPagamento&&!p.recuperacaoFim&&p.canceladoEm&&daysAgo(p.canceladoEm)<=30&&!comprouDepois(p))
+    .map(p=>fuItem("pedidos",{...p,fups:(p.fups||[]).filter(c=>c.em>p.canceladoEm),proxContato:p.proxContato>p.canceladoEm?p.proxContato:null},"recuperar",p.canceladoEm,N(p.valor),p.itens||""));
+  return a.concat(b,c,d).sort((x,y)=>y.atraso-x.atraso||y.valor-x.valor)}
+const fuFunil=f=>f.funil==="b2b"?"Proposta B2B":f.funil==="pagamento"?"Pedido sem pagamento":f.funil==="recuperar"?"Pedido cancelado sem pagamento":(FUNIS.find(x=>x.k===f.funil)||FUNIS[0]).nome;
 function fuTexto(f){
   const ola="Olá"+(f.contato?", "+f.contato.split(" ")[0]:"")+"! Aqui é da InoveLabor. ",o=f.funil==="b2b"?"a proposta nº "+f.ref.replace(/\D/g,""):"a cotação";
   if(f.funil==="pagamento")return ola+(f.n?"O pagamento do seu pedido ainda não apareceu por aqui. Quer que eu gere um novo Pix ou boleto?":"Recebemos o seu pedido e falta só o pagamento. Precisa de ajuda com o Pix ou o boleto?");
+  if(f.funil==="recuperar")return ola+(f.n?"Ainda tem interesse nos itens do seu pedido? Se quiser, refaço com Pix ou outra condição.":"Seu pedido foi cancelado porque o pagamento não foi concluído. Aconteceu algum problema? Se quiser, refaço o pedido para você.");
   if(f.funil==="licitacao")return ola+(f.etapa==="resultado"?"Gostaria de saber se há previsão para a emissão da nota de empenho.":"Gostaria de saber como está o andamento do processo da nossa proposta.");
   if(f.etapa==="repor")return ola+"Está na hora de repor os itens da sua última compra"+(f.ref?" ("+f.ref+")":"")+"? Se quiser, já preparo a cotação.";
   if(f.n===0)return ola+"Passando para confirmar se "+o+" chegou direitinho. Ficou alguma dúvida sobre os itens, o prazo ou o pagamento?";
@@ -2080,19 +2090,19 @@ function vFollowup(){
   const st=S.fuSt,ls=L.filter(f=>em(f,st)),hoje=L.filter(f=>em(f,"hoje")),soma=a=>a.reduce((t,f)=>t+f.valor,0);
   const feitos=[...S.propostas,...S.negocios,...S.pedidos].flatMap(x=>x.fups||[]).filter(c=>daysAgo(c.em)<=7).length;
   return head("Vendas","Follow-up","Quem precisa de um retorno hoje. A cadência é de 3 contatos: 3, 7 e 10 dias depois do envio.")
-   +stateMsg()+exemploBanner()
+   +stateMsg()+exemploBanner()+trayLinha()
    +'<div class="kpis">'+kpi("Chamar hoje",int(hoje.length),brl(soma(hoje))+" em jogo","accent")+kpi("Atrasados",int(hoje.filter(f=>f.atraso>0).length),"passaram do dia combinado")+kpi("Esperando resposta",int(L.length),brl(soma(L)))+kpi("Contatos feitos",int(feitos),"nos últimos 7 dias")+'</div>'
    +'<section class="panel">'+stabs(FU_ST,st,"fuSt",k=>L.filter(f=>em(f,k)).length,k=>({hoje:"var(--bad)",prox:"#278787",encerrar:"var(--bronze)"})[k])
    +(ls.length?'<div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Próximo passo</th><th>Quando</th><th>Último contato</th><th class="r">Valor</th><th></th></tr></thead><tbody>'
      +ls.map(f=>{const fone=f.telefone.replace(/\D/g,""),d=' data-id="'+esc(f.id)+'" data-col="'+f.col+'"';
-       return '<tr><td><b>'+esc(f.cliente)+'</b><div class="faint">'+esc(fuFunil(f)+(f.funil==="b2b"?" · nº "+f.ref.replace(/\D/g,""):""))+'</div></td><td>'+esc(f.passo)+'<div class="faint">'+esc(f.encerrar?(f.col==="pedidos"?"Abra o pedido e decida se cancela":"Marque se fechou ou não fechou"):f.funil==="licitacao"?"uma vez por semana":(f.n+1)+"º contato de 3")+'</div></td>'
+       return '<tr><td><b>'+esc(f.cliente)+'</b><div class="faint">'+esc(fuFunil(f)+(f.funil==="b2b"?" · nº "+f.ref.replace(/\D/g,""):""))+'</div></td><td>'+esc(f.passo)+'<div class="faint">'+esc(f.encerrar?(f.funil==="pagamento"?"Abra o pedido e decida se cancela":"Marque se fechou ou não fechou"):f.funil==="licitacao"?"uma vez por semana":(f.n+1)+"º contato de 3")+'</div></td>'
        +'<td><span class="sdot" style="--sc:'+(f.atraso>0?"var(--bad)":f.atraso===0?"var(--bronze)":"#278787")+'">'+esc(fuQuando(f))+'</span><div class="faint">'+esc(dtFull(f.quando))+'</div></td>'
        +'<td>'+(f.ult?esc(f.ult.como+" "+ago(f.ult.em))+'<div class="faint">'+esc([f.ult.por,f.ult.nota].filter(Boolean).join(": "))+'</div>':'<span class="faint">nenhum ainda</span>')+'</td>'
        +'<td class="r">'+(f.valor?brl(f.valor):"a cotar")+'</td><td class="r"><div class="fu-acts">'
        +(fone.length>=10?'<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/'+(fone.length>=12&&fone.startsWith("55")?fone:"55"+fone)+'?text='+encodeURIComponent(fuTexto(f))+'">WhatsApp</a>':"")
-       +'<button class="btn sm pri" data-act="fuRegistrar"'+d+'>Registrar</button><button class="btn sm" data-act="fuAbrir"'+d+'>Abrir</button>'+(f.col==="pedidos"?"":'<button class="btn sm" data-act="fuPerdeu"'+d+'>Não fechou</button>')+'</div></td></tr>'}).join("")+'</tbody></table></div>'
+       +'<button class="btn sm pri" data-act="fuRegistrar"'+d+'>Registrar</button><button class="btn sm" data-act="fuAbrir"'+d+'>Abrir</button>'+(f.funil==="pagamento"?"":'<button class="btn sm" data-act="fuPerdeu"'+d+'>Não fechou</button>')+'</div></td></tr>'}).join("")+'</tbody></table></div>'
      :'<div class="empty">'+(st==="hoje"?"Ninguém para chamar hoje.":"Nada nesta lista.")+'</div>')
-   +'<p class="faint" style="margin-top:12px">O botão WhatsApp abre a conversa com a mensagem pronta: revise e envie. Depois clique em Registrar, e o painel marca o próximo contato. Licitação é acompanhada uma vez por semana, e pedido sem pagamento é cobrado já no dia seguinte.</p></section>'}
+   +'<p class="faint" style="margin-top:12px">O botão WhatsApp abre a conversa com a mensagem pronta: revise e envie. Depois clique em Registrar, e o painel marca o próximo contato. Licitação é acompanhada uma vez por semana, e pedido sem pagamento é cobrado já no dia seguinte. Se ele for cancelado sem pagar, fica aqui por 30 dias para você tentar recuperar a venda.</p></section>'}
 function fuAcao(a,col,id){const x=S[col].find(y=>y.id===id),f=fuLista().find(y=>y.col===col&&y.id===id);if(!x||!f)return;
   if(a==="fuAbrir"){if(col==="propostas"){S.propSel=id;location.hash="propostas"}else if(col==="pedidos"){S.pedFicha=id;location.hash="pedidos"}else editarNeg(id);return}
   if(a==="fuRegistrar"){openForm("Contato com "+f.cliente,[{k:"como",l:"Como falou",opts:FU_COMO,half:1},{k:"prox",l:"Próximo contato (vazio = seguir a cadência)",t:"date",half:1},{k:"nota",l:"O que o cliente respondeu",area:1}],{},
@@ -2102,6 +2112,7 @@ function fuAcao(a,col,id){const x=S[col].find(y=>y.id===id),f=fuLista().find(y=>
       const perdido=n=>({etapa:funilDe(n).etapas.find(e=>e[2]==="perdido")[0],motivoPerda:d.motivoPerda,atualizadoEm:now()});
       if(col==="propostas"){await S.db.collection(col).doc(id).update({status:"recusada",fechadaEm:now(),motivoPerda:d.motivoPerda,obsPerda:d.nota||""});
         const n=S.negocios.find(y=>y.id===x.negocioId);if(n&&!fim(n))await S.db.collection("negocios").doc(n.id).update(perdido(n))}
+      else if(col==="pedidos")await S.db.collection(col).doc(id).update({recuperacaoFim:now(),motivoPerda:d.motivoPerda,obsPerda:d.nota||""});
       else await S.db.collection(col).doc(id).update(Object.assign(perdido(x),d.nota?{obs:[x.obs,d.nota].filter(Boolean).join("\n")}:{}));
       toast("Registrado como não fechou");render()})}
 
@@ -2199,7 +2210,7 @@ main.addEventListener("click",e=>{
   if(a==="pedSelTodos"||a==="cliSelTodos"){const set=a==="pedSelTodos"?S.pedSel:S.cliSelSet,k=a==="pedSelTodos"?"pedSel":"cliSel";const ids=[...main.querySelectorAll('input[data-act="'+k+'"]')].filter(x=>x.closest("tr").style.display!=="none").map(x=>x.dataset.id);const all=ids.every(x=>set.has(x));ids.forEach(x=>all?set.delete(x):set.add(x));render();return}
   if(a==="pedSelLimpar"){S.pedSel=new Set();render();return}
   if(a==="cliSelLimpar"){S.cliSelSet=new Set();render();return}
-  if(a==="pedBulkAvancar"){if(!needDb())return;const ps=[...S.pedSel].map(x=>S.pedidos.find(p=>p.id===x)).filter(p=>p&&p.fase!=="entregue");Promise.all(ps.map(p=>S.db.collection("pedidos").doc(p.id).update(proxFase(p)))).then(()=>{S.pedSel=new Set();toast(ps.length+(ps.length>1?" pedidos avançaram":" pedido avançou"));render()}).catch(()=>toast("Não deu para salvar."));return}
+  if(a==="pedBulkAvancar"){if(!needDb())return;const ps=[...S.pedSel].map(x=>S.pedidos.find(p=>p.id===x)).filter(p=>p&&pedAberto(p));Promise.all(ps.map(p=>S.db.collection("pedidos").doc(p.id).update(proxFase(p)))).then(()=>{S.pedSel=new Set();toast(ps.length+(ps.length>1?" pedidos avançaram":" pedido avançou"));render()}).catch(()=>toast("Não deu para salvar."));return}
   if(a==="cliBulkRepor"){if(!needDb())return;const cs=[...S.cliSelSet].map(x=>S.clientes.find(c=>c.id===x)).filter(Boolean);Promise.all(cs.map(c=>{const h=histCliente(c);const ult=h.peds[0]||h.negs[0]||{};return S.db.collection("negocios").add({funil:"reposicao",etapa:"repor",cliente:c.nome,segmento:c.segmento||"",telefone:c.telefone||"",origem:"Cliente antigo",itens:ult.itens||"",valor:0,criadoEm:now(),atualizadoEm:now()})})).then(()=>{S.cliSelSet=new Set();toast(cs.length+(cs.length>1?" ofertas abertas":" oferta aberta")+" em Orçamentos › Reposição")}).catch(()=>toast("Não deu para salvar."));return}
   if(a==="ocSt"){S.ocSt=b.dataset.v;render();return}
   if(a==="ocAbrir"){S.ocSel=id;S.ultimoBip=null;render();window.scrollTo(0,0);return}
@@ -2441,7 +2452,7 @@ function apiDb(){
   function emit(path){const fns=subs[path]||[];if(!cache)return;
     if(path.includes("/")){const [c,id]=path.split("/");const d=(cache[c]||[]).find(x=>x.id===id);fns.forEach(f=>f({exists:!!d,data:()=>d?strip(d):undefined}))}
     else{const arr=cache[path]||[];fns.forEach(f=>f({docs:arr.map(d=>({id:d.id,exists:true,data:()=>strip(d)}))}))}}
-  async function refresh(){const r=await fetch("/api/all",{cache:"no-store"});if(r.status===401){sair();throw new Error("sessão")}if(!r.ok)throw new Error("Erro "+r.status);cache=await r.json();S.rd=cache.rd||null;Object.keys(subs).forEach(emit)}
+  async function refresh(){const r=await fetch("/api/all",{cache:"no-store"});if(r.status===401){sair();throw new Error("sessão")}if(!r.ok)throw new Error("Erro "+r.status);cache=await r.json();S.rd=cache.rd||null;S.tray=cache.tray||null;Object.keys(subs).forEach(emit)}
   async function call(m,url,body){const r=await fetch(url,{method:m,headers:{"content-type":"application/json"},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||("Erro "+r.status));if(j.aviso)setTimeout(()=>toast(j.aviso),2700);await refresh();return j}
   const sub=(path,f)=>{(subs[path]=subs[path]||[]).push(f);emit(path);return()=>{}};
   const doc=(c,id)=>({id,update:d=>call("PATCH","/api/"+c+"/"+encodeURIComponent(id),d),set:d=>call("PUT","/api/"+c+"/"+encodeURIComponent(id),d),delete:()=>call("DELETE","/api/"+c+"/"+encodeURIComponent(id)),onSnapshot:f=>sub(c+"/"+id,f)});

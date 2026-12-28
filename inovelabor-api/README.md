@@ -43,6 +43,16 @@ Tudo que fala com fora passa por uma fila com nova tentativa automática (15 s, 
 7. **Webhook da Tray**: peça ao suporte da Tray para mandar os eventos de pedido (`order`) para
    `https://painel.inovelabor.com.br/webhook/tray/<WEBHOOK_SEGREDO>`.
 
+## Pedidos da Tray: como entram sozinhos
+
+- **Na hora**: o webhook avisa pedido novo, pago, enviado, cancelado ou excluído.
+- **A cada 15 minutos**: o serviço confere os 100 pedidos mais novos e atualiza os que mudaram, para cobrir webhook perdido.
+- **Na primeira vez**: importa todo o histórico, sem mandar WhatsApp. Pedido com mais de 24 h também não gera aviso de "pedido novo".
+- Pedido sem pagamento e pedido cancelado sem pagamento aparecem em Vendas › Follow-up.
+- Teste com a Tray simulada: `npm test`.
+
+A conferir com as chaves reais: nomes dos campos na lista (`Orders[].Order.status`, `modified`), `sort=id_desc` e `payment_date`.
+
 ## Ligar produtos
 
 - Tray: o serviço descobre o produto pelo SKU (`reference` na Tray = `sku` no painel) no primeiro pedido

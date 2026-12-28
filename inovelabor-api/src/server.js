@@ -49,7 +49,7 @@ async function api(req, res, partes) {
   if (rota === "rd") return json(res, 501, { erro: "O RD Station ainda não está ligado neste servidor." });
   if (rota === "all") {
     const tudo = {}; for (const c of COLECOES) tudo[c] = docs.todos(c);
-    return json(res, 200, { ...tudo, rd: null });
+    return json(res, 200, { ...tudo, rd: null, tray: fluxo.situacaoTray() });
   }
   if (rota === "frete" && id === "cotar" && req.method === "POST") {
     if (!frete.ligado()) return json(res, 501, { erro: "A cotação de frete ainda não está ligada (falta o token da Frenet e o CEP de origem)." });
@@ -67,7 +67,7 @@ async function api(req, res, partes) {
     return res.end(arq);
   }
   if (rota === "status") {
-    return json(res, 200, { integracoes: { pdf: pdf.ligado(), tray: tray.ligado(), vhsys: vhsys.ligado(), whatsapp: zap.ligado(), frete: frete.ligado() }, fila: fila.resumo(), erros: fila.erros() });
+    return json(res, 200, { integracoes: { pdf: pdf.ligado(), tray: tray.ligado(), vhsys: vhsys.ligado(), whatsapp: zap.ligado(), frete: frete.ligado() }, tray: fluxo.situacaoTray(), fila: fila.resumo(), erros: fila.erros() });
   }
   if (!COLECOES.includes(rota)) return json(res, 404, { erro: "Não encontrado." });
   // escrita só com JSON (barra formulário de outro site)
@@ -147,3 +147,7 @@ const servidor = http.createServer(async (req, res) => {
 
 servidor.listen(PORTA, () => log({ evento: "no_ar", porta: PORTA, tray: tray.ligado(), vhsys: vhsys.ligado(), whatsapp: zap.ligado() }));
 setInterval(() => fluxo.processarFila().catch(e => log({ nivel: "erro", erro: String(e) })), 5000);
+// o webhook traz na hora; esta busca confere tudo ao ligar e a cada 15 minutos
+const buscarTray = () => fluxo.sincronizarTray().then(r => r && log({ evento: "tray_sync", ...r })).catch(e => log({ nivel: "erro", evento: "tray_sync", erro: String(e.message || e) }));
+setTimeout(buscarTray, 5000);
+setInterval(buscarTray, 15 * 60e3);

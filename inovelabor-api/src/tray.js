@@ -41,6 +41,8 @@ async function chamar(metodo, caminho, corpo) {
 module.exports = {
   ligado,
   pedidoCompleto: id => chamar("GET", `/orders/${encodeURIComponent(id)}/complete`),
+  // mais novos primeiro; a lista traz só o resumo (id, status, modified), o resto vem do pedidoCompleto
+  listarPedidos: (pagina = 1, limite = 50) => chamar("GET", `/orders?sort=id_desc&limit=${limite}&page=${pagina}`),
   estoqueProduto: (id, qtd) => chamar("PUT", `/products/${encodeURIComponent(id)}`, { Product: { stock: qtd } }),
   estoqueVariacao: (id, qtd) => chamar("PUT", `/products/variants/${encodeURIComponent(id)}`, { Variant: { stock: qtd } }),
   marcarEnviado: (id, rastreio) => chamar("PUT", `/orders/${encodeURIComponent(id)}`, { Order: { status: "ENVIADO", ...(rastreio ? { sending_code: rastreio } : {}) } }),
