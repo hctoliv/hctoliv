@@ -23,6 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "LocalBusiness", "name": "Autoescola Silvio Romero II", "telephone": ["+55 11 98946-5634", "+55 11 2366-0102"], "address": {"@type": "PostalAddress", "streetAddress": "Rua Dona Matilde, 493", "addressLocality": "São Paulo", "addressRegion": "SP", "addressCountry": "BR"}, "areaServed": "Vila Matilde, São Paulo", "sameAs": ["https://www.instagram.com/autoescola_sr2/"]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quantas aulas práticas são obrigatórias?", "acceptedAnswer": {"@type": "Answer", "text": "O mínimo é de duas horas por categoria. Quem quer mais tempo ao volante antes da prova escolhe um pacote maior."}}, {"@type": "Question", "name": "Preciso fazer o curso teórico na autoescola?", "acceptedAnswer": {"@type": "Answer", "text": "Não. O curso teórico é gratuito no aplicativo CNH do Brasil."}}, {"@type": "Question", "name": "O que está incluso nos pacotes?", "acceptedAnswer": {"@type": "Answer", "text": "As aulas práticas, o acompanhamento do processo e o veículo para a prova prática. Os pacotes Bronze, Prata e Ouro também incluem a matrícula. As taxas do Detran são pagas à parte."}}, {"@type": "Question", "name": "As aulas são em carro manual ou automático?", "acceptedAnswer": {"@type": "Answer", "text": "As aulas e a prova são em carro manual."}}, {"@type": "Question", "name": "Como é a prova prática?", "acceptedAnswer": {"@type": "Answer", "text": "É um trajeto só, avaliado por pontos. Você passa com até 10 pontos em faltas. Em São Paulo, a baliza saiu da prova em janeiro de 2026."}}]}]}</script>
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -32,28 +33,32 @@
   <a class="bt am" data-wa="Olá! Vim pelo site e quero tirar minha CNH."><svg class="zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-2.960.78.79-2.890-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.140c-.25-.12-1.460-.72-1.690-.8-.22-.08-.39-.12-.55.130-.16.240-.63.790-.78.960-.14.160-.29.180-.53.060a6.700 6.700 0 0 1-3.360-2.940c-.25-.43.250-.4.720-1.340.08-.16.040-.3-.02-.42l-.75-1.810c-.2-.48-.4-.41-.55-.42h-.47a.9.900 0 0 0-.65.300 2.750 2.750 0 0 0-.86 2.040c0 1.210.880 2.370 1 2.540.12.160 1.730 2.640 4.190 3.700 1.560.67 2.170.73 2.950.61.470-.07 1.460-.6 1.660-1.170.21-.58.210-1.070.150-1.180-.06-.1-.23-.16-.47-.28Z"/></svg>WhatsApp</a>
 </header>
 <main id="conteudo">
-<section class="hero" id="inicio">
-  <img class="fundo" src="img/hero.webp" alt="" fetchpriority="high">
+<section class="hero" id="inicio" data-cena="carro">
+  <div class="fundos" aria-hidden="true"><div class="cam c1"><img src="img/hero.webp" alt="" fetchpriority="high"></div><div class="cam c2"><img src="img/moto.webp" alt=""></div></div>
   <div class="miolo">
     <div class="abre">
-      <h1>Sua liberdade começa aqui.</h1>
+      <h1><span class="pl"><span>Sua</span></span> <span class="pl"><span>liberdade</span></span> <span class="pl"><span>começa</span></span> <span class="pl"><span>aqui.</span></span></h1>
       <p>Aulas de carro e moto na Vila Matilde, com acompanhamento até a prova prática.</p>
     </div>
     <div class="cota">
       <p id="cq">O que você quer dirigir?</p>
       <div class="abas" role="group" aria-labelledby="cq" data-abas></div>
-      <div class="linha"><div><span id="cotaAulas"></span><strong id="cotaPreco"></strong></div><a class="bt am" href="#pacotes">Ver pacotes<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <div class="linha"><div><span id="cotaAulas"></span><strong id="cotaPreco"></strong></div><a class="bt am" data-wa="Olá! Vim pelo site e quero tirar minha CNH." data-de="abertura">Quero começar<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <a class="ver" href="#pacotes">Ver todos os pacotes</a>
     </div>
   </div>
 </section>
+
+<div class="faixa"><div class="trilho"><ul><li>Aulas de carro e moto</li><li>Veículo para a prova prática</li><li>Matrícula inclusa no Bronze, Prata e Ouro</li><li>Até 12x com juros</li><li>Em frente à Praça da Toco</li></ul></div><button type="button" id="pausa" aria-label="Pausar o movimento"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="i1" d="M9 6v12M15 6v12"/><path class="i2" d="M8 5.500v13l11-6.500z"/></svg></button></div>
 
 <section class="pacotes" id="pacotes">
   <div class="miolo">
     <div class="cab"><h2>Escolha seu pacote</h2><div class="abas" role="group" aria-label="Categoria" data-abas></div></div>
     <div class="vitrine">
       <figure><img id="fotoTipo" src="img/carro.webp" alt=""><figcaption id="legTipo"></figcaption></figure>
-      <div id="lista" aria-live="polite"></div>
+      <div id="lista"></div>
     </div>
+    <p class="ajuda">Não sabe qual escolher? <button type="button" data-chat="ajuda">Responda 3 perguntas</button></p>
     <p class="nota">Preços sujeitos a mudança. Confirme o valor do dia pelo WhatsApp.</p>
     <div class="extras">
       <div><h3>Todo pacote inclui</h3><ul class="ok"><li>Acompanhamento do início ao fim</li><li>Veículo para a prova prática</li><li>Aulas e prova em carro manual</li><li>Matrícula, nos pacotes Bronze, Prata e Ouro</li></ul></div>
@@ -93,13 +98,27 @@
 
 <section class="contato" id="contato">
   <div class="miolo duas">
-    <div><h2>Vamos marcar sua primeira aula?</h2><p>Conte se é carro, moto ou os dois. A autoescola responde pelo WhatsApp.</p><a class="bt mar" data-wa="Olá! Vim pelo site e quero tirar minha CNH."><svg class="zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-2.960.78.79-2.890-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.140c-.25-.12-1.460-.72-1.690-.8-.22-.08-.39-.12-.55.130-.16.240-.63.790-.78.960-.14.160-.29.180-.53.060a6.700 6.700 0 0 1-3.360-2.940c-.25-.43.250-.4.720-1.340.08-.16.040-.3-.02-.42l-.75-1.810c-.2-.48-.4-.41-.55-.42h-.47a.9.900 0 0 0-.65.300 2.750 2.750 0 0 0-.86 2.040c0 1.210.880 2.370 1 2.540.12.160 1.730 2.640 4.190 3.700 1.560.67 2.170.73 2.950.61.470-.07 1.460-.6 1.660-1.170.21-.58.210-1.070.150-1.180-.06-.1-.23-.16-.47-.28Z"/></svg>(11) 98946-5634</a></div>
-    <dl class="info"><div><dt>Endereço</dt><dd>Rua Dona Matilde, 493<br>Vila Matilde, São Paulo</dd><dd><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Rua+Dona+Matilde+493+Vila+Matilde+S%C3%A3o+Paulo" target="_blank" rel="noopener">Traçar rota</a></dd></div><div><dt>Horário</dt><dd>Segunda a sexta, 8h às 19h<br>Sábado, 8h às 12h</dd></div><div><dt>Telefone</dt><dd><a href="tel:+551123660102">(11) 2366-0102</a></dd></div><div><dt>Instagram</dt><dd><a href="https://www.instagram.com/autoescola_sr2/" target="_blank" rel="noopener">@autoescola_sr2</a></dd></div></dl>
+    <div><h2>Vamos marcar sua primeira aula?</h2><p>Deixe seu nome e a conversa já abre no WhatsApp da autoescola.</p>
+      <form id="ficha" novalidate>
+        <label>Seu nome<input name="nome" autocomplete="given-name" maxlength="60"></label>
+        <label>Seu WhatsApp<input name="fone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 90000-0000" maxlength="20"></label>
+        <button class="bt mar"><svg class="zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-2.960.78.79-2.890-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.140c-.25-.12-1.460-.72-1.690-.8-.22-.08-.39-.12-.55.130-.16.240-.63.790-.78.960-.14.160-.29.180-.53.060a6.700 6.700 0 0 1-3.360-2.940c-.25-.43.250-.4.720-1.340.08-.16.040-.3-.02-.42l-.75-1.810c-.2-.48-.4-.41-.55-.42h-.47a.9.900 0 0 0-.65.300 2.750 2.750 0 0 0-.86 2.040c0 1.210.880 2.370 1 2.540.12.160 1.730 2.640 4.190 3.700 1.560.67 2.170.73 2.950.61.470-.07 1.460-.6 1.660-1.170.21-.58.210-1.070.150-1.180-.06-.1-.23-.16-.47-.28Z"/></svg>Chamar no WhatsApp</button>
+        <p class="av" id="fichaAviso" role="status">Seus dados vão só para a conversa. O site não guarda nome nem número.</p>
+      </form></div>
+    <dl class="info"><div><dt>Endereço</dt><dd>Rua Dona Matilde, 493<br>Vila Matilde, São Paulo</dd><dd><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Rua+Dona+Matilde+493+Vila+Matilde+S%C3%A3o+Paulo" target="_blank" rel="noopener">Traçar rota</a></dd></div><div><dt>Horário</dt><dd>Segunda a sexta, 8h às 19h<br>Sábado, 8h às 12h</dd></div><div><dt>WhatsApp e telefone</dt><dd><a data-wa="Olá! Vim pelo site e quero tirar minha CNH." data-de="contato">(11) 98946-5634</a></dd><dd><a href="tel:+551123660102">(11) 2366-0102</a></dd></div><div><dt>Instagram</dt><dd><a href="https://www.instagram.com/autoescola_sr2/" target="_blank" rel="noopener">@autoescola_sr2</a></dd></div></dl>
   </div>
 </section>
 </main>
 <footer><div class="miolo"><span>Autoescola Silvio Romero II</span><span>Rua Dona Matilde, 493, Vila Matilde, São Paulo</span><a href="#inicio">Voltar ao início</a></div></footer>
-<div class="barra" id="barra"><div><span id="barraTipo"></span><strong id="barraPreco"></strong></div><a class="bt am" id="barraZap"><svg class="zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-2.960.78.79-2.890-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.140c-.25-.12-1.460-.72-1.690-.8-.22-.08-.39-.12-.55.130-.16.240-.63.790-.78.960-.14.160-.29.180-.53.060a6.700 6.700 0 0 1-3.360-2.940c-.25-.43.250-.4.720-1.340.08-.16.040-.3-.02-.42l-.75-1.810c-.2-.48-.4-.41-.55-.42h-.47a.9.900 0 0 0-.65.300 2.750 2.750 0 0 0-.86 2.040c0 1.210.880 2.370 1 2.540.12.160 1.730 2.640 4.190 3.700 1.560.67 2.170.73 2.950.61.470-.07 1.460-.6 1.660-1.170.21-.58.210-1.070.150-1.180-.06-.1-.23-.16-.47-.28Z"/></svg>WhatsApp</a></div>
+<div class="barra" id="barra"><div><span id="barraTipo"></span><strong id="barraPreco"></strong></div><a class="bt am" id="barraZap" data-wa="Olá! Vim pelo site e quero tirar minha CNH." data-de="barra"><svg class="zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-2.960.78.79-2.890-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.140c-.25-.12-1.460-.72-1.690-.8-.22-.08-.39-.12-.55.130-.16.240-.63.790-.78.960-.14.160-.29.180-.53.060a6.700 6.700 0 0 1-3.360-2.940c-.25-.43.250-.4.720-1.340.08-.16.040-.3-.02-.42l-.75-1.810c-.2-.48-.4-.41-.55-.42h-.47a.9.900 0 0 0-.65.300 2.750 2.750 0 0 0-.86 2.040c0 1.210.880 2.370 1 2.540.12.160 1.730 2.640 4.190 3.700 1.560.67 2.170.73 2.950.61.470-.07 1.460-.6 1.660-1.170.21-.58.210-1.070.150-1.180-.06-.1-.23-.16-.47-.28Z"/></svg>WhatsApp</a></div>
+<button type="button" class="lanc" id="lanc" data-chat="flutuante"><svg class="zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-2.960.78.79-2.890-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.140c-.25-.12-1.460-.72-1.690-.8-.22-.08-.39-.12-.55.130-.16.240-.63.790-.78.960-.14.160-.29.180-.53.060a6.700 6.700 0 0 1-3.360-2.940c-.25-.43.250-.4.720-1.340.08-.16.040-.3-.02-.42l-.75-1.810c-.2-.48-.4-.41-.55-.42h-.47a.9.900 0 0 0-.65.300 2.750 2.750 0 0 0-.86 2.040c0 1.210.880 2.370 1 2.540.12.160 1.730 2.640 4.190 3.700 1.560.67 2.170.73 2.950.61.470-.07 1.460-.6 1.660-1.170.21-.58.210-1.070.150-1.180-.06-.1-.23-.16-.47-.28Z"/></svg>Tirar dúvida</button>
+<div class="convite" id="convite"><button type="button" class="cv" data-chat="convite"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ac2" d="M20 60a40 40 0 0 1 80 0"/><path id="ab2" d="M11.500 60a48.500 48.500 0 0 0 97 0"/></defs><circle cx="60" cy="60" r="59" fill="#fff"/><circle cx="60" cy="60" r="55" fill="none" stroke="#1c7a3f" stroke-width="4"/><path d="M34 42h52L60 90z" fill="#fff" stroke="#d9251d" stroke-width="4.500"/><text x="60" y="66" font-size="29" font-weight="700" text-anchor="middle" fill="#15469b" style="font-family:Georgia,'Times New Roman',serif">SR</text><g font-size="12.500" font-weight="900" text-anchor="middle" fill="#17181a"><text><textPath href="#ac2" startOffset="50%">AUTOESCOLA</textPath></text><text font-size="11.500"><textPath href="#ab2" startOffset="50%">SILVIO ROMERO II</textPath></text></g></svg><span><b>Carro, moto ou os dois?</b>Em 3 toques você já sai com o pedido pronto.</span></button><button type="button" class="cx" id="conviteX" aria-label="Fechar convite">&times;</button></div>
+<div class="veu" id="veu"></div>
+<div class="chat" id="chat" role="dialog" aria-modal="true" aria-labelledby="chatT" inert>
+  <div class="ct"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ac2" d="M20 60a40 40 0 0 1 80 0"/><path id="ab2" d="M11.500 60a48.500 48.500 0 0 0 97 0"/></defs><circle cx="60" cy="60" r="59" fill="#fff"/><circle cx="60" cy="60" r="55" fill="none" stroke="#1c7a3f" stroke-width="4"/><path d="M34 42h52L60 90z" fill="#fff" stroke="#d9251d" stroke-width="4.500"/><text x="60" y="66" font-size="29" font-weight="700" text-anchor="middle" fill="#15469b" style="font-family:Georgia,'Times New Roman',serif">SR</text><g font-size="12.500" font-weight="900" text-anchor="middle" fill="#17181a"><text><textPath href="#ac2" startOffset="50%">AUTOESCOLA</textPath></text><text font-size="11.500"><textPath href="#ab2" startOffset="50%">SILVIO ROMERO II</textPath></text></g></svg><div><b id="chatT">Silvio Romero II</b><span>Assistente do site</span></div><button type="button" id="chatX" aria-label="Fechar conversa">&times;</button><i id="chatP"></i></div>
+  <div class="cb" id="chatB" role="log" aria-live="polite"></div>
+  <div class="cr"><a class="bt vd" id="chatGo" hidden><svg class="zap" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-2.960.78.79-2.890-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.140c-.25-.12-1.460-.72-1.690-.8-.22-.08-.39-.12-.55.130-.16.240-.63.790-.78.960-.14.160-.29.180-.53.060a6.700 6.700 0 0 1-3.360-2.940c-.25-.43.250-.4.720-1.340.08-.16.040-.3-.02-.42l-.75-1.810c-.2-.48-.4-.41-.55-.42h-.47a.9.900 0 0 0-.65.300 2.750 2.750 0 0 0-.86 2.040c0 1.210.880 2.370 1 2.540.12.160 1.730 2.640 4.190 3.700 1.560.67 2.170.73 2.950.61.470-.07 1.460-.6 1.660-1.170.21-.58.210-1.070.150-1.180-.06-.1-.23-.16-.47-.28Z"/></svg>Continuar no WhatsApp</a><a class="direto" id="chatPular">Prefiro ir direto ao WhatsApp</a></div>
+</div>
 <script src="main.js"></script>
 </body>
 </html>
