@@ -44,3 +44,10 @@ test("movimento no painel manda para a loja o disponível, sem o que já foi ven
   fluxo.depoisDeGravar("movimentos", { id: "m1", produtoId: "tray-9", tipo: "entrada", qtd: 5 }); await rodarFila();
   assert.deepEqual(t.est.escritas.pop(), ["/products/9", { Product: { stock: 15 } }]);
 });
+test("só leitura: nada vai para a loja, e ao liberar sai o saldo do momento", async () => {
+  process.env.TRAY_SO_LEITURA = "1"; t.est.escritas.length = 0;
+  fluxo.depoisDeGravar("movimentos", { id: "m2", produtoId: "tray-9", tipo: "saida", qtd: 1 }); await rodarFila(); await rodarFila();
+  assert.equal(t.est.escritas.length, 0);
+  db.docs.mesclar("produtos", "tray-9", { estoque: 12 }); process.env.TRAY_SO_LEITURA = "0"; await rodarFila();
+  assert.deepEqual(t.est.escritas, [["/products/9", { Product: { stock: 10 } }]]);
+});

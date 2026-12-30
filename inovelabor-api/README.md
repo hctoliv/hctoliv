@@ -38,26 +38,20 @@ das chamadas feitas na loja de testes, com no mínimo 2 POST e 2 PUT em 2 recurs
 ## Instalar na VPS (Hostinger, ao lado do projeto rosa-franca)
 
 1. **Domínio**: no DNS do inovelabor.com.br, crie um registro `A` de `painel` apontando para `189.12.101.52`.
-2. **Baixar o código** (pelo terminal da VPS):
+2. **Instalar** (no terminal da VPS):
    ```sh
-   cd /opt && git clone -b claude/inovelabor-website-analysis-t3qv52 --depth 1 https://github.com/hctoliv/hctoliv.git inovelabor
-   cd /opt/inovelabor/inovelabor-api && cp .env.example .env && nano .env
+   git clone -b claude/tray-homologacao https://github.com/hctoliv/hctoliv.git /opt/inovelabor
+   cd /opt/inovelabor/inovelabor-api && ./instalar.sh
    ```
-   Preencha o `.env` (as chaves ficam só aqui).
-3. **Rede do rosa-franca**: `docker network ls | grep rosa` mostra o nome da rede. Se não for
-   `rosa-franca_default`, escreva `REDE_ROSA=<nome>` no `.env`.
-4. **Subir**: `docker compose up -d --build` e confira com `docker compose logs -f`.
-5. **Primeiro usuário**: `docker compose exec inovelabor-api node src/cli.js usuario seu@email "Seu nome"`
-   (a senha é pedida no terminal).
-6. **HTTPS pelo Caddy do rosa-franca**: no `Caddyfile` desse projeto, acrescente
-   ```
-   painel.inovelabor.com.br {
-       reverse_proxy inovelabor-api:3100
-   }
-   ```
-   e recarregue: `docker exec rosa-franca-caddy-1 caddy reload --config /etc/caddy/Caddyfile`.
-7. **Webhook da Tray**: peça ao suporte da Tray para mandar os eventos de pedido (`order`) para
-   `https://painel.inovelabor.com.br/webhook/tray/<WEBHOOK_SEGREDO>`.
+   Ele cria o `.env`, sobe o Painel, cria o primeiro usuário e, se você confirmar, acrescenta o endereço ao Caddy do rosa-franca.
+   Antes de mexer no Caddy ele faz uma cópia e, se o Caddy recusar a mudança, volta o arquivo ao que era. Pode rodar de novo sem perder nada.
+3. **Ligar a loja real, só leitura** (depois da aprovação da Tray e de instalar o app na loja): `./instalar.sh tray`.
+   Pede `api_address`, `code` e as duas chaves, sem mostrar, e só grava se a Tray confirmar que é a loja 1317908.
+   No fim mostra o endereço do webhook, para pedir à Partner Tech por chamado (escopo `order`). Esse endereço é um segredo.
+4. **Conferir** no Painel os pedidos, os produtos e o estoque.
+5. **Liberar a escrita**: `./instalar.sh liberar`. A partir daí o Painel atualiza estoque e envio na loja; o que ficou na fila sai nessa hora.
+
+`./instalar.sh estado` mostra a situação. As outras chaves (VHSYS, WhatsApp, frete) entram à mão no `.env`, seguidas de `docker compose up -d`.
 
 ## Pedidos da Tray: como entram sozinhos
 
@@ -86,7 +80,7 @@ A conferir na loja real: se `reference` (SKU) vem nos itens do pedido e se a loj
 ## Atualizar
 
 ```sh
-cd /opt/inovelabor && git pull && cd inovelabor-api && docker compose up -d --build
+cd /opt/inovelabor && git pull && cd inovelabor-api && ./instalar.sh
 ```
 O banco fica no volume `dados` e não se perde ao atualizar.
 

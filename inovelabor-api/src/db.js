@@ -36,7 +36,8 @@ const fila = {
     const prox = new Date(Date.now() + emSegundos * 1000).toISOString();
     db.prepare("INSERT OR IGNORE INTO fila(tipo,chave,dados,proxima,criado) VALUES(?,?,?,?,?)").run(tipo, chave, JSON.stringify(dados), prox, agora());
   },
-  proximas(n = 10) { return db.prepare("SELECT * FROM fila WHERE status='pendente' AND proxima<=? ORDER BY id LIMIT ?").all(agora(), n).map(r => ({ ...r, dados: JSON.parse(r.dados) })); },
+  // segurar: tipos que esperam na fila sem gastar tentativa (ex.: Tray em modo só leitura)
+  proximas(n = 10, segurar = []) { return db.prepare(`SELECT * FROM fila WHERE status='pendente' AND proxima<=? ${segurar.length ? `AND tipo NOT IN (${segurar.map(() => "?").join(",")})` : ""} ORDER BY id LIMIT ?`).all(agora(), ...segurar, n).map(r => ({ ...r, dados: JSON.parse(r.dados) })); },
   feita(id) { db.prepare("UPDATE fila SET status='feita', erro=NULL WHERE id=?").run(id); },
   falhou(id, tentativas, erro) {
     const max = 10;

@@ -289,7 +289,7 @@ let rodando = false;
 async function processarFila() {
   if (rodando) return; rodando = true;
   try {
-    for (const t of fila.proximas(10)) {
+    for (const t of fila.proximas(10, tray.soLeitura() ? ["estoque_tray", "pedido_enviado"] : [])) {
       try { await tarefas[t.tipo](t.dados); fila.feita(t.id); }
       catch (e) { console.error(JSON.stringify({ nivel: "erro", tarefa: t.tipo, id: t.id, tentativa: t.tentativas + 1, erro: String(e.message || e) })); fila.falhou(t.id, t.tentativas, e.message || e); }
     }

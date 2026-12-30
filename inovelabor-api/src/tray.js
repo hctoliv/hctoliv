@@ -30,6 +30,7 @@ async function pedirToken() {
 }
 
 async function chamar(metodo, caminho, corpo, repetindo = false) {
+  if (metodo !== "GET" && soLeitura()) throw new Error("Tray em modo só leitura");
   const tk = await pedirToken();
   const sep = caminho.includes("?") ? "&" : "?";
   const r = await fetch(`${API()}${caminho}${sep}access_token=${encodeURIComponent(tk)}`, {
@@ -57,8 +58,11 @@ async function idDoStatus(nome) {
 
 const amanha = () => new Date(Date.now() + 864e5).toISOString().slice(0, 10);
 
+// TRAY_SO_LEITURA=1: a loja só é lida. Estoque e "enviado" ficam guardados na fila e saem quando a trava for tirada.
+const soLeitura = () => process.env.TRAY_SO_LEITURA === "1";
+
 module.exports = {
-  ligado,
+  ligado, soLeitura,
   pedidoCompleto: id => chamar("GET", `/orders/${encodeURIComponent(id)}/complete`),
   // mais novos primeiro; a lista traz só o resumo (id, status, modified), o resto vem do pedidoCompleto
   listarPedidos: (pagina = 1, limite = 50) => chamar("GET", `/orders?sort=id_desc&limit=${limite}&page=${pagina}`),
