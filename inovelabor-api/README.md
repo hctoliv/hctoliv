@@ -32,6 +32,7 @@ das chamadas feitas na loja de testes, com no mínimo 2 POST e 2 PUT em 2 recurs
    docker run -it --rm -v ~/teste-tray/inovelabor-api:/app:ro -w /app node:24-alpine node src/homologar.js
    ```
    Ele pede os quatro dados sem mostrar nem gravar, cria só dados fictícios e para antes de escrever se a loja for a real.
+   Com `consultas` no fim do comando, roda só as leituras (token, pedidos, produtos e variações), sem criar nada.
 3. Copie o relatório que aparece no fim (segredos e dados de cliente já saem escondidos) e anexe ao chamado
    "Homologação - Loja InoveLabor - Pedidos, estoque e follow-up".
 

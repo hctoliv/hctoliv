@@ -48,3 +48,19 @@ test("token recusado é trocado sozinho, e trocar de loja não reaproveita o tok
   const antes = t.est.nTok; await tray.listarPedidos(); assert.equal(t.est.nTok, antes);
   process.env.TRAY_CODE = "c2"; await tray.listarPedidos(); assert.equal(t.est.nTok, antes + 1);
 });
+test("modo consultas não escreve nada e cobre produtos e variações", async () => {
+  const r = await executar({ api, ...chaves, soConsultas: true });
+  assert.equal(t.est.escritas.length, 0); assert.ok(r.passos.every(p => p.ok));
+  for (const rota of ["/products?", "/variants?"]) assert.equal(r.passos.filter(p => p.url.includes(rota)).length, 2);
+});
+test("limite: a chamada 171 espera completar um minuto, e o token é renovado uma vez só", async tst => {
+  process.env.TRAY_CODE = "c3"; const n = t.est.nTok;
+  await Promise.all([tray.listarPedidos(), tray.listarPedidos(), tray.listarPedidos()]); assert.equal(t.est.nTok, n + 1);
+  tst.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.now() + 120e3 });
+  let feitas = 0; const inicio = Date.now();
+  const todas = Promise.all(Array.from({ length: tray.LIMITE_POR_MINUTO + 1 }, () => tray.aguardarVaga().then(() => feitas++)));
+  const girar = async () => { for (let i = 0; i < 50; i++) await new Promise(ok => setImmediate(ok)); };
+  await girar(); assert.equal(feitas, 170);
+  tst.mock.timers.tick(59e3); await girar(); assert.equal(feitas, 170);
+  tst.mock.timers.tick(1e3); await girar(); assert.equal(feitas, 171); await todas; assert.equal(Date.now() - inicio, 60e3);
+});

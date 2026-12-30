@@ -1,5 +1,7 @@
 // Teste guiado na LOJA DE TESTES da Tray. Faz as chamadas que o Painel usa e monta as evidências da homologação.
-// Uso: node src/homologar.js   (pede as chaves no terminal, sem mostrar nem gravar)
+// Uso: node src/homologar.js            tudo
+//      node src/homologar.js consultas  só leitura: token, pedidos, produtos e variações
+// (pede as chaves no terminal, sem mostrar nem gravar)
 // Cria só dados fictícios e nunca escreve na loja real.
 const readline = require("node:readline");
 const LOJA_REAL = "1317908";
@@ -65,7 +67,7 @@ async function criarPedido(passo, passos, produtoId) {
   return null;
 }
 
-async function executar({ api, chave, segredo, code, avisar = () => {} }) {
+async function executar({ api, chave, segredo, code, soConsultas = false, avisar = () => {} }) {
   api = conferirEndereco(api);
   const passos = []; let token = "";
   const segredos = () => [chave, segredo, code, token].filter(Boolean);
@@ -97,8 +99,12 @@ async function executar({ api, chave, segredo, code, avisar = () => {} }) {
   const st = await passo("Achar o código do status ENVIADO", "GET", "/orders/statuses?all_status=1&limit=150&status=ENVIADO");
   const enviado = (st?.OrderStatuses || []).map(i => i.OrderStatus || i).find(i => String(i.status).trim().toUpperCase() === "ENVIADO")?.id;
 
-  await passo("Listar produtos", "GET", "/products?sort=id_asc&limit=1&page=1");
-  await passo("Listar variações", "GET", "/variants?sort=id_asc&limit=1&page=1");
+  const dia = d => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+  await passo("Listar produtos (primeira importação)", "GET", "/products?sort=id_asc&limit=1&page=1");
+  await passo("Listar produtos alterados desde uma data", "GET", `/products?sort=id_asc&limit=1&page=1&modified=${dia(-1)}`);
+  await passo("Listar variações (primeira importação)", "GET", "/variants?sort=id_asc&limit=1&page=1");
+  await passo("Listar variações alteradas num período", "GET", `/variants?sort=id_asc&limit=1&page=1&modified=${dia(-1)},${dia(1)}`);
+  if (soConsultas) return fim(`${passos.filter(p => p.ok).length} de ${passos.length} consultas deram certo. Nada foi criado nem alterado.`);
   const marca = "InoveLabor teste " + Date.now().toString(36);
   const cat = await passo("Criar categoria", "POST", "/categories", { Category: { name: marca, active: "1" } });
   if (cat?.id) await passo("Alterar categoria", "PUT", `/categories/${cat.id}`, { Category: { description: "Categoria de teste da integração" } });
@@ -147,7 +153,7 @@ if (require.main === module) (async () => {
   const code = await perguntar("code: "), chave = await perguntar("Consumer Key: "), segredo = await perguntar("Consumer Secret: ");
   if (!code || !chave || !segredo) throw new Error("Faltou preencher algum campo. Rode de novo.");
   console.log();
-  const r = await executar({ api, code, chave, segredo, avisar: console.log });
+  const r = await executar({ api, code, chave, segredo, soConsultas: process.argv[2] === "consultas", avisar: console.log });
   console.log(`\n${r.resumo}\n\n===== COPIE DAQUI =====\n${r.texto}\n===== ATÉ AQUI =====`);
 })().catch(e => { console.error("\n" + e.message); process.exit(1); });
 

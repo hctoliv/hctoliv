@@ -10,16 +10,44 @@ const ligado = () => !!(process.env.TRAY_CONSUMER_KEY && process.env.TRAY_CONSUM
 const dono = () => crypto.createHash("sha256").update([API(), process.env.TRAY_CONSUMER_KEY, process.env.TRAY_CODE].join("|")).digest("hex").slice(0, 16);
 const lerDaLoja = k => { const v = kv.ler(k); return v && v.dono === dono() ? v : null; };
 
-async function pedirToken() {
+// Limite da Tray: 180 requisições por minuto. Toda chamada passa por aqui e espera a vez; usamos 170 para ter folga.
+const LIMITE_POR_MINUTO = 170, JANELA = 60e3;
+const ultimas = []; // horário das chamadas do último minuto
+let pausadoAte = 0, vez = Promise.resolve();
+const dormir = ms => new Promise(ok => setTimeout(ok, ms));
+function aguardarVaga() {
+  vez = vez.then(async () => {
+    for (;;) {
+      const agora = Date.now();
+      while (ultimas.length && agora - ultimas[0] >= JANELA) ultimas.shift();
+      const falta = Math.max(pausadoAte - agora, ultimas.length >= LIMITE_POR_MINUTO ? ultimas[0] + JANELA - agora : 0);
+      if (falta <= 0) break;
+      await dormir(falta);
+    }
+    ultimas.push(Date.now());
+  });
+  return vez;
+}
+async function requisitar(url, opcoes) {
+  await aguardarVaga();
+  const r = await fetch(url, opcoes);
+  if (r.status === 429) pausadoAte = Date.now() + JANELA; // a Tray avisou que passou do limite: ninguém chama por 1 minuto
+  return r;
+}
+
+// o access_token vale 3 horas: renova 5 minutos antes de vencer, uma renovação por vez
+let renovando = null;
+const pedirToken = () => (renovando ||= obterToken().finally(() => { renovando = null; }));
+async function obterToken() {
   const atual = lerDaLoja("tray_token");
   if (atual && atual.expira && new Date(atual.expira).getTime() - Date.now() > 5 * 60e3) return atual.access_token;
   let r;
   if (atual && atual.refresh_token) {
-    r = await fetch(`${API()}/auth?refresh_token=${encodeURIComponent(atual.refresh_token)}`);
+    r = await requisitar(`${API()}/auth?refresh_token=${encodeURIComponent(atual.refresh_token)}`);
   }
   if (!r || !r.ok) {
     const corpo = new URLSearchParams({ consumer_key: process.env.TRAY_CONSUMER_KEY, consumer_secret: process.env.TRAY_CONSUMER_SECRET, code: process.env.TRAY_CODE });
-    r = await fetch(`${API()}/auth`, { method: "POST", body: corpo });
+    r = await requisitar(`${API()}/auth`, { method: "POST", body: corpo });
   }
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.access_token) throw new Error(`Tray auth ${r.status}: ${JSON.stringify(j).slice(0, 200)}`);
@@ -33,13 +61,16 @@ async function chamar(metodo, caminho, corpo, repetindo = false) {
   if (metodo !== "GET" && soLeitura()) throw new Error("Tray em modo só leitura");
   const tk = await pedirToken();
   const sep = caminho.includes("?") ? "&" : "?";
-  const r = await fetch(`${API()}${caminho}${sep}access_token=${encodeURIComponent(tk)}`, {
+  const r = await requisitar(`${API()}${caminho}${sep}access_token=${encodeURIComponent(tk)}`, {
     method: metodo,
     headers: corpo ? { "content-type": "application/json" } : {},
     body: corpo ? JSON.stringify(corpo) : undefined,
   });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && !repetindo) { kv.gravar("tray_token", null); return chamar(metodo, caminho, corpo, true); } // token recusado: gera outro e tenta uma vez
+  if (r.status === 401 && !repetindo) { // token recusado: marca como vencido, renova e tenta uma vez
+    const t = lerDaLoja("tray_token"); if (t && t.access_token === tk) kv.gravar("tray_token", { ...t, expira: null });
+    return chamar(metodo, caminho, corpo, true);
+  }
   if (r.status === 429) throw new Error("Tray: muitas chamadas (429), tentando mais tarde");
   if (!r.ok) throw new Error(`Tray ${metodo} ${caminho} ${r.status}: ${JSON.stringify(j).slice(0, 300)}`);
   return j;
@@ -62,7 +93,7 @@ const amanha = () => new Date(Date.now() + 864e5).toISOString().slice(0, 10);
 const soLeitura = () => process.env.TRAY_SO_LEITURA === "1";
 
 module.exports = {
-  ligado, soLeitura,
+  ligado, soLeitura, aguardarVaga, LIMITE_POR_MINUTO,
   pedidoCompleto: id => chamar("GET", `/orders/${encodeURIComponent(id)}/complete`),
   // mais novos primeiro; a lista traz só o resumo (id, status, modified), o resto vem do pedidoCompleto
   listarPedidos: (pagina = 1, limite = 50) => chamar("GET", `/orders?sort=id_desc&limit=${limite}&page=${pagina}`),
