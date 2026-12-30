@@ -9,6 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 DOMINIO="${DOMINIO:-painel.inovelabor.com.br}"
 CADDY="${CADDY:-rosa-franca-caddy-1}"
+REDE=inovelabor-caddy
 LOJA=1317908
 
 erro() { echo "ERRO: $*" >&2; exit 1; }
@@ -45,9 +46,11 @@ instalar)
   [ -n "$(ler WEBHOOK_SEGREDO)" ] || gravar WEBHOOK_SEGREDO "$(openssl rand -hex 16)"
   gravar PAINEL_URL "https://$DOMINIO"
   docker inspect "$CADDY" >/dev/null 2>&1 || erro "não achei o container $CADDY. Rode com CADDY=nome ./instalar.sh"
-  rede="$(docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{"\n"}}{{end}}' "$CADDY" | grep -v '^$' | head -1)"
-  [ -n "$rede" ] || erro "o $CADDY não está em nenhuma rede do Docker"
-  gravar REDE_ROSA "$rede"; echo "Rede: $rede"
+  # rede só entre o Caddy e o Painel: o Painel não enxerga os outros serviços da Rosa França
+  docker network inspect "$REDE" >/dev/null 2>&1 || docker network create --internal "$REDE" >/dev/null
+  docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{"\n"}}{{end}}' "$CADDY" | grep -qx "$REDE" || {
+    sim "Ligar o $CADDY à rede $REDE? Ele não reinicia" || erro "sem isso o endereço do Painel não abre"
+    docker network connect "$REDE" "$CADDY"; echo "Para continuar assim se o Caddy for recriado, inclua a rede $REDE no compose dele."; }
   subir --build
   if sim "Criar um usuário do Painel agora?"; then
     read -rp "E-mail: " email; read -rp "Nome: " nome

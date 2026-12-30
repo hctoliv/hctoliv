@@ -89,6 +89,7 @@ A conferir na loja real: o que a Tray responde ao consultar um pedido excluído 
 - **Chute de senha**: em 15 minutos, trava com 8 erros da mesma conta no mesmo endereço, 30 do mesmo endereço ou 100 da mesma conta.
 - **Página**: a CSP só deixa rodar os scripts da própria página (nonce) e o Turnstile. Ao incluir serviço de fora, ajuste `cspPainel` em `src/server.js`.
 - **PDF**: o documento roda sem script, sem rede e sem acesso a arquivos do servidor.
+- **Rede**: o Painel só divide rede com o Caddy (`inovelabor-caddy`). Ele não alcança o banco, o Redis nem a Evolution do rosa-franca; para ligar o WhatsApp é preciso abrir uma passagem só para a Evolution.
 - **Container**: disco só leitura, sem privilégios, até 1 GB de memória. Só `/data` e `/tmp` aceitam escrita.
 
 ## Atualizar

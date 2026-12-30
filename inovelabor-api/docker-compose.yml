@@ -1,5 +1,6 @@
 # Serviço de integração da InoveLabor (painel + Tray + VHSYS + aviso no WhatsApp).
-# Roda ao lado do projeto rosa-franca, usando o Caddy (HTTPS) e a Evolution API de lá.
+# Roda ao lado do projeto rosa-franca, usando o Caddy (HTTPS) de lá.
+# Fica fora da rede do rosa-franca: não alcança o banco, o Redis nem a Evolution de lá.
 services:
   inovelabor-api:
     build: .
@@ -12,7 +13,7 @@ services:
     volumes:
       - dados:/data
       - ../docs/inovelabor:/painel:ro
-    networks: [rosa]
+    networks: [saida, caddy]
     # se alguém invadir o Painel, fica preso aqui: sem privilégio, disco só leitura e sem consumir a VPS toda
     read_only: true
     tmpfs: ["/tmp:size=512m,mode=1777"]
@@ -28,6 +29,7 @@ volumes:
   dados:
 
 networks:
-  rosa:
+  saida: # internet (Tray, VHSYS, frete, Cloudflare)
+  caddy: # só o Painel e o Caddy; criada pelo instalar.sh
     external: true
-    name: ${REDE_ROSA:-rosa-franca_default}
+    name: inovelabor-caddy
