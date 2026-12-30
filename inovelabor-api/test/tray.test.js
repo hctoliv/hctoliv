@@ -47,7 +47,7 @@ test("primeira busca traz todo o histórico, sem mandar WhatsApp", async () => {
 test("sem mudança, a busca só lê a lista", async () => {
   t.est.chamadas.length = 0;
   assert.equal((await buscar()).gravados, 0);
-  assert.deepEqual(new Set(t.est.chamadas), new Set(["GET /web_api/orders"])); assert.equal(t.est.chamadas.length, 2);
+  assert.deepEqual(new Set(t.est.chamadas), new Set(["GET /web_api/orders", "GET /web_api/products", "GET /web_api/variants"])); assert.equal(t.est.chamadas.length, 4);
 });
 
 test("pedido novo pelo webhook avisa a equipe uma vez; depois pago e enviado", async () => {

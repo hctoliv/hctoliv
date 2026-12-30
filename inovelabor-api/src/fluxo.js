@@ -47,6 +47,7 @@ async function pedidoTray(idTray, { silencioso = false, modificado = "" } = {}) 
   const j = await tray.pedidoCompleto(idTray);
   const o = j.Order || j;
   const cli = o.Customer || {};
+  const end = lista(cli.CustomerAddresses, "CustomerAddress")[0] || {}; // a Tray pode mandar o endereço só aqui dentro
   const vendidos = lista(o.ProductsSold, "ProductsSold");
   const itensLista = [], semCadastro = [], itensDetalhe = [];
   const idPed = "tray-" + o.id;
@@ -77,13 +78,13 @@ async function pedidoTray(idTray, { silencioso = false, modificado = "" } = {}) 
   const dados = {
     origem: "Tray", trayId: String(o.id), numero: String(o.id),
     cliente: cli.company_name || cli.name || "Cliente da loja",
-    contato: cli.name || "", cidade: cli.city || "", uf: cli.state || "",
-    cep: String(cli.zip_code || o.zip_code || "").replace(/\D/g, ""),
+    contato: cli.name || "", cidade: cli.city || end.city || "", uf: cli.state || end.state || "",
+    cep: String(cli.zip_code || end.zip_code || o.zip_code || "").replace(/\D/g, ""),
     frete: o.shipment || "", freteValor: Number(o.shipment_value) || 0,
     obsCliente: o.customer_note || "", itensDetalhe,
     telefone: cli.cellphone || cli.phone || "", email: cli.email || "",
     itens: resumo.length > 140 ? resumo.slice(0, 137) + "…" : resumo,
-    valor: Number(o.total) || 0, pagamento: o.payment_form || "",
+    valor: Number(o.total) || 0, pagamento: o.payment_method || o.payment_form || "",
     statusTray: o.status || "", fase: faseFinal,
     criadoEm: antes?.criadoEm || dataTray(o.date, o.hour) || agora(),
     trayModificado: modificado || o.modified || "",
@@ -122,12 +123,75 @@ async function pedidoTray(idTray, { silencioso = false, modificado = "" } = {}) 
 // mais novos e só abre os que mudaram. Cobre webhook perdido, serviço fora do ar e mudança feita dentro da Tray.
 const espera = ms => new Promise(ok => setTimeout(ok, ms));
 let sincronizando = false;
+
+async function todasPaginas(buscar, grupo, item, pausa) {
+  const vistos = new Map();
+  for (let pag = 1; pag <= 1000; pag++) {
+    const novos = lista((await buscar(pag))[grupo], item).filter(i => i.id && !vistos.has(String(i.id)));
+    if (!novos.length) break;
+    novos.forEach(i => vistos.set(String(i.id), i));
+    if (novos.length < 50) break;
+    await espera(pausa);
+  }
+  return [...vistos.values()];
+}
+const txt = x => String(x ?? "").trim();
+// Catálogo da loja -> Produtos do painel. Na primeira vez traz tudo; depois, só o que mudou desde o dia anterior.
+// O estoque da Tray só entra na primeira vez que o produto aparece: daí em diante vale o do painel.
+async function sincronizarProdutos(pausa) {
+  const sit = kv.ler("tray_produtos") || {};
+  const inicio = agora();
+  const desde = sit.ultima ? new Date(new Date(sit.ultima).getTime() - 864e5).toISOString().slice(0, 10) : null;
+  const produtos = await todasPaginas(p => tray.listarProdutos(p, desde), "Products", "Product", pausa);
+  const variacoes = await todasPaginas(p => tray.listarVariacoes(p, desde), "Variants", "Variant", pausa);
+  const painel = docs.todos("produtos"), movidos = new Set(docs.todos("movimentos").map(m => m.produtoId));
+  const nomes = new Map(produtos.map(p => [String(p.id), p]));
+  const linhas = produtos.filter(p => String(p.is_kit) !== "1" && String(p.has_variation) !== "1").map(p => ({ trayId: String(p.id), varId: "", nome: txt(p.name), o: p, marca: txt(p.brand) }));
+  for (const v of variacoes) {
+    const pai = nomes.get(String(v.product_id)), irmao = painel.find(x => String(x.trayId || "") === String(v.product_id));
+    if (String(pai?.is_kit) === "1") continue;
+    const op = lista(v.Sku).map(s => txt(s.value)).filter(Boolean).join(" / ");
+    linhas.push({ trayId: String(v.product_id), varId: String(v.id), nome: [txt(pai?.name) || txt(irmao?.trayNome) || "Produto " + v.product_id, op].filter(Boolean).join(" · "), pai: txt(pai?.name), o: v, marca: txt(pai?.brand) || txt(irmao?.marca) });
+  }
+  let novos = 0;
+  for (const { trayId, varId, nome, pai, o, marca } of linhas) {
+    const sku = txt(o.reference), ean = txt(o.ean);
+    const livre = x => !x.trayVariacaoId && (!x.trayId || String(x.trayId) === trayId); // ainda não ligado a outro item da loja
+    const x = painel.find(x => varId ? String(x.trayVariacaoId || "") === varId : String(x.trayId || "") === trayId && !x.trayVariacaoId)
+      || (sku && painel.find(x => livre(x) && txt(x.sku).toLowerCase() === sku.toLowerCase()))
+      || (ean && painel.find(x => livre(x) && txt(x.codigoBarras) === ean));
+    const estoque = Math.max(0, Math.floor(Number(o.stock) || 0)), preco = Number(o.price) || 0;
+    const d = { trayId, ...(varId ? { trayVariacaoId: varId } : {}), ...(pai ? { trayNome: pai } : {}), ...(preco ? { preco } : {}) };
+    if (!x?.trayEstoqueEm) {
+      d.trayEstoqueEm = inicio;
+      if (!x || !movidos.has(x.id)) Object.assign(d, { estoque, trayInicial: true }); // já contado no painel: não mexe
+    }
+    if (!x) {
+      const id = `tray-${trayId}${varId ? "-" + varId : ""}`;
+      painel.push(docs.gravar("produtos", id, { nome, sku, codigoBarras: ean, marca, minimo: 0, criadoEm: inicio, ...d })); novos++;
+      continue;
+    }
+    if (!x.marca && marca) d.marca = marca;
+    if (!x.codigoBarras && ean) d.codigoBarras = ean;
+    if (!x.sku && sku) d.sku = sku;
+    if (Object.keys(d).some(k => x[k] !== d[k])) Object.assign(x, docs.mesclar("produtos", x.id, d));
+  }
+  kv.gravar("tray_produtos", { ultima: inicio });
+  return novos;
+}
+// O saldo da Tray já vem sem os pedidos em aberto. O painel guarda o que está na prateleira, então eles voltam para a conta uma vez.
+function fecharEstoqueInicial() {
+  for (const p of docs.todos("produtos").filter(p => p.trayInicial)) docs.mesclar("produtos", p.id, { estoque: (Number(p.estoque) || 0) + reservadoOutros(p.id, null), trayInicial: false });
+}
 async function sincronizarTray({ pausa = 400 } = {}) { // 400 ms entre pedidos: fica abaixo de 180 chamadas por minuto
   if (sincronizando || !tray.ligado()) return null;
   sincronizando = true;
   const sit = kv.ler("tray_sync") || {}; const primeira = !sit.importado;
-  let vistos = 0, gravados = 0, falhas = 0;
+  let vistos = 0, gravados = 0, falhas = 0, produtosNovos = 0, erroProdutos = null;
   try {
+    // produtos antes dos pedidos, para cada item já achar o seu cadastro
+    try { produtosNovos = await sincronizarProdutos(pausa); }
+    catch (e) { if (primeira) throw e; erroProdutos = String(e.message || e).slice(0, 200); }
     const ids = new Set();
     for (let pag = 1; pag <= (primeira ? 200 : 2); pag++) {
       const itens = lista((await tray.listarPedidos(pag)).Orders, "Order").filter(o => o.id && !ids.has(String(o.id)));
@@ -142,12 +206,13 @@ async function sincronizarTray({ pausa = 400 } = {}) { // 400 ms entre pedidos: 
         await espera(pausa);
       }
     }
-    kv.gravar("tray_sync", { importado: sit.importado || (vistos ? agora() : null), ultima: agora(), vistos, gravados, erro: null });
+    fecharEstoqueInicial();
+    kv.gravar("tray_sync", { importado: sit.importado || (vistos ? agora() : null), ultima: agora(), vistos, gravados, erro: erroProdutos });
   } catch (e) {
     kv.gravar("tray_sync", { ...sit, erro: String(e.message || e).slice(0, 200) });
     throw e;
   } finally { sincronizando = false; }
-  return { vistos, gravados, falhas };
+  return { vistos, gravados, falhas, produtosNovos };
 }
 const situacaoTray = () => { const s = kv.ler("tray_sync") || {}; return { ligado: tray.ligado(), importado: s.importado || null, ultima: s.ultima || null, erro: s.erro ? "A última busca na Tray falhou" : null }; };
 
@@ -200,7 +265,9 @@ const tarefas = {
   async orcamento_cliente(d) { await require("./orcamento").enviarAoCliente(d); },
   async estoque_tray(d) {
     const p = docs.um("produtos", d.produtoId); if (!p || !tray.ligado()) return;
-    const qtd = Math.max(0, Math.floor(Number(p.estoque) || 0));
+    if (!kv.ler("tray_sync")?.importado || p.trayInicial) throw new Error("aguardando a primeira importação da Tray");
+    // manda o disponível: a Tray já desconta na venda o que ainda está na prateleira esperando envio
+    const qtd = Math.max(0, Math.floor((Number(p.estoque) || 0) - reservadoOutros(p.id, null)));
     if (p.trayVariacaoId) await tray.estoqueVariacao(p.trayVariacaoId, qtd);
     else if (p.trayId) await tray.estoqueProduto(p.trayId, qtd);
   },

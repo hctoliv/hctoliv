@@ -19,6 +19,22 @@ sem chave, aquele passo é pulado e o resto funciona.
 Tudo que fala com fora passa por uma fila com nova tentativa automática (15 s, 30 s, 1 min… até 1 h,
 10 tentativas). Veja a fila em `GET /api/status` (logado).
 
+## Homologar na loja de testes da Tray (antes de ligar na loja real)
+
+A Tray só libera o app na loja real depois da homologação (até 120 dias após o envio das chaves). Ela pede as evidências
+das chamadas feitas na loja de testes, com no mínimo 2 POST e 2 PUT em 2 recursos.
+
+1. Entre na loja de testes (acesso no link de chaves da Tray), instale o app e copie o `code` e o `api_address`
+   (aparecem na instalação e em *Meus Aplicativos*).
+2. No terminal da VPS, que é o IP informado à Tray:
+   ```sh
+   git clone -b claude/tray-homologacao --depth 1 https://github.com/hctoliv/hctoliv.git ~/teste-tray
+   docker run -it --rm -v ~/teste-tray/inovelabor-api:/app:ro -w /app node:24-alpine node src/homologar.js
+   ```
+   Ele pede os quatro dados sem mostrar nem gravar, cria só dados fictícios e para antes de escrever se a loja for a real.
+3. Copie o relatório que aparece no fim (segredos e dados de cliente já saem escondidos) e anexe ao chamado
+   "Homologação - Loja InoveLabor - Pedidos, estoque e follow-up".
+
 ## Instalar na VPS (Hostinger, ao lado do projeto rosa-franca)
 
 1. **Domínio**: no DNS do inovelabor.com.br, crie um registro `A` de `painel` apontando para `189.12.101.52`.
@@ -51,7 +67,15 @@ Tudo que fala com fora passa por uma fila com nova tentativa automática (15 s, 
 - Pedido sem pagamento e pedido cancelado sem pagamento aparecem em Vendas › Follow-up.
 - Teste com a Tray simulada: `npm test`.
 
-A conferir com as chaves reais: nomes dos campos na lista (`Orders[].Order.status`, `modified`), `sort=id_desc` e `payment_date`.
+A conferir na loja real: se `reference` (SKU) vem nos itens do pedido e se a loja baixa o estoque na compra ou só no pagamento.
+
+## Produtos e estoque da Tray
+
+- **Na primeira vez**: traz o catálogo, com uma linha por variação, preço e estoque. Casa por SKU ou código de barras com o que já existe
+  e não troca nome, preço B2B, mínimo nem estoque já movimentado no painel. Kits ficam de fora.
+- **Depois**: a cada 15 minutos traz produto novo e preço alterado. O estoque passa a valer pelo painel.
+- **Do painel para a loja**: cada movimento manda o disponível (estoque menos o reservado em pedidos abertos), para não vender de novo o que já saiu.
+  Depois de ligar, ajuste estoque pelo painel: o que for digitado direto na Tray é substituído no próximo movimento do produto.
 
 ## Ligar produtos
 
