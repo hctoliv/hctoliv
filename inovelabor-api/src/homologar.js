@@ -26,6 +26,45 @@ function conferirEndereco(txt) {
   return u.origin + p;
 }
 
+// CPF fictício com dígitos válidos (a Tray recusa CPF inválido)
+function cpfFicticio(base = String(Math.floor(Math.random() * 1e9)).padStart(9, "0")) {
+  let c = base;
+  for (const peso of [10, 11]) { const s = [...c].reduce((t, d, i) => t + d * (peso - i), 0) * 10 % 11; c += s === 10 ? 0 : s; }
+  return c;
+}
+// O que cada loja exige no cadastro varia. Se a Tray apontar campo em falta, completa com dado fictício e tenta de novo,
+// para não ser preciso colar as chaves outra vez. As tentativas recusadas continuam no relatório.
+const EXTRAS = {
+  Order: { payment_form: "Boleto", session_id: () => "teste" + Date.now().toString(36) },
+  Customer: { cellphone: "11900000000", phone: "1100000000", gender: "0", type: "0", nickname: "Teste", newsletter: "0", cpf: () => cpfFicticio(), email: () => `teste-${Date.now().toString(36)}@example.com` },
+  CustomerAddress: { recipient: "Cliente Teste", complement: "Sala 1", type: "1", active: "1" },
+  ProductsSold: { name: "Becker teste", reference: "TESTE", weight: "100", variant_id: "0" },
+};
+async function criarPedido(passo, passos, produtoId) {
+  const Order = { point_sale: "PARTICULAR", shipment: "Sedex", shipment_value: "15.00", payment_form: "Boleto",
+    Customer: { type: "0", name: "Cliente Teste", cpf: cpfFicticio(), email: EXTRAS.Customer.email(), rg: "000000000", birth_date: "1990-01-01", gender: "0", phone: "1100000000",
+      CustomerAddress: [{ type: "1", address: "Rua de Teste", zip_code: "01001000", number: "100", neighborhood: "Centro", city: "São Paulo", state: "SP", country: "BRA" }] },
+    ProductsSold: [{ product_id: produtoId, price: "10.00", original_price: "10.00", quantity: "2" }] };
+  const partes = { Order, Customer: Order.Customer, CustomerAddress: Order.Customer.CustomerAddress[0], ProductsSold: Order.ProductsSold[0] };
+  const tentados = new Set();
+  for (let n = 1; n <= 5; n++) {
+    const r = await passo("Criar pedido fictício" + (n > 1 ? ` (${n}ª tentativa)` : ""), "POST", "/orders", { Order });
+    if (r) return r;
+    const u = passos.at(-1), causas = u.status === 400 && u.retorno?.causes;
+    let completou = false;
+    if (causas && typeof causas === "object") (function ver(o, parte) {
+      for (const [k, v] of Object.entries(o)) {
+        if (partes[k]) { if (v && typeof v === "object") ver(v, k); continue; }
+        const extra = EXTRAS[parte]?.[k];
+        if (extra !== undefined && !tentados.has(parte + k)) { tentados.add(parte + k); partes[parte][k] = typeof extra === "function" ? extra() : extra; completou = true; }
+        else if (/^\d+$/.test(k) && v && typeof v === "object") ver(v, parte);
+      }
+    })(causas, "Order");
+    if (!completou) return null;
+  }
+  return null;
+}
+
 async function executar({ api, chave, segredo, code, avisar = () => {} }) {
   api = conferirEndereco(api);
   const passos = []; let token = "";
@@ -69,10 +108,7 @@ async function executar({ api, chave, segredo, code, avisar = () => {} }) {
   if (va?.id) await passo("Atualizar estoque da variação", "PUT", `/variants/${va.id}`, { Variant: { stock: 9 } });
 
   let campos = [];
-  const pe = pr?.id && await passo("Criar pedido fictício", "POST", "/orders", { Order: { point_sale: "PARTICULAR", shipment: "Sedex", shipment_value: "15.00",
-    Customer: { name: "Cliente Teste", email: `teste-${Date.now().toString(36)}@example.com`, rg: "000000000", birth_date: "1990-01-01",
-      CustomerAddress: [{ address: "Rua de Teste", zip_code: "01001000", number: "100", neighborhood: "Centro", city: "São Paulo", state: "SP", country: "BRA" }] },
-    ProductsSold: [{ product_id: String(pr.id), price: "10.00", original_price: "10.00", quantity: "2" }] } });
+  const pe = pr?.id && await criarPedido(passo, passos, String(pr.id));
   if (pe?.order_id) {
     const c = await passo("Abrir o pedido completo", "GET", `/orders/${pe.order_id}/complete`);
     const o = c && (c.Order || c), cli = o?.Customer || {}, um = (x, k) => { const i = [].concat(x || [])[0] || {}; return i[k] || i; };
@@ -113,4 +149,4 @@ if (require.main === module) (async () => {
   console.log(`\n${r.resumo}\n\n===== COPIE DAQUI =====\n${r.texto}\n===== ATÉ AQUI =====`);
 })().catch(e => { console.error("\n" + e.message); process.exit(1); });
 
-module.exports = { executar, conferirEndereco, limpar };
+module.exports = { executar, conferirEndereco, cpfFicticio };

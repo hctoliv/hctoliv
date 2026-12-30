@@ -13,7 +13,10 @@ function iniciar() {
       if (Object.keys(c.Order).some(k => !ORDER_PUT.includes(k))) return ok({ message: "Order blocked." }, 400);
       return ok({ message: "Saved", id, code: 200 });
     }
-    if (rec === "orders") { est.pedido(9001, "AGUARDANDO PAGAMENTO"); return ok({ message: "Created", order_id: "9001", customer_id: "5", code: 201 }, 201); }
+    if (rec === "orders") {
+      const cli = c.Order.Customer, falta = Object.fromEntries((est.exige || ["cpf"]).filter(k => !cli[k]).map(k => [k, ["Este campo não pode ser deixado em branco."]]));
+      if (Object.keys(falta).length) return ok({ code: 400, url: "/orders", name: "Bad Request", causes: { Customer: falta } }, 400);
+      est.pedido(9001, "AGUARDANDO PAGAMENTO"); return ok({ message: "Created", order_id: "9001", customer_id: "5", code: 201 }, 201); }
     ok({ message: id ? "Saved" : "Created", id: id || "31", code: id ? 200 : 201 }, id ? 200 : 201);
   };
   const dia = d => new Date(Date.now() - d * 864e5 - 3 * 3600e3).toISOString();

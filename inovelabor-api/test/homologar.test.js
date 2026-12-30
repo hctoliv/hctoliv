@@ -2,7 +2,7 @@ const { test, before, after, beforeEach } = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
 const { iniciar } = require("./tray-simulada");
-const { executar, conferirEndereco } = require("../src/homologar");
+const { executar, conferirEndereco, cpfFicticio } = require("../src/homologar");
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "inovelabor-"));
 let t, tray, db, api;
@@ -20,6 +20,18 @@ test("na loja de testes: todas as chamadas passam e o relatório não traz segre
   assert.deepEqual(r.passos.filter(p => !p.ok), []); assert.match(r.resumo, /mínimo pedido pela Tray \(2 POST e 2 PUT\) foi atingido/);
   for (const s of [...Object.values(chaves), t.est.token, "RENOVA-SECRETO", "Cliente Teste", "Cliente 9001", "Rua de Teste", "@example.com"]) assert.ok(!r.texto.includes(s), s);
   assert.deepEqual(r.campos.filter(c => c[1] !== "veio").map(c => c[0]), ["frete"]);
+});
+test("CPF fictício tem dígitos válidos", () => {
+  assert.equal(cpfFicticio("529982247"), "52998224725"); assert.equal(cpfFicticio("111444777"), "11144477735");
+});
+test("se a loja exigir outro campo, completa e tenta de novo; se não souber completar, para", async () => {
+  t.est.exige = ["cpf", "cellphone"];
+  let r = await executar({ api, ...chaves });
+  assert.deepEqual(r.passos.filter(p => /pedido fictício/.test(p.titulo)).map(p => p.status), [400, 201]);
+  assert.equal(r.passos.at(-1).titulo, "Marcar o pedido como enviado, com rastreio"); assert.ok(r.passos.at(-1).ok);
+  t.est.exige = ["campo_desconhecido"]; r = await executar({ api, ...chaves });
+  assert.equal(r.passos.filter(p => /pedido fictício/.test(p.titulo)).length, 1);
+  t.est.exige = null;
 });
 test("loja real ou loja não identificada: não escreve nada", async () => {
   for (const loja of ["1317908", undefined]) { t.est.loja = loja; await executar({ api, ...chaves }); }
