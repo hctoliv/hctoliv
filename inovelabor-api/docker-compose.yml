@@ -13,6 +13,16 @@ services:
       - dados:/data
       - ../docs/inovelabor:/painel:ro
     networks: [rosa]
+    # se alguém invadir o Painel, fica preso aqui: sem privilégio, disco só leitura e sem consumir a VPS toda
+    read_only: true
+    tmpfs: ["/tmp:size=512m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    mem_limit: 1g
+    memswap_limit: 1g
+    cpus: 1.5
+    pids_limit: 300
 
 volumes:
   dados:

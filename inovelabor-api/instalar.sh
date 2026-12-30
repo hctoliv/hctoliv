@@ -3,6 +3,7 @@
 #   ./instalar.sh          instala ou atualiza o Painel (sem ligar a loja)
 #   ./instalar.sh tray     liga a loja real em modo só leitura (depois da aprovação da Tray)
 #   ./instalar.sh liberar  deixa o Painel atualizar estoque e envio na loja
+#   ./instalar.sh captcha  liga o Turnstile da Cloudflare no login (use "captcha desligar" para tirar)
 #   ./instalar.sh estado   mostra se está tudo no ar
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -31,6 +32,7 @@ estado() {
   if [ -n "$(ler TRAY_CONSUMER_KEY)" ]; then
     if [ "$(ler TRAY_SO_LEITURA)" = 0 ]; then echo "Loja: ligada, lendo e atualizando"; else echo "Loja: ligada, só leitura"; fi
   else echo "Loja: desligada"; fi
+  if [ -n "$(ler TURNSTILE_SITE_KEY)" ] && [ -n "$(ler TURNSTILE_SECRET)" ]; then echo "Captcha no login: ligado"; else echo "Captcha no login: desligado"; fi
   docker compose logs --no-log-prefix --tail 300 2>/dev/null | grep '"tray_sync"' | tail -1 || true
 }
 
@@ -87,6 +89,22 @@ liberar)
   [ -n "$(ler TRAY_CONSUMER_KEY)" ] || erro "a loja ainda não está ligada"
   sim "Já conferiu o estoque no Painel? A partir de agora ele muda o estoque do site" || exit 0
   gravar TRAY_SO_LEITURA 0; subir; estado ;;
+captcha)
+  [ -f .env ] || erro "rode ./instalar.sh primeiro"
+  if [ "${2:-}" = desligar ]; then gravar TURNSTILE_SITE_KEY ""; gravar TURNSTILE_SECRET ""; subir; estado; exit 0; fi
+  echo "Chaves do widget do Turnstile (Cloudflare > Turnstile), criado para o domínio $DOMINIO."
+  read -rp "Site key (chave do site, pública): " site; site="$(printf %s "$site" | tr -d '[:space:]')"
+  [[ "$site" =~ ^[A-Za-z0-9_-]{10,100}$ ]] || erro "a site key não parece válida. Não gravei nada."
+  secreto _ "Secret key (chave secreta)"; segredo="$RESP"
+  [ "$site" != "$segredo" ] || erro "você colou a mesma chave duas vezes. Não gravei nada."
+  # pergunta à Cloudflare se a secret existe antes de gravar: chave errada trancaria o login
+  resp="$(S="$segredo" docker compose exec -T -e S inovelabor-api node -e '
+    fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",body:new URLSearchParams({secret:process.env.S,response:"teste"})})
+      .then(r=>r.json()).then(j=>console.log((j["error-codes"]||[]).join(","))).catch(()=>console.log("sem resposta"))')"
+  [ "$resp" = "invalid-input-response" ] || erro "a Cloudflare não reconheceu a secret key ($resp). Não gravei nada."
+  gravar TURNSTILE_SITE_KEY "$site"; gravar TURNSTILE_SECRET "$segredo"
+  subir; estado
+  echo "Abra https://$DOMINIO e entre. Se algo der errado: ./instalar.sh captcha desligar" ;;
 estado) [ -f .env ] || erro "ainda não instalado"; estado ;;
-*) erro "use: ./instalar.sh [tray|liberar|estado]" ;;
+*) erro "use: ./instalar.sh [tray|liberar|captcha|estado]" ;;
 esac

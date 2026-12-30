@@ -53,6 +53,7 @@ const fila = {
 const kv = {
   ler(k) { const r = db.prepare("SELECT v FROM kv WHERE k=?").get(k); return r ? JSON.parse(r.v) : null; },
   gravar(k, v) { db.prepare("INSERT INTO kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(k, JSON.stringify(v)); },
+  apagar(k) { db.prepare("DELETE FROM kv WHERE k=?").run(k); },
 };
 
 module.exports = { db, docs, fila, kv, agora, novoId };

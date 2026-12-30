@@ -1508,7 +1508,7 @@ function vEstoque(){
 let camStop=null,camUltimo={c:"",t:0};
 function camAchou(c){const t=Date.now();if(c===camUltimo.c&&t-camUltimo.t<1800)return;camUltimo={c,t};lerCodigo(c)}
 function fecharCam(){try{camStop&&camStop()}catch(_){}camStop=null;const o=document.getElementById("camOv");if(o)o.remove()}
-function carregarZxing(){return window.ZXingBrowser?Promise.resolve():new Promise((ok,erro)=>{const s=document.createElement("script");s.src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js";s.onload=ok;s.onerror=()=>erro(new Error("Não deu para carregar o leitor da câmera."));document.head.appendChild(s)})}
+function carregarZxing(){return window.ZXingBrowser?Promise.resolve():new Promise((ok,erro)=>{const s=document.createElement("script");s.src="vendor/zxing-browser.min.js";s.onload=ok;s.onerror=()=>erro(new Error("Não deu para carregar o leitor da câmera."));document.head.appendChild(s)})}
 async function abrirCam(){
   fecharCam();const ov=document.createElement("div");ov.id="camOv";ov.className="cam-ov";
   ov.innerHTML='<div class="cam-box"><video playsinline muted autoplay></video><div class="cam-mira"></div><div class="cam-msg">Aponte para o código de barras</div><button class="btn pri" type="button" id="camFechar">Fechar câmera</button></div>';
@@ -2026,7 +2026,7 @@ async function verPdf(pr){ // no servidor: PDF de verdade; no demo/prévia: o do
     if(!r.ok)throw new Error((await r.json().catch(()=>({}))).erro||"falhou");
     w.location.href=URL.createObjectURL(await r.blob())}
   catch(e){w.close();toast("Não deu para gerar o PDF ("+e.message+"). Abrindo o documento.");abrirDoc(pr)}}
-function abrirDoc(pr){const w=window.open("","_blank");if(!w){toast("Libere as janelas do navegador para ver o documento.");return}w.document.open();w.document.write(docProposta(pr));w.document.close()}
+function abrirDoc(pr){const w=window.open("","_blank");if(!w){toast("Libere as janelas do navegador para ver o documento.");return}w.document.open();w.document.write(docProposta(pr));w.document.close();const b=w.document.querySelector(".baixar");if(b){b.removeAttribute("onclick");b.onclick=()=>w.print()}}
 async function novaPropostaDe(neg){
   const n=S.propostas.reduce((a,x)=>Math.max(a,N(x.numero)),2000)+1;
   const d={numero:n,negocioId:neg?neg.id:"",cliente:neg?neg.cliente:"",contato:neg&&neg.contato||"",telefone:neg?neg.telefone||"":"",email:neg?neg.email||"":"",cnpj:neg&&neg.cnpj||"",itens:[],descontoPct:0,frete:0,validadeDias:10,pagamento:"Boleto 28 dias para CNPJ, ou Pix com 5% de desconto",prazoEntrega:"Até 5 dias úteis após a aprovação (itens em estoque)",status:"rascunho",criadoEm:now(),origem:neg?"Orçamento":"Manual"};
@@ -2374,14 +2374,18 @@ function showLogin(state,erro){
      +'<label class="lf" for="lgEmail">E-mail<input id="lgEmail" type="email" autocomplete="username" required></label>'
      +'<label class="lf" for="lgSenha">Senha<input id="lgSenha" type="password" autocomplete="current-password" required></label>'
      +(erro?'<div class="banner"><span>'+esc(erro)+'</span></div>':"")
+     +(window.CAPTCHA_SITE?'<div id="lgCaptcha" style="min-height:65px"></div>':"")
      +'<button class="btn pri" type="submit" id="lgBtn">Entrar</button></form>'
      +'<p class="fine">Esqueceu a senha? Fale com o Hector para criar uma nova.</p>';
     c.innerHTML=h;const f=$("loginForm");$("lgEmail").focus();
     let pedeCodigo=false;
     const aviso=m=>{let el=$("lgAviso");if(!el){el=document.createElement("div");el.id="lgAviso";el.className="banner";el.setAttribute("role","alert");f.insertBefore(el,$("lgBtn"))}el.textContent=m};
-    f.onsubmit=async ev=>{ev.preventDefault();const bt=$("lgBtn");bt.disabled=true;bt.textContent="Entrando…";
-      try{const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:$("lgEmail").value.trim(),senha:$("lgSenha").value,codigo:pedeCodigo?$("lgCodigo").value.trim():undefined})});
-        const j=await r.json().catch(()=>({}));
+    const robo=captchaLogin(aviso);
+    f.onsubmit=async ev=>{ev.preventDefault();const bt=$("lgBtn");
+      const captcha=robo.token();if(window.CAPTCHA_SITE&&!captcha){aviso("Aguarde a verificação da Cloudflare terminar e tente de novo.");return}
+      bt.disabled=true;bt.textContent="Entrando…";
+      try{const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:$("lgEmail").value.trim(),senha:$("lgSenha").value,codigo:pedeCodigo?$("lgCodigo").value.trim():undefined,captcha:captcha||undefined})});
+        const j=await r.json().catch(()=>({}));if(!r.ok&&j.precisaCodigo)robo.renovar();
         if(!r.ok&&j.precisaCodigo){
           if(!pedeCodigo){pedeCodigo=true;const l=document.createElement("label");l.className="lf";l.htmlFor="lgCodigo";l.innerHTML='Código do aplicativo ou de reserva<input id="lgCodigo" autocomplete="one-time-code" autocapitalize="none" maxlength="24" required>';f.insertBefore(l,bt);$("lgEmail").readOnly=$("lgSenha").readOnly=true}
           aviso(j.erro);bt.disabled=false;bt.textContent="Confirmar";$("lgCodigo").value="";$("lgCodigo").focus();return}
@@ -2400,6 +2404,15 @@ function showLogin(state,erro){
   else h+='<div class="banner"><span>Para entrar, acesse com sua conta Claude. O acesso é liberado por convite da InoveLabor.</span></div>';
   h+='<p class="fine">Acesso seguro com a sua conta. Não pedimos senha aqui.</p>';
   c.innerHTML=h;const b=$("entrar");if(b){b.onclick=entrar;b.focus()}
+}
+/* Cloudflare Turnstile: só aparece quando o servidor manda a chave do site. Cada token vale para uma tentativa. */
+function carregarTurnstile(){return window.turnstile?Promise.resolve():new Promise((ok,erro)=>{const s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.onload=ok;s.onerror=()=>{s.remove();erro(new Error())};document.head.appendChild(s)})}
+function captchaLogin(aviso){
+  let id=null,tk="";const caixa=$("lgCaptcha");if(!window.CAPTCHA_SITE||!caixa)return {token:()=>"",renovar(){}};
+  carregarTurnstile().then(()=>{if(!caixa.isConnected)return;id=window.turnstile.render(caixa,{sitekey:window.CAPTCHA_SITE,action:"login",language:"pt-br",size:"flexible",theme:document.documentElement.dataset.theme==="dark"?"dark":"light",
+    callback:t=>{tk=t},"expired-callback":()=>{tk=""},"error-callback":()=>{tk="";aviso("A verificação da Cloudflare falhou. Recarregue a página.");return true}})})
+    .catch(()=>aviso("Não deu para carregar a verificação da Cloudflare. Confira a internet ou o bloqueador de anúncios e recarregue."));
+  return {token:()=>tk,renovar(){tk="";if(id!==null&&caixa.isConnected)window.turnstile.reset(id)}};
 }
 function entrar(){try{sessionStorage.setItem("rf_login","1")}catch(_){}$("login").hidden=true;$("app").hidden=false;renderConta();render()}
 async function sair(){try{sessionStorage.removeItem("rf_login")}catch(_){}closePops();if(MODO==="api"){try{await fetch("/api/logout",{method:"POST"})}catch(_){}if(apiTimer)clearInterval(apiTimer)}showLogin()}

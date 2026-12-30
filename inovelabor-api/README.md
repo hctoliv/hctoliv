@@ -78,6 +78,19 @@ A conferir na loja real: o que a Tray responde ao consultar um pedido excluído 
   e guarda o `trayId`. Itens sem cadastro aparecem no aviso do WhatsApp.
 - VHSYS: preencha `vhsysId` (id do produto no VHSYS) no cadastro do produto.
 
+## Segurança
+
+- **Captcha (Cloudflare Turnstile)**: crie o widget em dash.cloudflare.com > Turnstile > *Add widget*, com o domínio `painel.inovelabor.com.br`
+  e o modo *Managed*. Depois rode `./instalar.sh captcha` na VPS e cole as duas chaves lá. Sem as duas chaves, o login funciona sem captcha.
+  Para tirar: `./instalar.sh captcha desligar`. O webhook da Tray e o do WhatsApp não passam pelo captcha.
+- **Código no celular**: cada pessoa liga em *sua conta > Verificação em duas etapas*. Aparelho perdido: `node src/cli.js 2fa-desligar EMAIL`.
+- **Acessos**: `docker compose exec inovelabor-api node src/cli.js` mostra os comandos (criar, listar, remover, encerrar acessos).
+  Senha de no mínimo 12 caracteres; trocar a senha encerra os acessos abertos.
+- **Chute de senha**: em 15 minutos, trava com 8 erros da mesma conta no mesmo endereço, 30 do mesmo endereço ou 100 da mesma conta.
+- **Página**: a CSP só deixa rodar os scripts da própria página (nonce) e o Turnstile. Ao incluir serviço de fora, ajuste `cspPainel` em `src/server.js`.
+- **PDF**: o documento roda sem script, sem rede e sem acesso a arquivos do servidor.
+- **Container**: disco só leitura, sem privilégios, até 1 GB de memória. Só `/data` e `/tmp` aceitam escrita.
+
 ## Atualizar
 
 ```sh
