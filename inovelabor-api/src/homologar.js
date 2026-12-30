@@ -97,6 +97,8 @@ async function executar({ api, chave, segredo, code, avisar = () => {} }) {
   const st = await passo("Achar o código do status ENVIADO", "GET", "/orders/statuses?all_status=1&limit=150&status=ENVIADO");
   const enviado = (st?.OrderStatuses || []).map(i => i.OrderStatus || i).find(i => String(i.status).trim().toUpperCase() === "ENVIADO")?.id;
 
+  await passo("Listar produtos", "GET", "/products?sort=id_asc&limit=1&page=1");
+  await passo("Listar variações", "GET", "/variants?sort=id_asc&limit=1&page=1");
   const marca = "InoveLabor teste " + Date.now().toString(36);
   const cat = await passo("Criar categoria", "POST", "/categories", { Category: { name: marca, active: "1" } });
   if (cat?.id) await passo("Alterar categoria", "PUT", `/categories/${cat.id}`, { Category: { description: "Categoria de teste da integração" } });
