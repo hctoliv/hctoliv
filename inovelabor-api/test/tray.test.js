@@ -72,5 +72,7 @@ test("pedido reativado deixa de ser cancelado e mantém o que a equipe anotou", 
   db.docs.mesclar("pedidos", "tray-201", { fups: [{ em: "x", como: "WhatsApp" }] });
   t.est.pedido(201, "Aguardando pagamento"); await webhook(201);
   assert.equal(ped(201).cancelado, false); assert.equal(ped(201).canceladoEm, null); assert.equal(ped(201).fups.length, 1);
+  await webhook(201, "delete"); assert.equal(ped(201).cancelado, false); // aviso falso: o pedido ainda existe na Tray
+  t.est.pedidos.delete("201"); await webhook(201); assert.equal(ped(201).cancelado, false);
   await webhook(201, "delete"); assert.ok(ped(201).cancelado);
 });

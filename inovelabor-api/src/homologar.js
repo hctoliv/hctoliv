@@ -106,7 +106,7 @@ async function executar({ api, chave, segredo, code, soConsultas = false, avisar
   await passo("Listar variações alteradas num período", "GET", `/variants?sort=id_asc&limit=1&page=1&modified=${dia(-1)},${dia(1)}`);
   if (soConsultas) return fim(`${passos.filter(p => p.ok).length} de ${passos.length} consultas deram certo. Nada foi criado nem alterado.`);
   const marca = "InoveLabor teste " + Date.now().toString(36);
-  const cat = await passo("Criar categoria", "POST", "/categories", { Category: { name: marca, active: "1" } });
+  const cat = await passo("Criar categoria", "POST", "/categories", { Category: { name: marca } });
   if (cat?.id) await passo("Alterar categoria", "PUT", `/categories/${cat.id}`, { Category: { description: "Categoria de teste da integração" } });
   const novo = (nome, sku) => ({ Product: { name: nome, price: "10.00", stock: 50, reference: sku, weight: 100, length: 10, width: 10, height: 10, available: 1, ...(cat?.id ? { category_id: cat.id } : {}) } });
   const pr = await passo("Criar produto", "POST", "/products", novo(marca + " Becker", "TESTE-" + Date.now().toString(36)));

@@ -251,11 +251,12 @@ function depoisDeGravar(col, doc, antes) {
 const tarefas = {
   async tray_evento(d) {
     if (!/^order$/i.test(d.scope_name || "") || !d.scope_id) return;
-    if (/delete/i.test(d.act || "")) { // pedido excluído na Tray: não dá mais para consultar
-      if (docs.um("pedidos", "tray-" + d.scope_id)) docs.mesclar("pedidos", "tray-" + d.scope_id, { cancelado: true, canceladoEm: agora() });
-      return;
+    try { await pedidoTray(d.scope_id); }
+    catch (e) {
+      if (![400, 404, 410].includes(e.status)) throw e; // Tray fora do ar: a fila tenta de novo
+      // o pedido não existe mais na Tray: só vira cancelado se o aviso for de exclusão
+      if (/delete/i.test(d.act || "") && docs.um("pedidos", "tray-" + d.scope_id)) docs.mesclar("pedidos", "tray-" + d.scope_id, { cancelado: true, canceladoEm: agora() });
     }
-    await pedidoTray(d.scope_id);
   },
   async tray_pedido(d) { await pedidoTray(d.id, d); },
   async whatsapp(d) {

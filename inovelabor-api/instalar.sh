@@ -82,7 +82,7 @@ tray)
   gravar TRAY_SO_LEITURA 1; gravar TRAY_STORE_ID "$LOJA"; gravar TRAY_API_ADDRESS "$api"
   gravar TRAY_CODE "$code"; gravar TRAY_CONSUMER_KEY "$chave"; gravar TRAY_CONSUMER_SECRET "$segredo"
   subir; echo "Loja ligada em só leitura. A primeira importação leva alguns minutos."
-  echo "Para pedir o webhook à Tray: https://$DOMINIO/webhook/tray/$(ler WEBHOOK_SEGREDO)" ;;
+  echo "Para pedir o webhook à Tray: https://$DOMINIO/webhook/tray" ;;
 liberar)
   [ -n "$(ler TRAY_CONSUMER_KEY)" ] || erro "a loja ainda não está ligada"
   sim "Já conferiu o estoque no Painel? A partir de agora ele muda o estoque do site" || exit 0

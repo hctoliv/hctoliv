@@ -48,7 +48,7 @@ das chamadas feitas na loja de testes, com no mínimo 2 POST e 2 PUT em 2 recurs
    Antes de mexer no Caddy ele faz uma cópia e, se o Caddy recusar a mudança, volta o arquivo ao que era. Pode rodar de novo sem perder nada.
 3. **Ligar a loja real, só leitura** (depois da aprovação da Tray e de instalar o app na loja): `./instalar.sh tray`.
    Pede `api_address`, `code` e as duas chaves, sem mostrar, e só grava se a Tray confirmar que é a loja 1317908.
-   No fim mostra o endereço do webhook, para pedir à Partner Tech por chamado (escopo `order`). Esse endereço é um segredo.
+   O webhook que a Tray cadastra por chamado (escopo `order`) é `https://painel.inovelabor.com.br/webhook/tray`. Ele é público: o aviso só faz o serviço consultar o pedido na Tray.
 4. **Conferir** no Painel os pedidos, os produtos e o estoque.
 5. **Liberar a escrita**: `./instalar.sh liberar`. A partir daí o Painel atualiza estoque e envio na loja; o que ficou na fila sai nessa hora.
 
@@ -62,7 +62,7 @@ das chamadas feitas na loja de testes, com no mínimo 2 POST e 2 PUT em 2 recurs
 - Pedido sem pagamento e pedido cancelado sem pagamento aparecem em Vendas › Follow-up.
 - Teste com a Tray simulada: `npm test`.
 
-A conferir na loja real: se `reference` (SKU) vem nos itens do pedido e se a loja baixa o estoque na compra ou só no pagamento.
+A conferir na loja real: o que a Tray responde ao consultar um pedido excluído (o serviço espera 400, 404 ou 410); se `reference` (SKU) vem nos itens do pedido e se a loja baixa o estoque na compra ou só no pagamento.
 
 ## Produtos e estoque da Tray
 

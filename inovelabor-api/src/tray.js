@@ -72,7 +72,7 @@ async function chamar(metodo, caminho, corpo, repetindo = false) {
     return chamar(metodo, caminho, corpo, true);
   }
   if (r.status === 429) throw new Error("Tray: muitas chamadas (429), tentando mais tarde");
-  if (!r.ok) throw new Error(`Tray ${metodo} ${caminho} ${r.status}: ${JSON.stringify(j).slice(0, 300)}`);
+  if (!r.ok) throw Object.assign(new Error(`Tray ${metodo} ${caminho} ${r.status}: ${JSON.stringify(j).slice(0, 300)}`), { status: r.status });
   return j;
 }
 

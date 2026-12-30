@@ -85,13 +85,20 @@ async function api(req, res, partes) {
   return json(res, 405, { erro: "Método não aceito." });
 }
 
-async function webhookTray(req, res, segredo) {
-  if (!process.env.WEBHOOK_SEGREDO || segredo !== process.env.WEBHOOK_SEGREDO) return json(res, 404, { erro: "Não encontrado." });
-  const p = Object.fromEntries(new URLSearchParams(await lerCorpo(req, 1e5)));
-  if (process.env.TRAY_STORE_ID && String(p.seller_id) !== String(process.env.TRAY_STORE_ID)) { log({ evento: "webhook_outra_loja", seller_id: p.seller_id }); return json(res, 200, { ok: true }); }
-  fila.pôr("tray_evento", { scope_name: p.scope_name, scope_id: p.scope_id, act: p.act });
-  log({ evento: "webhook_tray", scope: p.scope_name, id: p.scope_id, act: p.act });
+// O endereço é fixo e público: qualquer um pode chamar. Por isso o aviso só diz "olhe o pedido N" e nada dele é gravado:
+// os dados vêm sempre da Tray. Aviso repetido ou em excesso é descartado (a busca de 15 minutos cobre o que faltar).
+const MAX_AVISOS_HORA = 300; let avisos = { hora: 0, n: 0 };
+async function webhookTray(req, res) {
+  const p = Object.fromEntries(new URLSearchParams(await lerCorpo(req, 1e4)));
   json(res, 200, { ok: true }); // a Tray quer resposta rápida; o trabalho vai para a fila
+  if (!tray.ligado() || !process.env.TRAY_STORE_ID || String(p.seller_id) !== String(process.env.TRAY_STORE_ID)) return;
+  if (!/^order$/i.test(p.scope_name || "") || !/^\d{1,12}$/.test(p.scope_id || "") || !/^(insert|update|delete)$/i.test(p.act || "")) return;
+  const dados = { scope_name: "order", scope_id: p.scope_id, act: p.act.toLowerCase() };
+  if (fila.pendente("tray_evento", dados)) return;
+  const hora = Math.floor(Date.now() / 36e5); if (avisos.hora !== hora) avisos = { hora, n: 0 };
+  if (++avisos.n > MAX_AVISOS_HORA) { if (avisos.n === MAX_AVISOS_HORA + 1) log({ nivel: "erro", evento: "webhook_tray_excesso" }); return; }
+  fila.pôr("tray_evento", dados);
+  log({ evento: "webhook_tray", scope: "order", id: p.scope_id, act: dados.act });
 }
 
 // mensagens que chegam no número de orçamento (Evolution > Webhook, evento MESSAGES_UPSERT)
@@ -122,7 +129,7 @@ const servidor = http.createServer(async (req, res) => {
   try {
     if (url.pathname === "/saude") return json(res, 200, { ok: true });
     if (partes[1] === "api") return await api(req, res, partes);
-    if (partes[1] === "webhook" && partes[2] === "tray" && req.method === "POST") return await webhookTray(req, res, partes[3]);
+    if (url.pathname === "/webhook/tray") return req.method === "POST" ? await webhookTray(req, res) : json(res, 200, { ok: true });
     if (partes[1] === "webhook" && partes[2] === "whatsapp" && req.method === "POST") return await webhookWhatsapp(req, res, partes[3]);
     if (partes[1] === "orcamento" && req.method === "GET" && partes.length === 3) return paginaOrcamento(res, partes[2]);
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
