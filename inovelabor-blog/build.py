@@ -21,10 +21,11 @@ import markdown
 import yaml
 
 AQUI = Path(__file__).resolve().parent
-SAIDA = AQUI.parent / "docs" / "inovelabor-blog"
+SAIDA = Path(os.environ["BLOG_SAIDA"]) if os.environ.get("BLOG_SAIDA") else AQUI.parent / "docs" / "inovelabor-blog"
 SITE_ORIGEM = AQUI.parent / "docs" / "inovelabor-site"
 DOMINIO = os.environ.get("BLOG_BASE", "https://blog.inovelabor.com.br").rstrip("/")
 PREVIA = "github.io" in DOMINIO
+HOJE_SP = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=3)).date()
 LOJA = "https://www.inovelabor.com.br"
 WHATS = "https://wa.me/551127912239"
 MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
@@ -92,6 +93,8 @@ def ler_artigos():
         resposta, corpo = partes[0], (partes[1] if len(partes) > 1 else "")
         slug = meta["url"].rstrip("/").split("/")[-1]
         d = dt.datetime.strptime(str(meta["publicacao"]), "%d/%m/%Y").date()
+        if os.environ.get("BLOG_SO_PUBLICADOS") and d > HOJE_SP:
+            continue  # artigo agendado: entra no ar na data dele
         faq = []
         if "## Perguntas frequentes" in corpo:
             corpo, trecho = corpo.split("## Perguntas frequentes", 1)
