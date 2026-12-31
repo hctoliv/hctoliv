@@ -13,9 +13,9 @@ function chamaPlayer(){if(pediu)return;pediu=true;const id='6b286b5528da80c43600
 function cena(pinta,mede){const c=$('.cena'),ch=$('.chegada');let p=-1,alvo=0,roda=false;
   const le=()=>lim((scrollY-c.offsetTop)/(c.offsetHeight-innerHeight));
   const passo=()=>{alvo=le();p+=(alvo-p)*.2;if(Math.abs(alvo-p)<.0006){p=alvo;roda=false}pinta(p);
-    if(p>.3)chamaPlayer();ch.classList.toggle('on',p>.86);if(roda)requestAnimationFrame(passo)};
+    if(p>.62)chamaPlayer();ch.classList.toggle('on',p>.86);if(roda)requestAnimationFrame(passo)};
   const vai=()=>{if(!roda){roda=true;requestAnimationFrame(passo)}};
   const re=()=>{mede&&mede();p=le();vai()};
   addEventListener('scroll',vai,{passive:true});addEventListener('resize',re);document.fonts.ready.then(re);addEventListener('load',re);re();
-  $$('[data-video]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();chamaPlayer();scrollTo({top:c.offsetTop+c.offsetHeight-innerHeight,behavior:'smooth'})}))}
+  $$('[data-video]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();scrollTo({top:c.offsetTop+c.offsetHeight-innerHeight,behavior:'smooth'})}))}
 const caixa=()=>{const r=$('.player').getBoundingClientRect(),f=$('.fixa').getBoundingClientRect();return{x:r.left-f.left,y:r.top-f.top,w:r.width,h:r.height}};
