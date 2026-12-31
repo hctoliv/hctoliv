@@ -114,7 +114,7 @@ footer{border-top:1px solid var(--ln);padding:40px 0 130px;color:var(--mu);font-
 @media(max-width:799px){.topo.sobre .peq{visibility:hidden}}
 @media(max-width:799px) and (max-height:700px){.ias{margin-top:12px}.ias span{width:44px;height:44px;border-radius:14px}.ias img{width:25px;height:25px}}
 @media(min-width:800px){
-.topo{padding:0 max(24px,calc(50vw - 600px));height:80px}.topo nav{display:flex}
+.topo{padding:0 max(24px,calc(50vw - 600px));height:80px;display:grid;grid-template-columns:1fr auto 1fr}.topo>a:first-child{justify-self:start;display:flex}.topo .peq{justify-self:end}.topo nav{display:flex;align-items:center;gap:clamp(16px,3.2vw - 9px,30px)}.topo nav a{display:flex;align-items:center;height:44px;line-height:1;white-space:nowrap}
 h1{font-size:min(6vw,9.4svh,86px)}.hero-t{padding-top:max(136px,16svh)}.ch{font-size:18px;margin-bottom:18px}.hero-t>p:not(.ch){font-size:20px;margin:20px auto 26px;max-width:none}.cond{font-size:15px}
 .astro{width:max(150vw,1800px)}.linha .astro{top:38px}.ias{gap:18px;margin-top:24px}.ias span{width:60px;height:60px;border-radius:18px}.ias img{width:34px;height:34px}.trio{width:330px;margin-top:64px}.lado.e{right:84%}.lado.d{left:84%}
 .video{padding-top:110px}.quadro{max-width:1040px;margin:0 auto 40px}.player{border-radius:26px}
