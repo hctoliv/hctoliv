@@ -41,3 +41,12 @@ const trilho=$('.trilho');$$('[data-anda]').forEach(b=>b.addEventListener('click
 
 // prints
 const z=$('.zoom');$$('[data-print]').forEach(b=>b.addEventListener('click',()=>{$('img',z).src=b.dataset.print;z.showModal()}));z.addEventListener('click',e=>{if(e.target.tagName!=='IMG')z.close()});
+
+// título: a última parte troca letra por letra
+const gira=$('.gira');
+if(!calmo)document.fonts.ready.then(()=>{const ps=$$('b',gira);ps.forEach(b=>{b.innerHTML=[...b.textContent].map((c,i)=>`<u style="--c:${i}">${c}</u>`).join('')});
+  gira.style.width=ps[0].offsetWidth+'px';gira.classList.add('vivo');let n=0;
+  const mede=()=>{gira.style.width=ps[n].offsetWidth+'px'};addEventListener('resize',mede);
+  setInterval(()=>{if(document.hidden||scrollY>innerHeight)return;const a=ps[n];n=(n+1)%ps.length;const b=ps[n];
+    a.classList.remove('on');a.classList.add('sai');b.classList.add('on');mede();
+    setTimeout(()=>{$$('u',a).forEach(u=>u.style.transition='none');a.classList.remove('sai');a.offsetWidth;$$('u',a).forEach(u=>u.style.transition='')},1000)},2600)});
