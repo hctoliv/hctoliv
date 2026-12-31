@@ -1,0 +1,28 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#e9eedc"><title>MVA Academy, opção 3: a nota que rasga</title><link rel="stylesheet" href="../c/base.css"><link rel="stylesheet" href="estilo.css"></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mva" viewBox="70 75 1376 735"><path fill="currentColor" d="M77 145 316 472 556 145V727H457V447L316 642 174 447V727H77ZM572 268 662 232 803 560 987 150 1075 188 801 803Z"/><path fill="var(--l,#e02a3c)" d="M1157 82 1439 708 1352 747 1157 318 962 747 875 708Z"/></symbol></svg>
+<main><section class="cena"><div class="fixa">
+<div class="topo"><svg role="img" aria-label="MVA Academy"><use href="#mva"/></svg></div>
+<h1 class="so">Aqui, R$ 27. Lá fora, € 27.</h1><div class="meia a"><div class="fibra"></div><div class="corte"><div class="nota"><svg class="lg" aria-hidden="true"><use href="#mva"/></svg><svg class="ros r1" viewBox="-260 -260 520 520" aria-hidden="true"><path/></svg><svg class="ros r2" viewBox="-260 -260 520 520" aria-hidden="true"><path/></svg>
+<div class="moldura" aria-hidden="true"></div><div class="valor v1"><span>R$</span>27</div><div class="valor v2"><span>€</span>27</div>
+<div class="ret"><img src="../c/img/nota-1.webp" alt="" width="1260" height="1020"><img src="../c/img/nota-2.webp" alt="" width="1260" height="1020"></div>
+<div class="dizer"><p class="h"><span>Aqui, R$ 27.</span> <span>Lá fora, € 27.</span></p><p class="s">O mesmo infoproduto, feito com IA, vendido em dólar e em euro.</p><a class="bt" href="#video" data-video>Rasgar e ver o vídeo</a><p class="m">Comparação ilustrativa. Não considera taxas ou custos.</p></div></div></div></div><div class="meia b"><div class="fibra"></div><div class="corte" aria-hidden="true"><div class="nota"><svg class="lg" aria-hidden="true"><use href="#mva"/></svg><svg class="ros r1" viewBox="-260 -260 520 520" aria-hidden="true"><path/></svg><svg class="ros r2" viewBox="-260 -260 520 520" aria-hidden="true"><path/></svg>
+<div class="moldura" aria-hidden="true"></div><div class="valor v1"><span>R$</span>27</div><div class="valor v2"><span>€</span>27</div>
+<div class="ret"><img src="../c/img/nota-1.webp" alt="" width="1260" height="1020"><img src="../c/img/nota-2.webp" alt="" width="1260" height="1020"></div>
+<div class="dizer"><p class="h"><span>Aqui, R$ 27.</span> <span>Lá fora, € 27.</span></p><p class="s">O mesmo infoproduto, feito com IA, vendido em dólar e em euro.</p><a class="bt" href="#video" data-video>Rasgar e ver o vídeo</a><p class="m">Comparação ilustrativa. Não considera taxas ou custos.</p></div></div></div></div>
+<div class="chegada"><h2 class="entra">O outro lado da nota</h2><div class="player"></div><a class="bt entra" data-checkout href="https://checkout.wiven.com.br/checkout/cmxw2ezi3c1b301n7wx4mx27i?offer=OE3CVK4&amp;code=direct">Entrar com R$ 100 off</a><p class="aviso entra">7 dias de garantia. Os valores citados no vídeo não são promessa de ganho. Os resultados variam conforme execução e investimento em anúncios.</p></div>
+</div></section></main>
+<nav class="outras" aria-label="Outras opções"><a href="../1/">Ver a opção 1</a> <a href="../2/">Ver a opção 2</a></nav>
+<script src="../c/base.js"></script><script>
+// guilhochê, o desenho de segurança das cédulas
+const flor=(R,k,a,n)=>{let s='';for(let j=0;j<n;j++){for(let i=0;i<=360;i+=2){const t=i*Math.PI/180,r=R*(1+a*Math.sin(k*t+j*2*Math.PI/n)+a*.45*Math.cos(k*2*t-j));s+=(i?'L':'M')+(r*Math.cos(t)).toFixed(1)+' '+(r*Math.sin(t)).toFixed(1)}}return s};
+const A=flor(190,12,.22,9),B=flor(120,8,.34,8);$$('.r1 path').forEach(x=>x.setAttribute('d',A));$$('.r2 path').forEach(x=>x.setAttribute('d',B));
+$$('.meia.b a').forEach(a=>a.tabIndex=-1);
+const a=$('.meia.a'),b=$('.meia.b'),notas=$$('.nota');let W,H,sem=7;const ale=()=>(sem=(sem*16807)%2147483647)/2147483647;
+let cortes;function mede(){W=innerWidth;H=$('.fixa').clientHeight;sem=7;const pts=[],fi=[],vert=W>=700,n=46,L=vert?H:W,M=vert?W*.5:H*.5;let v=0;
+ for(let i=0;i<=n;i++){v=v*.72+(ale()-.5)*L*.05;const u=i/n*L,m=M+v+(i/n-.5)*(vert?W*.12:-H*.1);pts.push([u,m]);fi.push(5+ale()*9)}
+ const P=(o,lado)=>{const q=pts.map(([u,m],i)=>{const k=m+(o?fi[i]*lado:0);return vert?`${k}px ${u}px`:`${u}px ${k}px`});const z=lado>0?(vert?[`0 ${H}px`,'0 0']:[`${W}px 0`,'0 0']):(vert?[`${W}px ${H}px`,`${W}px 0`]:[`${W}px ${H}px`,`0 ${H}px`]);return`polygon(${q.concat(z).join(',')})`};
+ cortes=P(0,1);$('.fibra',a).style.clipPath=P(1,1);$('.corte',b).style.clipPath=P(0,-1);$('.fibra',b).style.clipPath=P(1,-1)}
+cena(p=>{const q=faixa(p,.02,.42),e=suave(faixa(q,.25,.75)),k=faixa(p,.48,.82),t=k*k*(1.6-.6*k),vert=W>=700,g=Math.min(1,k*8)*7;
+ notas.forEach(n=>{n.style.setProperty('--g',q*70+'deg');n.style.setProperty('--e',e)});
+ const x=vert?W*.72*t+g*(k>0):W*.1*t,y=vert?H*.06*t:H*.72*t+g*(k>0);
+ a.style.transform=`translate3d(${-x}px,${-y}px,0) rotate(${-9*t}deg)`;b.style.transform=`translate3d(${x}px,${y}px,0) rotate(${(vert?9:-7)*t}deg)`;
+ $('.corte',a).style.clipPath=k>0?cortes:'none';$$('.fibra').forEach(z=>z.style.opacity=k>0?1:0);a.style.visibility=b.style.visibility=k>=1?'hidden':'';$$('.meia .bt').forEach(z=>z.style.pointerEvents=k>.05?'none':'')},mede);</script></body></html>

@@ -1,0 +1,19 @@
+@font-face{font-family:Anton;src:url(../c/fonts/anton.woff2);font-display:block}@font-face{font-family:Fam;src:url(../c/fonts/familjen.woff2);font-weight:400 700;font-display:swap}
+:root{--l:#090607}body{background:#090607;color:#fff;font-family:Fam,sans-serif}.topo{color:#fff}
+.campo{position:absolute;inset:0;background:#d3142a;z-index:3;will-change:clip-path}
+.pal{position:absolute;left:4%;font-family:Anton,Impact,sans-serif;line-height:1;white-space:nowrap;will-change:transform;letter-spacing:-.01em}
+.d{color:#090607;top:15.5%}.e{color:#fff;bottom:20.5%;z-index:3}
+.e small{position:absolute;left:.04em;bottom:100%;font:600 max(20px,.13em)/1 Fam;margin-bottom:-.6em;letter-spacing:0}
+.pre{position:absolute;left:4.6%;top:calc(15.5% - 56px);font-weight:600;font-size:22px;line-height:1.15}
+.gente{position:absolute;left:50%;bottom:21.5svh;width:min(138vw,64svh);max-width:none;aspect-ratio:1200/971;transform:translateX(-50%);transform-origin:50% 35%;z-index:2;will-change:transform}
+.gente img{position:absolute;inset:0;width:100%;height:100%;opacity:0}.gente img:first-child{opacity:1}
+.gente{margin-left:3%}
+.pe{position:absolute;z-index:4;left:0;right:0;bottom:0;height:21.5%;padding:16px 4.6%;display:grid;gap:12px;align-content:center;background:#090607}
+.pe p{font-size:17px;line-height:1.35;max-width:34ch}.bt{background:#fff;color:#090607}.chegada .bt{background:#d3142a;color:#fff}
+.chegada h2{font:400 clamp(34px,5vw,64px)/1.02 Anton,Impact,sans-serif;text-transform:uppercase;max-width:14ch}
+.lg{display:none}.so{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-height:680px) and (max-width:699px){.pe p{font-size:15px}.bt{min-height:48px}.pre br{display:none}.pre{font-size:19px;top:calc(15.5% - 34px)}}
+.outras{color:#fff}
+@media(min-width:700px){.d{top:11%;left:5%}.e{left:5%;bottom:1%}.pre{left:auto;right:5.2%;top:auto;bottom:calc(1% + 34vh);font-size:26px;z-index:4;display:none}.gente{width:116svh;margin-left:0;bottom:0}
+.e small{display:none}.lg{display:block;font-size:22px;line-height:1.15;margin-bottom:8px}.pe{left:auto;right:5%;bottom:0;width:330px;height:auto;padding:24px 24px 28px}.chegada h2{max-width:none}}
+@media(max-height:500px){.pe p{display:none}.pe{padding:14px}}
