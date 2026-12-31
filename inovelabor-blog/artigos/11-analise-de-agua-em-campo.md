@@ -4,7 +4,7 @@ descricao: "Checklist para análise de água em campo: medidores de pH, condutiv
 url: blog.inovelabor.com.br/analise-de-agua-em-campo
 termo_principal: análise de água
 categoria: Análises por setor
-publicacao: 16/03/2027
+publicacao: 31/12/2026
 origem: e-mail 07 (08/12/2026)
 autor: Equipe InoveLabor
 produtos:

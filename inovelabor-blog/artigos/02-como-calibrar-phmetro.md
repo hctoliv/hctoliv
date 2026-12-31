@@ -4,7 +4,7 @@ descricao: "Passo a passo para calibrar o pHmetro com tampões pH 4, 7 e 10, qua
 url: blog.inovelabor.com.br/como-calibrar-phmetro
 termo_principal: como calibrar phmetro
 categoria: Como fazer
-publicacao: 12/01/2027
+publicacao: 31/12/2026
 origem: e-mail 02 (03/12/2026)
 autor: Equipe InoveLabor
 produtos:

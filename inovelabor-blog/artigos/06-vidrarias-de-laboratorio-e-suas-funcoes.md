@@ -4,7 +4,7 @@ descricao: "As principais vidrarias de laboratório e para que serve cada uma: b
 url: blog.inovelabor.com.br/vidrarias-de-laboratorio-e-suas-funcoes
 termo_principal: vidrarias de laboratório e suas funções
 categoria: Ensino
-publicacao: 11/02/2027
+publicacao: 31/12/2026
 origem: novo
 autor: Equipe InoveLabor
 produtos:

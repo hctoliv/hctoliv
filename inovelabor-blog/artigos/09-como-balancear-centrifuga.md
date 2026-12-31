@@ -4,7 +4,7 @@ descricao: "Como balancear a centrífuga do jeito certo, quando usar microtubo o
 url: blog.inovelabor.com.br/como-balancear-centrifuga
 termo_principal: como balancear centrífuga
 categoria: Como fazer
-publicacao: 02/03/2027
+publicacao: 31/12/2026
 origem: e-mail 20 (21/12/2026)
 autor: Equipe InoveLabor
 produtos:

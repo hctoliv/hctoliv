@@ -4,7 +4,7 @@ descricao: "Os meios de cultura mais usados em microbiologia de alimentos: PCA, 
 url: blog.inovelabor.com.br/meios-de-cultura-mais-usados-em-alimentos
 termo_principal: meios de cultura
 categoria: Análises por setor
-publicacao: 23/02/2027
+publicacao: 31/12/2026
 origem: e-mail 09 (10/12/2026)
 autor: Equipe InoveLabor
 produtos:

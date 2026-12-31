@@ -4,7 +4,7 @@ descricao: "Lista de materiais para montar o laboratório de ciências da escola
 url: blog.inovelabor.com.br/materiais-de-laboratorio-escolar
 termo_principal: materiais de laboratório escolar
 categoria: Ensino
-publicacao: 02/02/2027
+publicacao: 31/12/2026
 origem: e-mails 05 e 22 (06/12 e 23/12/2026)
 autor: Equipe InoveLabor
 produtos:

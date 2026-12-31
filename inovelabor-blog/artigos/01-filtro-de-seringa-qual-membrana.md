@@ -4,7 +4,7 @@ descricao: "Veja qual membrana de filtro de seringa usar para cada amostra: Nylo
 url: blog.inovelabor.com.br/filtro-de-seringa-qual-membrana
 termo_principal: filtro de seringa qual membrana
 categoria: Guias de compra
-publicacao: 05/01/2027
+publicacao: 31/12/2026
 origem: e-mail 03 (04/12/2026)
 autor: Equipe InoveLabor
 produtos:

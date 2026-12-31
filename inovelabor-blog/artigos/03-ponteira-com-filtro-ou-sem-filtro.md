@@ -4,7 +4,7 @@ descricao: "Entenda quando a ponteira com filtro é necessária (PCR, RNA, amost
 url: blog.inovelabor.com.br/ponteira-com-filtro
 termo_principal: ponteira com filtro
 categoria: Guias de compra
-publicacao: 19/01/2027
+publicacao: 31/12/2026
 origem: e-mail 06 (07/12/2026)
 autor: Equipe InoveLabor
 produtos:

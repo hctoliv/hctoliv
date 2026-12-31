@@ -4,7 +4,7 @@ descricao: "Diferença entre balança analítica, de precisão e determinadora d
 url: blog.inovelabor.com.br/balanca-analitica-ou-determinador-de-umidade
 termo_principal: balança analítica
 categoria: Guias de compra
-publicacao: 16/02/2027
+publicacao: 31/12/2026
 origem: e-mails 08 e 28 (09/12 e 29/12/2026)
 autor: Equipe InoveLabor
 produtos:

@@ -4,7 +4,7 @@ descricao: "Como fazer o inventário do laboratório em 5 passos: o que contar, 
 url: blog.inovelabor.com.br/inventario-de-laboratorio
 termo_principal: inventário de laboratório
 categoria: Como fazer
-publicacao: 26/01/2027
+publicacao: 31/12/2026
 origem: e-mail 26 (27/12/2026)
 autor: Equipe InoveLabor
 produtos:

@@ -4,7 +4,7 @@ descricao: "O que fazer quando um reagente respinga no olho: os primeiros 10 seg
 url: blog.inovelabor.com.br/lava-olhos-de-emergencia
 termo_principal: lava-olhos de emergência
 categoria: Segurança no laboratório
-publicacao: 23/03/2027
+publicacao: 31/12/2026
 origem: e-mail 12 (13/12/2026)
 autor: Equipe InoveLabor
 produtos:
