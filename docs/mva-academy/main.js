@@ -17,12 +17,12 @@ function chamaPlayer(){if(pediu)return;pediu=true;const id='6b286b5528da80c43600
   s.onerror=()=>{player.innerHTML='<p class="falha">O vídeo não carregou. Recarregue a página para tentar de novo.</p>'};document.head.append(s)}
 
 // cena: a abertura recua enquanto o quadro do vídeo se levanta
-const astro=$('.hero .astro'),fig=$('.figura'),txt=$('.hero-t'),quadro=$('.quadro'),topo=$('.topo'),fixo=$('.fixo'),oferta=$('#oferta'),fim=$('.fim'),astroFim=$('.fim .astro');
+const astro=$('.hero .astro'),trio=$('.trio'),ladoE=$('.lado.e'),ladoD=$('.lado.d'),txt=$('.hero-t'),quadro=$('.quadro'),topo=$('.topo'),fixo=$('.fixo'),oferta=$('#oferta'),fim=$('.fim'),astroFim=$('.fim .astro');
 let marcado=false;
-function pinta(){marcado=false;const H=innerHeight,p=lim(scrollY/H);topo.classList.toggle('sobre',scrollY>H*.8);
+function pinta(){marcado=false;const H=innerHeight,H2=0;topo.classList.toggle('sobre',scrollY>H*.8);
   const q=quadro.getBoundingClientRect(),t=lim((H-q.top)/(H*.72));
   if(q.top<H*1.15&&scrollY>40)chamaPlayer();
-  if(!calmo){if(p<1){fig.style.transform=`translate3d(0,${-p*40}px,0) scale(${1+p*.16})`;astro.style.transform=`translate3d(0,${-p*150}px,0)`;txt.style.transform=`translate3d(0,${-p*110}px,0)`;txt.style.opacity=1-p*1.1}
+  if(!calmo){if(scrollY<H*1.6){const k=lim(scrollY/(H*.5)),sobe=Math.max(0,trio.offsetTop-H*.13);trio.style.transform=`translate3d(0,${-k*sobe}px,0)`;ladoE.style.transform=`translate3d(${-k*12}%,${k*3}%,0) rotate(${-9-k*3}deg)`;ladoD.style.transform=`translate3d(${k*12}%,${k*3}%,0) rotate(${9+k*3}deg)`;astro.style.transform=`translate3d(0,${-k*H*.2}px,0)`;txt.style.transform=`translate3d(0,${-k*sobe*.8}px,0)`;txt.style.opacity=1-k*1.7;txt.style.visibility=k>.6?'hidden':''}
     const e=1-(1-t)**3;player.style.transform=t>=1?'none':`rotateX(${(1-e)*34}deg) scale(${.8+e*.2})`;player.classList.toggle('ok',t>=1);
     const f=fim.getBoundingClientRect();if(f.top<H)astroFim.style.transform=`translate3d(0,${lim(f.top/H)*180}px,0)`}
   const o=oferta.getBoundingClientRect();fixo.classList.toggle('on',scrollY>H*.9&&!(o.top<H*.75&&o.bottom>H*.3))}
