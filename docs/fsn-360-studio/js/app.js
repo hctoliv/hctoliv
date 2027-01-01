@@ -9,10 +9,12 @@ ab.onclick=()=>fm(mn.hidden);mn.addEventListener('click',e=>e.target.closest('a'
 let W,H,k=-1,alvo,s=null,vis=true,raf=0,t0=performance.now(),base;
 const calc=()=>{const mob=innerWidth<=860;if(!js){const L=Math.min(W*.46,H*.5);return{cx:W/2,cy:H*.58,L,r:0,f:1}}
  const el=cs[k],top=el.offsetTop,hh=el.offsetHeight;
- if(k===0){if(mob){const y=top+hh+10,L=Math.min((H-y-14)/1.62,W*.52);return{cx:W*.5,cy:y+L*1.02,L,r:-120,f:1}}
+ const z=mob?top-6:H,mk=mob?`linear-gradient(#000 ${z-22}px,transparent ${z+2}px)`:'';fig.style.webkitMaskImage=mk;fig.style.maskImage=mk;
+ if(k===0){if(mob){const L=Math.min((z-12)/1.8,W*.5);return{cx:W*.5,cy:8+L*1.03+(z-12-L*1.8)/2,L,r:-120,f:1}}
   const L=Math.min(H*.53,W*.27);return{cx:W*.715,cy:H*.5+L*.2,L,r:-120,f:1}}
  const r=120-120*k;
- if(mob){const y=top-4,L=y-14;return{cx:W*.5,cy:y+L*.03,L:Math.max(L,120),r,f:0}}
+ /* celular: o laço do país deita e ocupa a largura da tela, acima do texto */
+ if(mob){const L=Math.min(W*1.02,(z-14)/.74);return{cx:W/2-L*.5,cy:z*.5+L*.14,L,r:r+78,f:0}}
  const L=Math.min(H*.93,W*.62);return{cx:W*.74,cy:H*.985,L,r,f:0}};
 const mede=()=>{W=fig.clientWidth;H=fig.clientHeight;const d=Math.min(devicePixelRatio||1,2);cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);base=Math.max(120,Math.ceil(Math.min(H,1000)*.8));lb.forEach(l=>{l.style.width=base*.66+'px';l.style.height=base+'px';const i=l.firstElementChild;i.style.width=i.style.height=base+'px'});if(k>=0){alvo=calc();if(!s)s={...alvo}}};
 const pinta=now=>{const nasc=js?cl((now-t0)/1500):1,ease=1-Math.pow(1-nasc,3),sopro=js?Math.sin(now/2600)*.035:0;
@@ -22,7 +24,7 @@ const pinta=now=>{const nasc=js?cl((now-t0)/1500):1,ease=1-Math.pow(1-nasc,3),so
   l.style.opacity=al;l.style.transform=`translate(${px-base*.33}px,${py-base/2}px) rotate(${g+90}deg) scale(${ph/base})`;
   l.firstElementChild.style.transform=`translate(-50%,-50%) rotate(${-g-90}deg)`;
   const N=17;for(let n=0;n<N;n++){const q=n/(N-1),tw=(1-q)*.5*(1+sopro*4),b=L*(.07+.275*q+sopro*.4)*ease,A=L*(.5+.03*q)*ease,an=a-tw,c=L*.5;
-   x.beginPath();x.ellipse(s.cx+Math.cos(an)*c,s.cy+Math.sin(an)*c,A,Math.max(b,1),an,0,7);x.strokeStyle=`hsl(${40+q*3} ${92}% ${34+q*20}%)`;x.globalAlpha=(at?.85:(innerWidth<=860?.07:.2)+(innerWidth<=860?.78:.65)*s.f);x.lineWidth=n===N-1?2.2:1.15;x.stroke()}});
+   x.beginPath();x.ellipse(s.cx+Math.cos(an)*c,s.cy+Math.sin(an)*c,A,Math.max(b,1),an,0,7);x.strokeStyle=`hsl(${40+q*3} ${92}% ${34+q*20}%)`;x.globalAlpha=(at?.85:innerWidth<=860?.85*s.f:.2+.65*s.f);x.lineWidth=n===N-1?2.2:1.15;x.stroke()}});
  x.globalAlpha=1};
 const quadro=now=>{raf=0;if(!vis||document.hidden||!cv.isConnected)return;let mexe=false;for(const c in alvo){const dv=alvo[c]-s[c];if(Math.abs(dv)>.01){s[c]+=dv*.085;mexe=true}else s[c]=alvo[c]}pinta(now);raf=requestAnimationFrame(quadro)};
 const vai=()=>{if(!raf)raf=requestAnimationFrame(quadro)};
