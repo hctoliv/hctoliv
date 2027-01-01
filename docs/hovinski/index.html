@@ -14,13 +14,14 @@
 <link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/sedgwick-ave-display.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#0d0d0e">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <a class="pula" href="#conteudo">Pular para o conteúdo</a>
+<div class="avisos" aria-label="Condições da loja"><div id="avisos"></div></div>
 <header class="topo" id="topo">
   <nav class="nav" aria-label="Principal">
-    <a href="#loja">Loja</a><a href="#looks">Looks</a><a href="#euro-trip">Euro Trip 2027</a><a href="#sobre">A marca</a>
+    <a href="#loja">Tudo</a><a href="#loja-croppeds">Croppeds</a><a href="#loja-calcas">Calças</a><a href="#loja-moletons">Moletons</a><a href="#looks">Looks</a><a href="#euro-trip">Euro Trip</a>
   </nav>
   <a class="logo" href="#inicio" aria-label="Hovinski, início"><img src="img/logo-branco.webp" alt="hvnsk" width="528" height="194"></a>
   <div class="acoes">
@@ -53,10 +54,12 @@
   <a href="#favoritos" data-r="favoritos"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15 12 20 12 20z"/></svg>Favoritos</a>
   <button type="button" id="barra-sacola"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 12H4zM9 8a3 3 0 0 1 6 0"/></svg>Sacola <b id="qtd2"></b></button>
 </nav>
+<button class="ch-b" type="button" id="abre-chat" data-chat="menu" aria-label="Abrir atendimento"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg><span>Dúvida?</span></button>
+<dialog id="chat" class="chat" aria-label="Atendimento"></dialog>
 <dialog id="sacola" class="gaveta" aria-label="Sacola"></dialog>
 <dialog id="busca" class="busca" aria-label="Buscar"></dialog>
 <div class="cookies" id="cookies" hidden><p>Usamos cookies para medir visitas e anúncios. Você escolhe.</p><div><button type="button" class="bt linha-bt" data-ck="nao">Recusar</button><button type="button" class="bt" data-ck="sim">Aceitar</button></div></div>
-<script src="dados.js"></script>
-<script src="loja.js"></script>
+<script src="dados.js?v=3"></script>
+<script src="loja.js?v=3"></script>
 </body>
 </html>
