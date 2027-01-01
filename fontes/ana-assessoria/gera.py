@@ -30,7 +30,7 @@ def rodape():
 def casca(arq,titulo,desc,corpo,at='',ld=None):
     l=f'<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>' if ld else ''
     open(SITE+arq,'w').write(f'''<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><title>{titulo}</title><meta name="claude:search" content="{desc}"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="description" content="{desc}"><meta name="robots" content="noindex"><meta name="theme-color" content="#0b3a28"><meta property="og:title" content="{titulo}"><meta property="og:description" content="{desc}"><meta property="og:image" content="img/og.jpg"><link rel="icon" href="img/icone.svg" type="image/svg+xml"><link rel="preload" href="fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site.css?v={V}">{l}</head><body>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>{titulo}</title><meta name="claude:search" content="{desc}"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="description" content="{desc}"><meta name="robots" content="noindex"><meta name="theme-color" content="#0b3a28"><meta property="og:title" content="{titulo}"><meta property="og:description" content="{desc}"><meta property="og:image" content="https://hctoliv.github.io/hctoliv/ana-assessoria/img/og.jpg"><link rel="icon" href="img/icone.svg" type="image/svg+xml"><link rel="preload" href="fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site.css?v={V}">{l}</head><body>
 {topo(at)}
 <main id="conteudo">{corpo}</main>
 {rodape()}
