@@ -227,3 +227,8 @@ form.f textarea{min-height:96px;resize:vertical}form.f .bt{width:100%;margin:24p
 @media(max-width:760px){.hero{height:calc(100svh - 102px);min-height:500px;padding-top:14px;padding-bottom:0}.onde{bottom:auto}.dest .bt{width:auto}.estat{display:block}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 @media(max-height:620px) and (max-width:760px){.hero .ac{margin-top:16px}.menu a:not(.bt){font-size:23px;padding:9px 0}}
+/* estrela que desce no celular */
+.trilha{position:absolute;inset:0;z-index:2;pointer-events:none}.desce{position:sticky}.desce .estat{position:absolute;top:0;max-width:none;will-change:transform}.chapa{fill:var(--estrela);opacity:0}.bd{fill:none;stroke:#fff;stroke-width:26;stroke-linejoin:round;opacity:0}
+@media(max-width:1000px){.viagem,.palco{overflow-x:clip}.js .dest .in{z-index:3}}
+@media(min-width:761px) and (max-width:1000px){.js .dest .in{right:calc(var(--m) + 120px)}}
+@media(max-width:760px){.js .dest .dir p{padding-right:clamp(62px,19vw,84px)}}
