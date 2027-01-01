@@ -4,7 +4,7 @@ import sys,json,re,html,os
 from urllib.parse import quote
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from textos import T
-PUB='publicar' in sys.argv; ART='artefato' in sys.argv; SITE=os.environ.get('SITE','https://fsn360studio.com/'); V='2'; HOJE='2027-01-01'
+PUB='publicar' in sys.argv; ART='artefato' in sys.argv; SITE=os.environ.get('SITE','https://fsn360studio.com/'); V='3'; HOJE='2027-01-01'
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','site')
 DIR={'pt':'','es':'es/','en':'en/'}; IDX='' if PUB else 'index.html'
 ARQ={'pt':'index.html','es':'es.html','en':'en.html'}
@@ -53,7 +53,7 @@ def pag(k):
     eq=''
     for n,(nome,cargo,foto,fone,mail) in enumerate([('Fábio Serra',t['eq'][0],'fabio','+34 690 26 27 30','fabioserra'),('Adriana Alonso',t['eq'][1],'adriana','+34 646 06 16 87','adrianaalonso'),('William Santos',t['eq'][2],'','+1 650 201 8427','williamsantos')]):
         f=f'<img src="{r}img/{foto}.webp" alt="{nome}" width="640" height="794" loading="lazy">' if foto else '<div class="sem" aria-hidden="true">WS</div>'
-        eq+=f'<article>{f}<h3>{nome}</h3><p>{cargo}</p><a href="tel:{fone.replace(" ","")}">{fone}</a><a href="mailto:{mail}@fsn360studio.com">{mail}@fsn360studio.com</a></article>'
+        eq+=f'<article>{f}<div><h3>{nome}</h3><p>{cargo}</p><a href="tel:{fone.replace(" ","")}">{fone}</a><a href="mailto:{mail}@fsn360studio.com">{mail}<wbr>@fsn360studio.com</a></div></article>'
     co=''.join(f'<article><div><h3>{c[0]}</h3><p>{c[2]}</p></div><p class="pr"><b>{eur(p,k)}</b><span>{c[1]}</span></p><a class="bt cl" href="{wa(c[3])}">{t["co_b"]}</a></article>' for c,p in zip(t['co'],[100,200]))
     fq=''.join(f'<details{" open" if n==0 else ""}><summary><h3>{q}</h3></summary><p>{a}</p></details>' for n,(q,a) in enumerate(t['fq']))
     fones=''.join(f'<li><span>{t["paises"][i]}</span><a href="tel:{f.replace(" ","")}">{f}</a></li>' for f,i in FONES)
@@ -72,7 +72,7 @@ def pag(k):
 <div class="menu" id="menu" hidden>{links}<a class="bt" href="{wa(t['wa'])}">{ZAP}{t['cta']}</a></div>
 <main id="conteudo">
 <section class="giro" id="destinos"><div class="palco"><div class="fig">{lobos}<canvas aria-hidden="true"></canvas></div>
-<div class="cena ini on"><h1>{t['h1']}</h1><p>{t['lead']}</p><div class="ac"><a class="bt" href="#plano">{t['plano']}</a><a class="lk" href="{wa(t['wa'])}">{t['cta']}</a></div></div>
+<div class="cena ini on"><h1>{t['h1']}</h1><p>{t['lead']}</p><div class="ac"><a class="bt" href="#plano">{t['plano']}</a><a class="bt cl" href="{wa(t['wa'])}" aria-label="{t['cta']}">{ZAP}WhatsApp</a></div></div>
 {cenas}<div class="pinos" role="group" aria-label="{t['nav'][0]}">{pins}</div><p class="role" aria-hidden="true">{t['role']}</p></div></section>
 
 <section class="sec oque"><div class="lim duo"><div><h2>{t['oq_h']}</h2>{''.join(f'<p class="g">{p}</p>' for p in t['oq'])}<dl class="fatos">{''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in t['fatos'])}</dl></div><img src="{r}img/familia.webp" alt="{t['fam_alt']}" width="1100" height="1000" loading="lazy"></div>
