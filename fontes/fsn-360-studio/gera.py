@@ -4,7 +4,7 @@ import sys,json,re,html,os
 from urllib.parse import quote
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from textos import T
-PUB='publicar' in sys.argv; ART='artefato' in sys.argv; SITE=os.environ.get('SITE','https://fsn360studio.com/'); V='1'; HOJE='2027-01-01'
+PUB='publicar' in sys.argv; ART='artefato' in sys.argv; SITE=os.environ.get('SITE','https://fsn360studio.com/'); V='2'; HOJE='2027-01-01'
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','site')
 DIR={'pt':'','es':'es/','en':'en/'}; IDX='' if PUB else 'index.html'
 ARQ={'pt':'index.html','es':'es.html','en':'en.html'}
