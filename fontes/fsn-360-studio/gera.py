@@ -4,7 +4,7 @@ import sys,json,re,html,os
 from urllib.parse import quote
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from textos import T
-PUB='publicar' in sys.argv; ART='artefato' in sys.argv; SITE=os.environ.get('SITE','https://fsn360studio.com/'); V='3'; HOJE='2027-01-01'
+PUB='publicar' in sys.argv; ART='artefato' in sys.argv; SITE=os.environ.get('SITE','https://fsn360studio.com/'); V='4'; HOJE='2027-01-01'
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','site')
 DIR={'pt':'','es':'es/','en':'en/'}; IDX='' if PUB else 'index.html'
 ARQ={'pt':'index.html','es':'es.html','en':'en.html'}
@@ -14,6 +14,10 @@ W='34690262730'
 wa=lambda t,n=W:f'https://wa.me/{n}?text={quote(t)}'
 limpa=lambda s:html.unescape(re.sub(r'<[^>]+>','',s))
 ZAP='<svg class="zi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.600 15L2 22l5.100-1.300A10 10 0 1 0 12 2Zm0 18.200c-1.500 0-3-.4-4.300-1.200l-.3-.2-3 .8.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8s-.4-.1-.6.1-.6.8-.8 1-.3.200-.5.1a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.2-.4.7-1.300.1-.2 0-.3 0-.4l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.900 2.900 0 0 0-.9 2.200 5 5 0 0 0 1.100 2.700 11.500 11.500 0 0 0 4.400 3.900c1.600.7 2.300.8 3.100.6a2.600 2.600 0 0 0 1.700-1.200 2.100 2.100 0 0 0 .2-1.200c-.1-.1-.3-.2-.8-.4Z"/></svg>'
+_f='<svg viewBox="0 0 28 20" aria-hidden="true">'
+BAND={'pt':_f+'<path fill="#009739" d="M0 0h28v20H0z"/><path fill="#fedd00" d="M14 2.300 25.500 10 14 17.700 2.500 10z"/><circle cx="14" cy="10" r="4.700" fill="#012169"/><path d="M9.600 8.700c3.300-.5 6.500.5 8.900 2.700" stroke="#fff" stroke-width="1.100" fill="none"/></svg>',
+'es':_f+'<path fill="#aa151b" d="M0 0h28v20H0z"/><path fill="#f1bf00" d="M0 5h28v10H0z"/><path fill="#aa151b" d="M7 7.500h4v3.200a2 2 0 0 1-4 0z"/><path fill="#aa151b" d="M7.300 6h3.400v1H7.300z"/></svg>',
+'en':_f+'<path fill="#fff" d="M0 0h28v20H0z"/><path stroke="#b31942" stroke-width="1.540" d="M0 .77h28M0 3.850h28M0 6.920h28M0 10h28M0 13.080h28M0 16.150h28M0 19.230h28"/><path fill="#0a3161" d="M0 0h12.500v10.770H0z"/><g fill="#fff">'+''.join(f'<circle cx="{1.900+x*2.150:.2f}" cy="{1.800+y*2.350:.2f}" r=".55"/>' for y in range(4) for x in range(5))+'</g></svg>'}
 FONES=[('+34 690 26 27 30',0),('+351 912 114 516',1),('+1 650 201 8427',2),('+39 351 731 4300',3)]
 CID=[('Madrid',23.5),('Vigo',12.4),('A Coruña',11.6),('Pontevedra',10.2),('Ourense',8.5)]
 def eur(v,l,dec=0):
@@ -36,11 +40,11 @@ def schema(k,t):
     return json.dumps({'@context':'https://schema.org','@graph':g},ensure_ascii=False).replace('</','<\\/')
 def pag(k):
     t=T[k]; r='' if k=='pt' or ART else '../'; e=html.escape
-    lang=lambda cls:f'<div class="{cls}" role="group" aria-label="{t["idioma"]}">'+''.join(f'<a href="{ARQ[j] if ART else (r+DIR[j]+IDX) or "./"}" lang="{T[j]["lang"]}" hreflang="{T[j]["lang"]}" title="{n}"{" aria-current=page" if j==k else ""}>{j.upper()}</a>' for j,n in [('pt','Português'),('es','Español'),('en','English')])+'</div>'
+    lang=lambda cls:f'<div class="{cls}" role="group" aria-label="{t["idioma"]}">'+''.join(f'<a href="{ARQ[j] if ART else (r+DIR[j]+IDX) or "./"}" lang="{T[j]["lang"]}" hreflang="{T[j]["lang"]}" title="{n}" aria-label="{n}"{" aria-current=page" if j==k else ""}>{BAND[j]}</a>' for j,n in [('pt','Português'),('es','Español'),('en','English')])+'</div>'
     ids=['destinos','servicos','como','custos','duvidas']
     links=''.join(f'<a href="#{i}">{n}</a>' for i,n in zip(ids,t['nav']))
     im=['espanha','portugal','eua']
-    lobos=''.join(f'<div class="lobo"><img src="{r}img/{i}.webp" alt="{e(d[2])}" width="860" height="860"{" fetchpriority=high" if n==0 else ""}></div>' for n,(i,d) in enumerate(zip(im,t['dest'])))
+    lobos='<div class="flor">'+''.join(f'<div class="lobo" style="--g:{n*120}deg"><img class="lc" src="{r}img/laco.svg" alt="" width="1400" height="1250"><div class="ft"><img src="{r}img/{i}-g.webp" srcset="{r}img/{i}-m.webp 560w, {r}img/{i}-g.webp 860w" sizes="(max-width:860px) 280px, 680px" alt="{e(d[2])}" width="860" height="860"></div></div>' for n,(i,d) in enumerate(zip(im,t['dest'])))+'</div>'
     cenas=''.join(f'<div class="cena dst"><h2>{d[0]}</h2><p>{d[1]}</p><a class="bt" href="{wa(t["wa"]+" "+d[3]+".")}">{ZAP}{d[3]}</a></div>' for d in t['dest'])
     pins=''.join(f'<button type="button" data-k="{n+1}">{d[0]}</button>' for n,d in enumerate(t['dest']))
     linhas=''.join(f'<tr><th scope="row">{a}</th><td data-c="{t["cmp_c"][0]}">{b}</td><td data-c="{t["cmp_c"][1]}">{c}</td></tr>' for a,b,c in t['cmp'])
@@ -71,7 +75,7 @@ def pag(k):
 <header class="topo"><a class="marca" href="#conteudo"><img src="{r}img/simbolo.webp" alt="" width="240" height="218"><span>FSN 360 <small>Studio</small></span></a><nav>{links}</nav>{lang('lg')}<a class="bt cta" href="{wa(t['wa'])}">{t['cta']}</a><button class="abre" type="button" aria-label="{t['menu']}" aria-expanded="false" aria-controls="menu"><i></i><i></i></button></header>
 <div class="menu" id="menu" hidden>{links}<a class="bt" href="{wa(t['wa'])}">{ZAP}{t['cta']}</a></div>
 <main id="conteudo">
-<section class="giro" id="destinos"><div class="palco"><div class="fig">{lobos}<canvas aria-hidden="true"></canvas></div>
+<section class="giro" id="destinos"><div class="palco"><div class="fig">{lobos}</div>
 <div class="cena ini on"><h1>{t['h1']}</h1><p>{t['lead']}</p><div class="ac"><a class="bt" href="#plano">{t['plano']}</a><a class="bt cl" href="{wa(t['wa'])}" aria-label="{t['cta']}">{ZAP}WhatsApp</a></div></div>
 {cenas}<div class="pinos" role="group" aria-label="{t['nav'][0]}">{pins}</div><p class="role" aria-hidden="true">{t['role']}</p></div></section>
 
