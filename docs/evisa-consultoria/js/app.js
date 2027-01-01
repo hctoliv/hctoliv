@@ -1,6 +1,7 @@
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const R=document.documentElement,js=R.classList.contains('js');
+const R=document.documentElement,js=R.classList.contains('js'),pin=R.classList.contains('pin');
+if(js)matchMedia('(min-width:1001px)').addEventListener('change',()=>location.reload());
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 
 /* sem zoom no celular (pinça e toque duplo) */
@@ -8,7 +9,7 @@ const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t
 
 /* menu */
 const ab=$('.abre');
-const fecha=v=>{document.body.classList.toggle('aberto',v);ab.setAttribute('aria-expanded',v);ab.setAttribute('aria-label',v?'Fechar menu':'Abrir menu');document.body.style.overflow=v?'hidden':''};
+const fecha=v=>{$('.menu').style.top=Math.round($('.topo').getBoundingClientRect().bottom)+'px';document.body.classList.toggle('aberto',v);ab.setAttribute('aria-expanded',v);ab.setAttribute('aria-label',v?'Fechar menu':'Abrir menu');document.body.style.overflow=v?'hidden':''};
 ab.onclick=()=>fecha(!document.body.classList.contains('aberto'));
 $$('.menu a').forEach(a=>a.addEventListener('click',()=>fecha(false)));
 addEventListener('keydown',e=>e.key==='Escape'&&fecha(false));
@@ -20,13 +21,19 @@ rel();setInterval(rel,20000);
 
 /* topo e botão do WhatsApp */
 const topo=$('.topo'),zap=$('.zap'),vi=$('.viagem'),cont=$('#contato'),chat=$('#chat');let ult=0;
-const barra=()=>{const y=scrollY,h=innerHeight;topo.classList.toggle('fixo',!vi||y>(js?h*.35:h*.6));
- if(Math.abs(y-ult)>6){topo.classList.toggle('some',y>ult&&y>h*.3);ult=y}
- topo.style.top=Math.max(0,38-y)+'px';const c=cont.getBoundingClientRect(),pd=$('.pd');zap.classList.toggle('on',!chat.classList.contains('ab')&&(y<h*.12&&!(pd&&innerWidth<761)||y>(vi&&js?vi.offsetHeight-h*.5:h*.6))&&!(c.top<h*.7&&c.bottom>h*.3))};
+const barra=()=>{const y=scrollY,h=innerHeight;topo.classList.toggle('fixo',!vi||y>(pin?h*.35:60));
+ if(pin&&Math.abs(y-ult)>6){topo.classList.toggle('some',y>ult&&y>h*.3);ult=y}
+ if(innerWidth>1000)topo.style.top=Math.max(0,38-y)+'px';const c=cont.getBoundingClientRect(),pd=$('.pd');zap.classList.toggle('on',!chat.classList.contains('ab')&&(y<h*.12&&!(pd&&innerWidth<761)||y>(pin&&vi?vi.offsetHeight-h*.5:pd?h*.6:0))&&!(c.top<h*.7&&c.bottom>h*.3))};
 addEventListener('scroll',barra,{passive:true});barra();
 
 /* palco: a estrela da marca abre cada destino */
-if(vi&&js){
+if(vi&&js&&!pin){
+ const g=$('.estat g'),on=$('.onde'),pal=$('.pal'),L=[['Lisboa','Portugal','de Lisboa'],['Madrid','Espanha','de Madrid'],['Florença','Itália','de Florença'],['Nova York','Estados Unidos','de Nova York']];
+ if(innerWidth<761)$('.estat').setAttribute('viewBox','0 0 994 900');
+ const im=[$('image',g)];['espanha','italia','estados-unidos'].forEach(k=>{const n=im[0].cloneNode();n.setAttribute('href','img/'+k+'-m.webp');n.style.opacity=0;g.append(n);im.push(n)});
+ let v=0;setInterval(()=>{if(document.hidden||scrollY>innerHeight*.6)return;v=(v+1)%4;im.forEach((n,i)=>n.style.opacity=i===v||i===0?1:0);on.innerHTML='<b>'+L[v][0]+'</b>'+L[v][1];pal.classList.add('sai');setTimeout(()=>{pal.textContent=L[v][2];pal.classList.remove('sai')},340)},3200);
+}
+if(vi&&pin){
  const palco=$('.palco'),ds=$$('.dest'),hero=$('.hero .txt'),onde=$('.onde'),vaga=$('.vaga'),pts=$$('.pontos button'),pbox=$('.pontos');
  $('.estat').style.visibility='hidden';
  const P=[['M',525,0],['L',675,362],['L',982,370],['C',640,470,250,780,12,1190],['C',70,960,190,740,343,583],['L',40,366],['L',370,358]];
@@ -112,12 +119,12 @@ else if(rota){$('.es',rota).setAttribute('transform','translate(1262 18)');$('ol
 /* carrossel, mapa, telefone e entradas */
 {const t=$('.trilho');if(t)$$('.setas button').forEach((b,i)=>b.onclick=()=>t.scrollBy({left:(i?1:-1)*(t.firstElementChild.offsetWidth+16)*(innerWidth>1100?2:1),behavior:js?'smooth':'auto'}));
  const m=$('.mapa');if(m){const f=()=>m.setAttribute('viewBox',innerWidth<761?'241 30 640 640':'0 0 1020 714');f();addEventListener('resize',f)}
- if(js){const al=[...$$('.sec h2,.sec .ch,.ct,.op1,.op2,.falas blockquote,.regras article,.apoio li,.rota li,.quem .foto,.pass,form.f,.outros a')];al.forEach(e=>{e.classList.add('rv');const i=[...e.parentElement.children].filter(x=>x.tagName===e.tagName).indexOf(e);if(/BLOCKQUOTE|^A$/.test(e.tagName))e.style.setProperty('--d',Math.min(i,3)*.09+'s')});
+ if(js){const al=!pin?[]:[...$$('.sec h2,.sec .ch,.ct,.op1,.op2,.falas blockquote,.regras article,.apoio li,.rota li,.quem .foto,.pass,form.f,.outros a')];al.forEach(e=>{e.classList.add('rv');const i=[...e.parentElement.children].filter(x=>x.tagName===e.tagName).indexOf(e);if(/BLOCKQUOTE|^A$/.test(e.tagName))e.style.setProperty('--d',Math.min(i,3)*.09+'s')});
   const io=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting||e.boundingClientRect.top<0){e.target.classList.add('vi');io.unobserve(e.target);if(e.target.matches('.fone'))conta()}}),{threshold:.12});[...al,m,$('.fone')].forEach(e=>e&&io.observe(e))}
  const conta=()=>{let s=900;const c=$('.cron'),id=setInterval(()=>{s--;c.textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(!s)clearInterval(id)},1000)};}
 
 /* números */
-if(js){const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const b=e.target,n=+b.dataset.n,t0=performance.now();
+if(pin){const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const b=e.target,n=+b.dataset.n,t0=performance.now();
  const q=t=>{const k=cl((t-t0)/1300);b.textContent=(b.dataset.p||'')+Math.round(n*(1-Math.pow(1-k,4))).toLocaleString('pt-BR')+(b.dataset.s||'');k<1&&requestAnimationFrame(q)};requestAnimationFrame(q)}),{threshold:.6});$$('[data-n]').forEach(b=>io.observe(b))}
 
 /* mini chat: roteiro fechado, termina no WhatsApp */
