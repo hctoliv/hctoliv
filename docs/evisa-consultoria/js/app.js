@@ -114,5 +114,5 @@ if(js){const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting
 
 /* contato */
 $('#form').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target),m=d.get('msg').trim();
- location.href='https://wa.me/34690262730?text='+encodeURIComponent(`Olá! Meu nome é ${d.get('nome').trim()}. Destino: ${d.get('pais')}. Objetivo: ${d.get('obj')}.${m?' '+m:''}`)});
+ const l=document.createElement('a');l.target='_blank';l.rel='noopener';l.href='https://wa.me/34690262730?text='+encodeURIComponent(`Olá! Meu nome é ${d.get('nome').trim()}. Destino: ${d.get('pais')}. Objetivo: ${d.get('obj')}.${m?' '+m:''}`);document.body.append(l);l.click();l.remove()});
 })();
