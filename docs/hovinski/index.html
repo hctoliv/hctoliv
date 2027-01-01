@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Loja Hovinski</title>
+<meta name="claude:search" content="Prévia navegável da loja online de streetwear Hovinski. Dá para escolher peças numeradas de 001 a 010, filtrar por tamanho, montar a sacola, ver o frete grátis e entrar na lista da Euro Trip 2027. Visual com letra gótica, fotos de rua e cor de cada peça. Também chamada de tema, e-commerce ou loja virtual.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="description" content="Streetwear autoral de Maringá. Coleção Visão Própria, peças numeradas de 001 a 010.">
+<meta property="og:title" content="Hovinski">
+<meta property="og:description" content="Streetwear autoral de Maringá. Coleção Visão Própria, de 001 a 010.">
+<meta property="og:image" content="https://hctoliv.github.io/hctoliv/hovinski/img/og.jpg">
+<meta property="og:url" content="https://hctoliv.github.io/hctoliv/hovinski/">
+<link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="pula" href="#conteudo">Pular para o conteúdo</a>
+<div class="aviso" id="aviso"><p>Frete grátis acima de R$ 399</p><p>5% off no Pix</p><p>3x sem juros</p></div>
+<header class="topo" id="topo">
+  <nav class="nav" aria-label="Principal">
+    <a href="#loja">Loja</a><a href="#looks">Looks</a><a href="#euro-trip">Euro Trip 2027</a><a href="#sobre">A marca</a>
+  </nav>
+  <a class="logo" href="#inicio" aria-label="Hovinski, início"><img src="img/logo-preto.webp" alt="hvnsk" width="528" height="194"></a>
+  <div class="acoes">
+    <button id="abre-busca" type="button">Buscar</button>
+    <a href="#favoritos" class="so-desk">Favoritos</a>
+    <button id="abre-sacola" type="button">Sacola <b id="qtd">0</b></button>
+  </div>
+</header>
+<main id="conteudo" tabindex="-1"></main>
+<footer class="pe" id="pe">
+  <div class="pe-topo">
+    <div class="pe-news">
+      <h2>Saiba antes de abrir</h2>
+      <p>Drop novo e volta de tamanho, direto no seu e-mail.</p>
+      <form class="linha" data-form="news"><label class="sr" for="news-email">E-mail</label><input id="news-email" type="email" required autocomplete="email" placeholder="seu@email.com"><button class="bt claro">Entrar</button></form>
+      <p class="ok" role="status"></p>
+    </div>
+    <div><h3>Comprar</h3><a href="#loja">Todas as peças</a><a href="#looks">Looks prontos</a><a href="#euro-trip">Euro Trip 2027</a><a href="#favoritos">Favoritos</a></div>
+    <div><h3>Ajuda</h3><a href="#medidas">Guia de medidas</a><a href="#trocas">Trocas e devoluções</a><a href="#entrega">Entrega e pagamento</a><a href="https://wa.me/5544998563652">WhatsApp (44) 99856-3652</a></div>
+    <div><h3>Hovinski</h3><a href="#sobre">A marca</a><a href="https://www.instagram.com/hovinski/">Instagram @hovinski</a><button type="button" id="rever-cookies">Preferências de cookies</button></div>
+  </div>
+  <img class="pe-logo" src="img/logo-branco.webp" alt="" width="528" height="194">
+  <p class="fino">Hovinski Company, CNPJ 46.951.692/0001-54. Maringá, PR. Prévia do tema novo: nenhum pedido é cobrado e nenhum cadastro é enviado.</p>
+</footer>
+<nav class="barra" aria-label="Atalhos">
+  <a href="#inicio" data-r="inicio"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Início</a>
+  <a href="#loja" data-r="loja"><svg viewBox="0 0 24 24"><path d="M9 4L3.5 7l2 4L8 10v10h8V10l2.5 1 2-4L15 4a3 3 0 0 1-6 0z"/></svg>Loja</a>
+  <button type="button" id="barra-busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Buscar</button>
+  <a href="#favoritos" data-r="favoritos"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15 12 20 12 20z"/></svg>Favoritos</a>
+  <button type="button" id="barra-sacola"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 12H4zM9 8a3 3 0 0 1 6 0"/></svg>Sacola <b id="qtd2"></b></button>
+</nav>
+<dialog id="sacola" class="gaveta" aria-label="Sacola"></dialog>
+<dialog id="busca" class="busca" aria-label="Buscar"></dialog>
+<div class="cookies" id="cookies" hidden><p>Usamos cookies para medir visitas e anúncios. Você escolhe.</p><div><button type="button" class="bt linha-bt" data-ck="nao">Recusar</button><button type="button" class="bt" data-ck="sim">Aceitar</button></div></div>
+<script src="dados.js"></script>
+<script src="loja.js"></script>
+</body>
+</html>

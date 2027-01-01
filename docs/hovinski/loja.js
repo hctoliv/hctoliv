@@ -1,0 +1,132 @@
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const guarda = { ler(k, p) { try { return JSON.parse(localStorage.getItem('hvnsk-' + k)) ?? p } catch { return p } }, por(k, v) { try { localStorage.setItem('hvnsk-' + k, JSON.stringify(v)) } catch {} } };
+const peca = n => PECAS.find(p => p.n === n);
+const tem = p => Object.values(p.grade).some(q => q > 0);
+const total = p => Object.values(p.grade).reduce((a, b) => a + b, 0);
+const foto = (p, v = '') => `img/${p.f}${v}.webp`;
+const nome = p => `${p.tipo} ${p.nome}`;
+const pix = v => v * (1 - REGRAS.pix);
+const wa = t => `https://wa.me/${REGRAS.whats}?text=${encodeURIComponent(t)}`;
+let sacola = guarda.ler('sacola', []).filter(i => peca(i.n)?.grade[i.t] >= i.q), favs = guarda.ler('favs', []).filter(peca);
+let filtro = { linha: 'Tudo', tam: '', disp: false, ordem: 'num' };
+const main = $('#conteudo');
+
+/* medição: os mesmos eventos que GA4 e Meta esperam, só com consentimento */
+const mede = (event, d) => { if (guarda.ler('cookies') === 'sim') (window.dataLayer ||= []).push({ event, ...d }) };
+
+const coracao = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15 12 20 12 20z"/></svg>';
+const selo = p => !tem(p) ? '<span class="selo">Esgotada</span>' : total(p) <= 6 ? '<span class="selo ult">Últimas peças</span>' : '';
+const card = p => `<article class="card"><a class="ft" href="#peca-${p.n}" aria-label="${nome(p)}"><img src="${foto(p)}" alt="${nome(p)}, ${p.cores}" width="480" height="721" loading="lazy"><img src="${foto(p, '-2')}" alt="" loading="lazy">${selo(p)}<span class="num got">${p.n}</span></a>
+<button class="fav" type="button" data-fav="${p.n}" aria-pressed="${favs.includes(p.n)}" aria-label="Favoritar ${p.nome}">${coracao}</button>
+<h3><a href="#peca-${p.n}">${p.nome}</a></h3><small>${p.tipo}, ${p.cores.toLowerCase()}</small><p class="pr">${brl(p.preco)}</p><small>${brl(pix(p.preco))} no Pix</small>
+${tem(p) ? `<div class="tams" role="group" aria-label="Pôr na sacola por tamanho">${Object.entries(p.grade).filter(g => g[1]).map(([t]) => `<button type="button" data-add="${p.n}" data-t="${t}" aria-label="Pôr ${p.nome} ${t} na sacola">${t}</button>`).join('')}</div>` : `<a class="link" href="#peca-${p.n}" style="display:inline-block">Avise-me quando voltar</a>`}</article>`;
+const confianca = `<section class="conf" aria-label="Condições"><div><b>Frete grátis acima de R$ 399</b><p>Para todo o Brasil. Em Maringá, grátis.</p></div><div><b>5% off no Pix</b><p>Ou 3x sem juros no cartão.</p></div><div><b>7 dias para desistir</b><p>Contados do dia em que a peça chega.</p></div><div><b>Dúvida de tamanho?</b><p><a href="${wa('Oi! Quero ajuda para escolher o tamanho.')}">Chame no WhatsApp</a> e diga sua altura e peso.</p></div></section>`;
+const trip = `<section class="trip-fx"><p class="got" aria-hidden="true">Euro<br>Trip</p><div><h2>Euro Trip 2027 vem aí</h2><p style="margin-top:10px">Quem está na lista recebe a data e o link antes de todo mundo.</p>
+<form data-form="trip"><div><label for="trip-nome">Nome</label><input id="trip-nome" required autocomplete="given-name"></div><div><label for="trip-zap">WhatsApp ou e-mail</label><input id="trip-zap" required></div><button class="bt">Entrar na lista</button></form><p class="ok" role="status"></p></div></section>`;
+
+const lookHtml = l => { const ps = l.pecas.map(peca), soma = ps.reduce((a, p) => a + p.preco, 0), ok = ps.every(tem);
+  return `<article class="look">${ps.map(p => `<a href="#peca-${p.n}"><img src="${foto(p)}" alt="${nome(p)}" width="480" height="721" loading="lazy"></a>`).join('')}<div><h2 style="font-size:clamp(24px,2.8vw,36px)">${l.t}</h2><p>${l.d}</p><ul>${ps.map(p => `<li><span><b>${p.nome}</b><br>${brl(p.preco)}</span>${tem(p) ? `<select id="look-${l.pecas.join('-')}-${p.n}" data-p="${p.n}" aria-label="Tamanho da ${p.nome}"><option value="">Tamanho</option>${Object.entries(p.grade).filter(g => g[1]).map(g => `<option>${g[0]}</option>`).join('')}</select>` : '<span>Esgotada</span>'}</li>`).join('')}</ul>
+<p class="tot">${brl(soma)}${soma >= REGRAS.freteGratis ? ' com frete grátis' : ''}</p>${ok ? '<button class="bt" type="button" data-look>Levar o look</button>' : `<a class="bt linha-bt" href="#peca-${ps.find(p => !tem(p)).n}">Avise-me quando voltar</a>`}<p class="ok" role="status"></p></div></article>` };
+
+const telas = {
+  inicio() {
+    const fila = ['008', '001', '009', '010'].map(peca);
+    main.innerHTML = `<section class="ab" id="ab"><div class="ab-txt"></div><div class="fila" id="fila" tabindex="0" aria-label="Peças da coleção">${fila.map(p => `<a href="#peca-${p.n}" data-n="${p.n}"><img src="${foto(p)}" alt="${nome(p)}" width="480" height="721"><span class="got">${p.n}</span></a>`).join('')}<a class="trip" href="#euro-trip"><em>Próxima parada</em><b class="got">Euro Trip</b><em>2027, em breve.<br>Entre na lista</em></a></div></section>
+<section class="fx"><header><div><h2>Disponível agora</h2><p>Coleção Visão Própria. Toque no tamanho e a peça vai para a sacola.</p></div><a href="#loja">Ver as 10 peças</a></header><div class="gr">${PECAS.filter(tem).map(card).join('')}</div></section>
+<section class="fx cost"><header><div><h2>Leia as costas</h2><p>Cada cropped leva uma frase.</p></div></header><div class="cost-g">${['008', '009', '010'].map(peca).map(p => `<a href="#peca-${p.n}"><img src="${foto(p, '-2')}" alt="Costas do cropped ${p.nome}" width="480" height="721" loading="lazy"><p>${p.costas}</p><small>${p.nome}, ${brl(p.preco)}</small></a>`).join('')}</div></section>
+<section class="fx"><header><div><h2>Look pronto</h2></div><a href="#looks">Ver todos os looks</a></header>${lookHtml(LOOKS[0])}</section>
+${trip}
+<section class="fx"><header><div><h2>Peça para voltar</h2><p>Seis das dez peças acabaram. Deixe seu tamanho e avisamos quando chegar.</p></div></header><div class="gr">${PECAS.filter(p => !tem(p)).slice(0, 4).map(card).join('')}</div></section>${confianca}`;
+    const f = $('#fila'), ab = $('#ab'), ativa = n => { const p = peca(n); if (!p || ab.dataset.n === n) return; ab.dataset.n = n; ab.style.setProperty('--c', p.cor);
+      $$('a', f).forEach(a => a.classList.toggle('on', a.dataset.n === n));
+      $('.ab-txt').innerHTML = `<span class="ab-n got" aria-hidden="true">${p.n}</span><div><h1>${nome(p)}</h1><p class="desc">${p.txt}</p><p class="preco">${brl(p.preco)}, ou ${brl(pix(p.preco))} no Pix</p></div><a class="bt claro" href="#peca-${p.n}">Escolher tamanho</a>` };
+    ativa('001');
+    $$('a[data-n]', f).forEach(a => { a.onmouseenter = a.onfocus = () => ativa(a.dataset.n) });
+    let q; f.onscroll = () => { cancelAnimationFrame(q); q = requestAnimationFrame(() => { const c = f.getBoundingClientRect().left + 60, a = $$('a', f).find(a => a.getBoundingClientRect().right > c); if (a?.dataset.n) ativa(a.dataset.n) }) };
+    if (innerWidth <= 900) ativa('008');
+  },
+  loja() {
+    const tams = ['P', 'M', 'G', 'GG', 'G1', 'G2'];
+    main.innerHTML = `<section class="fx"><header><div><h1>Loja</h1><p>Visão Própria, peças numeradas de 001 a 010.</p></div></header><div class="fil">${['Tudo', 'Calças', 'Moletons', 'Croppeds'].map(l => `<button type="button" data-linha="${l}">${l}</button>`).join('')}<select id="f-tam" aria-label="Tamanho"><option value="">Todos os tamanhos</option>${tams.map(t => `<option ${t === filtro.tam ? 'selected' : ''}>${t}</option>`).join('')}</select><select id="f-ordem" aria-label="Ordenar"><option value="num">Por número</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select><label for="f-disp"><input type="checkbox" id="f-disp" ${filtro.disp ? 'checked' : ''}>Só disponíveis</label></div><p id="f-n" role="status" style="margin-bottom:16px;font-weight:600"></p><div class="gr" id="grade"></div></section>${confianca}`;
+    const pinta = () => { $$('[data-linha]').forEach(b => b.setAttribute('aria-pressed', b.dataset.linha === filtro.linha));
+      let l = PECAS.filter(p => (filtro.linha === 'Tudo' || p.linha === filtro.linha) && (!filtro.tam || (filtro.disp ? p.grade[filtro.tam] > 0 : filtro.tam in p.grade)) && (!filtro.disp || tem(p)));
+      l.sort((a, b) => filtro.ordem === 'num' ? tem(b) - tem(a) || a.n - b.n : (a.preco - b.preco) * (filtro.ordem === 'menor' ? 1 : -1));
+      $('#f-n').textContent = l.length === 1 ? '1 peça' : `${l.length} peças`; $('#grade').innerHTML = l.map(card).join('') || '<p>Nenhuma peça com esse filtro. Tente outro tamanho.</p>' };
+    $$('[data-linha]').forEach(b => b.onclick = () => { filtro.linha = b.dataset.linha; pinta() });
+    $('#f-ordem').value = filtro.ordem; $('#f-tam').onchange = e => { filtro.tam = e.target.value; pinta() }; $('#f-ordem').onchange = e => { filtro.ordem = e.target.value; pinta() }; $('#f-disp').onchange = e => { filtro.disp = e.target.checked; pinta() };
+    pinta();
+  },
+  looks() { main.innerHTML = `<section class="fx"><header><div><h1>Looks</h1><p>Combinações da coleção, com o valor somado.</p></div></header><div class="looks">${LOOKS.map(lookHtml).join('')}</div></section>${confianca}` },
+  'euro-trip'() { main.innerHTML = trip.replace('<h2>', '<h1>').replace('</h2>', '</h1>') + `<section class="fx"><header><div><h2>Enquanto isso</h2><p>As peças da Visão Própria que ainda têm tamanho.</p></div></header><div class="gr">${PECAS.filter(tem).map(card).join('')}</div></section>` },
+  favoritos() { main.innerHTML = `<section class="fx"><header><div><h1>Favoritos</h1></div></header>${favs.length ? `<div class="gr">${favs.map(peca).map(card).join('')}</div>` : '<div class="vazio"><p>Toque no coração de uma peça para guardar aqui.</p><a class="bt" href="#loja">Ver a loja</a></div>'}</section>` },
+  medidas() { main.innerHTML = `<section class="ajuda"><h1>Guia de medidas</h1><p>Pegue uma peça sua que veste bem, estique numa superfície plana e compare com a tabela.</p><h2>Como medir</h2><ul><li><b>Largura:</b> de uma axila à outra, com a peça fechada.</li><li><b>Comprimento:</b> do ombro até a barra.</li><li><b>Cintura:</b> de um lado ao outro do cós, sem esticar o elástico.</li><li><b>Gancho:</b> do cós até a costura entre as pernas.</li></ul>${[['Calças', ['P', 'M', 'G', 'GG', 'G1'], ['Cintura', 'Gancho', 'Comprimento']], ['Moletons', ['M', 'G', 'GG', 'G1', 'G2'], ['Largura', 'Comprimento', 'Manga']], ['Croppeds', ['P', 'M', 'G', 'GG'], ['Largura', 'Comprimento', 'Manga']]].map(([t, l, c]) => `<h2>${t}</h2><div class="scroll"><table><thead><tr><th>Tamanho</th>${c.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${l.map(x => `<tr><th>${x}</th>${c.map(() => '<td>a medir</td>').join('')}</tr>`).join('')}</tbody></table></div>`).join('')}<p class="nota" style="margin-top:20px">Faltam as medidas reais das peças. A Hovinski preenche antes de publicar.</p><a class="bt" href="${wa('Oi! Quero ajuda para escolher o tamanho.')}">Perguntar no WhatsApp</a></section>` },
+  trocas() { main.innerHTML = `<section class="ajuda"><h1>Trocas e devoluções</h1><details open><summary>Me arrependi da compra</summary><div><p>Você tem 7 dias, contados do dia em que recebeu, para desistir. O valor pago volta inteiro, com o frete.</p></div></details><details><summary>A peça veio com defeito</summary><div><p>Você tem 90 dias para avisar. Mande foto pelo WhatsApp com o número do pedido.</p></div></details><details><summary>O tamanho não serviu</summary><div><p>Chame no WhatsApp com o número do pedido e o tamanho que você quer.</p><p class="nota">Falta a Hovinski definir o prazo e quem paga o frete da troca de tamanho.</p></div></details><details><summary>Como mando a peça de volta</summary><div><p>A peça precisa estar sem uso e com etiqueta. Enviamos as instruções de postagem pelo WhatsApp.</p></div></details><p style="margin-top:22px"><a class="bt" href="${wa('Oi! Quero trocar ou devolver uma peça. Meu pedido é o número ')}">Abrir pedido de troca</a></p></section>` },
+  entrega() { main.innerHTML = `<section class="ajuda"><h1>Entrega e pagamento</h1><details open><summary>Quanto custa o frete</summary><div><p>Grátis acima de R$ 399 para todo o Brasil, e grátis em Maringá. Abaixo disso, o valor aparece quando você digita o CEP.</p></div></details><details><summary>Como acompanho meu pedido</summary><div><p>O código de rastreio chega no seu e-mail assim que a peça é postada.</p></div></details><details><summary>Formas de pagamento</summary><div><p>Pix com 5% de desconto ou cartão em até 3x sem juros.</p></div></details></section>` },
+  sobre() { const p = peca('006'); main.innerHTML = `<section class="sobre"><img src="${foto(p)}" alt="Moletom Consciência com o olho da coleção" width="480" height="721"><div><h1>Streetwear de Maringá, desde 2021</h1><p>A Hovinski faz roupa de rua em drops pequenos e numerados. A coleção Visão Própria tem dez peças, de 001 Origem a 010 Própria.</p><p>O olho bordado nos moletons é o símbolo dela. As frases dos croppeds vão nas costas.</p><p>A próxima coleção é a Euro Trip 2027.</p><a class="bt claro" href="#loja">Ver a coleção</a></div></section>${trip}` }
+};
+function telaPeca(n) {
+  const p = peca(n); if (!p) return telas.loja();
+  const ok = tem(p), par = LOOKS.find(l => l.pecas.includes(n)); let tam = '';
+  document.title = `${nome(p)} ${p.n} | Hovinski`;
+  main.innerHTML = `<section class="pdp" style="--c:${p.cor}"><div class="gal"><img src="${foto(p)}" alt="${nome(p)}, frente" width="480" height="721"><img src="${foto(p, '-2')}" alt="${nome(p)}, outro ângulo" width="480" height="721"></div><div class="pi"><div class="cab"><p class="got" aria-hidden="true">${p.n}</p><div><h1>${nome(p)}</h1></div></div>
+<p class="pr">${brl(p.preco)}</p><p><span class="pix">${brl(pix(p.preco))} no Pix</span> ou 3x de ${brl(p.preco / 3)} sem juros</p><p style="margin-top:14px">${p.txt}</p>
+<fieldset><legend>Tamanho <a href="#medidas">Guia de medidas</a></legend><div class="tams" id="tams">${Object.entries(p.grade).map(([t, q]) => `<button type="button" data-tam="${t}" class="${q ? '' : 'nao'}" aria-pressed="false" aria-label="${t}${q ? '' : ', esgotado'}">${t}</button>`).join('')}</div></fieldset><p class="est" id="est" role="status">${ok ? '' : 'Esgotada. Escolha seu tamanho para ser avisado.'}</p>
+<div id="acao">${ok ? '<button class="bt largo" type="button" id="comprar">Pôr na sacola</button>' : ''}</div>
+<form class="cep" id="cep-form"><label class="sr" for="cep">CEP</label><input id="cep" inputmode="numeric" maxlength="9" autocomplete="postal-code" placeholder="Digite o CEP"><button class="bt linha-bt">Ver frete</button></form><p id="cep-r" role="status" style="margin-bottom:16px;font-size:15px"></p>
+<details open><summary>A peça</summary><div><ul><li>${p.corte}</li>${p.info.map(i => `<li>${i}</li>`).join('')}</ul></div></details><details><summary>Entrega e troca</summary><div><p>Frete grátis acima de R$ 399. Você tem 7 dias depois de receber para desistir da compra.</p><p style="margin-top:8px"><a href="#trocas">Como funciona a troca</a></p></div></details><details><summary>Avaliações</summary><div><p>Ainda sem avaliações. Quem compra recebe um convite para avaliar com foto.</p></div></details><p style="margin-top:16px"><a href="${wa(`Oi! Tenho uma dúvida sobre a ${nome(p)} (${p.n}).`)}">Perguntar sobre esta peça no WhatsApp</a></p></div></section>
+${par ? `<section class="fx"><header><h2>Leve junto</h2></header>${lookHtml(par)}</section>` : ''}<section class="fx"><header><h2>Veja também</h2><a href="#loja">Ver a loja</a></header><div class="gr">${PECAS.filter(x => x.n !== n && tem(x)).concat(PECAS.filter(x => x.n !== n && !tem(x))).slice(0, 4).map(card).join('')}</div></section>
+${ok ? `<div class="fixo" id="fixo" hidden><span><b>${p.nome}</b><small>${brl(pix(p.preco))} no Pix</small></span><button class="bt" type="button" id="comprar2">Pôr na sacola</button></div>` : ''}`;
+  const avise = t => `<form class="avise" data-form="avise"><b>Avisamos quando o ${t} voltar</b><div><label for="avise-c">WhatsApp ou e-mail</label><input id="avise-c" required></div><button class="bt">Avise-me</button></form><p class="ok" role="status"></p>`;
+  $$('#tams button').forEach(b => b.onclick = () => { tam = b.dataset.tam; $$('#tams button').forEach(x => x.setAttribute('aria-pressed', x === b)); const q = p.grade[tam];
+    $('#est').textContent = q ? q <= 3 ? `Só ${q === 1 ? 'resta 1' : `restam ${q}`} no ${tam}` : `${tam} disponível` : `${tam} esgotado`;
+    $('#acao').innerHTML = q ? '<button class="bt largo" type="button" id="comprar">Pôr na sacola</button>' : avise(tam); liga() });
+  const compra = () => { if (!tam || !p.grade[tam]) { $('#est').textContent = 'Escolha um tamanho primeiro'; $('#tams').scrollIntoView({ block: 'center' }); return } add(n, tam) };
+  const liga = () => { const b = $('#comprar'); if (b) b.onclick = compra }; liga();
+  if ($('#comprar2')) { $('#comprar2').onclick = compra; olho?.disconnect(); olho = new IntersectionObserver(([e]) => { const f = $('#fixo'); if (f) f.hidden = e.isIntersecting || e.boundingClientRect.top > 0 }); olho.observe($('#acao')); document.body.classList.add('com-fixo') }
+  $('#cep').oninput = e => { const d = e.target.value.replace(/\D/g, '').slice(0, 8); e.target.value = d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d };
+  $('#cep-form').onsubmit = e => { e.preventDefault(); const d = $('#cep').value.replace(/\D/g, ''); $('#cep-r').textContent = d.length < 8 ? 'Digite os 8 números do CEP.' : /^870/.test(d) ? 'Frete grátis para Maringá.' : p.preco >= REGRAS.freteGratis ? 'Frete grátis.' : `Na loja no ar, o Nuvem Envio mostra aqui o preço e o prazo. Faltam ${brl(REGRAS.freteGratis - p.preco)} para o frete grátis.` };
+  mede('view_item', { item: n, value: p.preco });
+}
+let olho;
+
+/* sacola */
+const soma = () => sacola.reduce((a, i) => a + peca(i.n).preco * i.q, 0);
+function add(n, t, abre = true) { const p = peca(n), i = sacola.find(i => i.n === n && i.t === t); if (i) i.q = Math.min(i.q + 1, p.grade[t]); else sacola.push({ n, t, q: 1 }); mede('add_to_cart', { item: n, value: p.preco }); pintaSacola(); if (abre && !$('#sacola').open) $('#sacola').showModal() }
+function pintaSacola() {
+  guarda.por('sacola', sacola); const q = sacola.reduce((a, i) => a + i.q, 0), s = soma(), falta = REGRAS.freteGratis - s; $('#qtd').textContent = q; $('#qtd2').textContent = q || '';
+  const fora = PECAS.filter(p => tem(p) && !sacola.some(i => i.n === p.n)), linhas = sacola.map(i => peca(i.n).linha);
+  const sug = fora.filter(p => !linhas.includes(p.linha))[0] || fora[0];
+  $('#sacola').innerHTML = `<header><h2 style="font-size:22px">Sacola</h2><button class="x" type="button" data-fecha>Fechar</button></header>${q ? `<div class="meta ${falta <= 0 ? 'foi' : ''}" style="--w:${Math.min(100, s / REGRAS.freteGratis * 100)}%">${falta > 0 ? `Faltam ${brl(falta)} para o frete grátis<i></i>` : 'Você ganhou frete grátis'}</div>` : ''}<div class="g-corpo">${q ? sacola.map((i, k) => { const p = peca(i.n); return `<div class="item"><img src="${foto(p)}" alt="" width="78"><div><b>${nome(p)}</b><small>Tamanho ${i.t}</small><span class="qt"><button type="button" data-q="${k}" data-d="-1" aria-label="${i.q === 1 ? 'Tirar' : 'Diminuir'}">−</button><b>${i.q}</b><button type="button" data-q="${k}" data-d="1" aria-label="Aumentar" ${i.q >= p.grade[i.t] ? 'disabled style="opacity:.3"' : ''}>+</button></span></div><b>${brl(p.preco * i.q)}</b></div>` }).join('') + (sug ? `<div class="sug"><img src="${foto(sug)}" alt="" width="64"><div><b>${nome(sug)}</b><p>${brl(sug.preco)}${falta > 0 && sug.preco >= falta ? '. Com ela o frete sai grátis' : ''}</p><div class="tams">${Object.entries(sug.grade).filter(g => g[1]).map(([t]) => `<button type="button" data-add="${sug.n}" data-t="${t}" aria-label="Juntar ${sug.nome} ${t}">${t}</button>`).join('')}</div></div></div>` : '') : '<div class="vazio"><p>Sua sacola está vazia.</p><a class="bt" href="#loja" data-fecha>Ver a loja</a></div>'}</div>${q ? `<footer><dl><dt>Subtotal</dt><dd>${brl(s)}</dd><dt>Frete</dt><dd>${falta <= 0 ? 'Grátis' : 'Calculado no CEP'}</dd><dt class="gd">No Pix</dt><dd class="gd">${brl(pix(s))}</dd></dl><button class="bt largo" type="button" id="fim">Finalizar compra</button><p class="ok" role="status" style="font-size:14px"></p></footer>` : ''}`;
+}
+/* busca */
+function abreBusca() { const d = $('#busca'); d.innerHTML = `<form method="dialog"><label class="sr" for="q">Buscar</label><input id="q" type="search" placeholder="Moletom, bordô, 008, GG" autocomplete="off"><button class="x">Fechar</button></form><div class="res" id="res"></div>`; d.showModal();
+  const limpa = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), pinta = () => { const t = limpa($('#q').value.trim()).split(/\s+/).filter(Boolean);
+    const l = PECAS.filter(p => t.every(w => limpa([p.n, p.nome, p.tipo, p.linha, p.cores, p.costas || ''].join(' ')).includes(w) || Object.entries(p.grade).some(([g, q]) => q && g.toLowerCase() === w)));
+    $('#res').innerHTML = l.map(p => `<a href="#peca-${p.n}" data-fecha><img src="${foto(p)}" alt="">${nome(p)}<br>${tem(p) ? brl(p.preco) : 'Esgotada'}</a>`).join('') || '<p>Nada com esse nome. Tente “calça” ou “preto”.</p>' };
+  $('#q').oninput = pinta; $('#q').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#res a')?.click() } }; pinta(); $('#q').focus() }
+
+document.addEventListener('click', e => { const t = e.target, b = s => t.closest(s); let x;
+  if (x = b('[data-add]')) add(x.dataset.add, x.dataset.t);
+  else if (x = b('[data-q]')) { const i = sacola[x.dataset.q]; i.q += +x.dataset.d; if (i.q < 1) sacola.splice(x.dataset.q, 1); pintaSacola() }
+  else if (x = b('[data-fav]')) { const n = x.dataset.fav; favs = favs.includes(n) ? favs.filter(f => f !== n) : [...favs, n]; guarda.por('favs', favs); $$(`[data-fav="${n}"]`).forEach(f => f.setAttribute('aria-pressed', favs.includes(n))); if (rota() === 'favoritos') telas.favoritos() }
+  else if (x = b('[data-look]')) { const l = x.closest('.look'), s = $$('select', l); if (s.some(i => !i.value)) { $('.ok', l).textContent = 'Escolha os dois tamanhos.'; return } $('.ok', l).textContent = ''; s.forEach((i, k) => add(i.dataset.p, i.value, k === s.length - 1)) }
+  else if (x = b('[data-ck]')) { guarda.por('cookies', x.dataset.ck); $('#cookies').hidden = true }
+  else if (b('#abre-sacola,#barra-sacola')) { pintaSacola(); $('#sacola').showModal() }
+  else if (b('#abre-busca,#barra-busca')) abreBusca();
+  else if (b('#rever-cookies')) $('#cookies').hidden = false;
+  else if (b('#fim')) { mede('begin_checkout', { value: soma() }); $('#sacola footer .ok').textContent = 'Prévia: na loja no ar, daqui segue para o checkout da Nuvemshop.' }
+  if (b('[data-fecha]') || t.tagName === 'DIALOG') $$('dialog[open]').forEach(d => d.close());
+});
+document.addEventListener('submit', e => { const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); mede('generate_lead', { lista: f.dataset.form }); f.parentElement.querySelector('.ok').textContent = { news: 'Pronto. Na loja no ar, seu e-mail entra na lista.', trip: 'Pronto. Na loja no ar, você recebe a data primeiro.', avise: 'Pronto. Na loja no ar, avisamos quando voltar.' }[f.dataset.form]; f.reset() });
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+const rota = () => location.hash.slice(1) || 'inicio';
+function vai() { const r = rota(); if (r === 'conteudo') return; olho?.disconnect(); document.body.classList.remove('com-fixo'); document.title = 'Loja Hovinski';
+  if (r.startsWith('peca-')) telaPeca(r.slice(5)); else (telas[r] || telas.inicio)();
+  $$('.barra [data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === r)); scrollTo(0, 0) }
+addEventListener('hashchange', () => { vai(); main.focus({ preventScroll: true }) });
+vai(); pintaSacola(); if (!guarda.ler('cookies')) $('#cookies').hidden = false;
+}
