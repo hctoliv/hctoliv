@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Loja Hovinski</title>
-<meta name="claude:search" content="Prévia navegável da loja online de streetwear Hovinski. Dá para escolher peças numeradas de 001 a 010, filtrar por tamanho, montar a sacola, ver o frete grátis e entrar na lista da Euro Trip 2027. Visual com letra gótica, fotos de rua e cor de cada peça. Também chamada de tema, e-commerce ou loja virtual.">
+<meta name="claude:search" content="Prévia navegável da loja online de streetwear Hovinski. Dá para escolher peças numeradas de 001 a 010, filtrar por tamanho, montar a sacola, ver o frete grátis e entrar na lista da Euro Trip 2027. Visual de muro grafitado, com as peças coladas como adesivos. Também chamada de tema, e-commerce ou loja virtual.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <meta name="description" content="Streetwear autoral de Maringá. Coleção Visão Própria, peças numeradas de 001 a 010.">
@@ -12,17 +12,19 @@
 <meta property="og:image" content="https://hctoliv.github.io/hctoliv/hovinski/img/og.jpg">
 <meta property="og:url" content="https://hctoliv.github.io/hctoliv/hovinski/">
 <link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/sedgwick-ave-display.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#0d0d0e">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="pula" href="#conteudo">Pular para o conteúdo</a>
-<div class="aviso" id="aviso"><p>Frete grátis acima de R$ 399</p><p>5% off no Pix</p><p>3x sem juros</p></div>
 <header class="topo" id="topo">
   <nav class="nav" aria-label="Principal">
     <a href="#loja">Loja</a><a href="#looks">Looks</a><a href="#euro-trip">Euro Trip 2027</a><a href="#sobre">A marca</a>
   </nav>
-  <a class="logo" href="#inicio" aria-label="Hovinski, início"><img src="img/logo-preto.webp" alt="hvnsk" width="528" height="194"></a>
+  <a class="logo" href="#inicio" aria-label="Hovinski, início"><img src="img/logo-branco.webp" alt="hvnsk" width="528" height="194"></a>
   <div class="acoes">
+    <span class="hora" id="hora"></span>
     <button id="abre-busca" type="button">Buscar</button>
     <a href="#favoritos" class="so-desk">Favoritos</a>
     <button id="abre-sacola" type="button">Sacola <b id="qtd">0</b></button>
@@ -32,7 +34,7 @@
 <footer class="pe" id="pe">
   <div class="pe-topo">
     <div class="pe-news">
-      <h2>Saiba antes de abrir</h2>
+      <h2>Saiba antes</h2>
       <p>Drop novo e volta de tamanho, direto no seu e-mail.</p>
       <form class="linha" data-form="news"><label class="sr" for="news-email">E-mail</label><input id="news-email" type="email" required autocomplete="email" placeholder="seu@email.com"><button class="bt claro">Entrar</button></form>
       <p class="ok" role="status"></p>
