@@ -19,10 +19,10 @@ const rel=()=>$$('[data-tz]').forEach(t=>t.textContent=new Intl.DateTimeFormat('
 rel();setInterval(rel,20000);
 
 /* topo e botão do WhatsApp */
-const topo=$('.topo'),zap=$('.zap'),vi=$('.viagem'),cont=$('#contato');let ult=0;
+const topo=$('.topo'),zap=$('.zap'),vi=$('.viagem'),cont=$('#contato'),chat=$('#chat');let ult=0;
 const barra=()=>{const y=scrollY,h=innerHeight;topo.classList.toggle('fixo',!vi||y>(js?h*.35:h*.6));
  if(Math.abs(y-ult)>6){topo.classList.toggle('some',y>ult&&y>h*.3);ult=y}
- const c=cont.getBoundingClientRect();zap.classList.toggle('on',y>(vi?vi.offsetHeight-h*.5:h*.6)&&!(c.top<h*.7&&c.bottom>h*.3))};
+ topo.style.top=Math.max(0,38-y)+'px';const c=cont.getBoundingClientRect(),pd=$('.pd');zap.classList.toggle('on',!chat.classList.contains('ab')&&(y<h*.12&&!(pd&&innerWidth<761)||y>(vi&&js?vi.offsetHeight-h*.5:h*.6))&&!(c.top<h*.7&&c.bottom>h*.3))};
 addEventListener('scroll',barra,{passive:true});barra();
 
 /* palco: a estrela da marca abre cada destino */
@@ -36,8 +36,8 @@ if(vi&&js){
  const local=[['Lisboa','Portugal'],['Madrid','Espanha'],['Florença','Itália'],['Nova York','Estados Unidos']];
  /* fotos que se revezam dentro da estrela */
  const ciclo=ds.slice(1).map(d=>{const p=$('picture',d).cloneNode(true);$('img',p).loading='eager';$('img',p).alt='';p.style.cssText='opacity:0;transition:opacity 1.1s';$('picture',ds[0]).after(p);return p});
- const fotos0=[$('picture',ds[0]),...ciclo];let vez=0;
- const mostra=n=>{vez=n;ciclo.forEach((p,i)=>p.style.opacity=i+1===n?1:0);onde.innerHTML='<b>'+local[n][0]+'</b>'+local[n][1]};
+ const fotos0=[$('picture',ds[0]),...ciclo];let vez=0,ja=0,tp;const pal=$('.pal');
+ const mostra=n=>{vez=n;ciclo.forEach((p,i)=>p.style.opacity=i+1===n?1:0);onde.innerHTML='<b>'+local[n][0]+'</b>'+local[n][1];const q=ja&&n===0&&atual<.01?'de Lisboa':['do mundo','de Madrid','de Florença','de Nova York'][n];ja=1;pal.classList.add('sai');clearTimeout(tp);tp=setTimeout(()=>{pal.textContent=q;pal.classList.remove('sai')},340)};
  setInterval(()=>{if(atual<.01&&!document.hidden)mostra((vez+1)%4)},3200);
  const ini=[0,1.45,2.7,3.95],dur=[.9,.7,.7,.7];
  let W,H,S,x0,y0,s0,alvo=0,atual=0,rodando=false;
@@ -96,6 +96,7 @@ if(cam){
   $('.bt',pass).href='https://wa.me/'+B.w+'?text='+encodeURIComponent(`Olá! Quero falar sobre: ${v[0]} (${d.nome}).`);
   $('.mrz',pass).textContent=('V<EVISA<<'+limpa(d.nome)+'<<'+limpa(obj)).padEnd(38,'<').slice(0,38)+'\n'+('MAD<'+d.sig+'<'+new Date().getFullYear()+'<<CIDADAO<DO<MUNDO').padEnd(38,'<').slice(0,38);
  };
+ $$('.ct').forEach(a=>a.addEventListener('click',()=>{const r=$(`[name=p][value=${a.dataset.p}]`,cam);r.checked=true;obj=a.dataset.o;escolhe(true)}));
  cam.addEventListener('change',e=>{escolhe(e.target.name==='p');if(e.target.name==='o'&&innerWidth<1001&&pass.getBoundingClientRect().top>innerHeight*.45)pass.scrollIntoView({behavior:js?'smooth':'auto',block:'center'})});escolhe(true);
 }
 
@@ -108,9 +109,37 @@ if(rota&&js){const an=$('.an',rota),es=$('.es',rota),ol=$('ol',rota),L=an.getTot
  addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()}
 else if(rota){$('.es',rota).setAttribute('transform','translate(1262 18)');$('ol',rota).style.setProperty('--r',1)}
 
+/* carrossel, mapa, telefone e entradas */
+{const t=$('.trilho');if(t)$$('.setas button').forEach((b,i)=>b.onclick=()=>t.scrollBy({left:(i?1:-1)*(t.firstElementChild.offsetWidth+16)*(innerWidth>1100?2:1),behavior:js?'smooth':'auto'}));
+ const m=$('.mapa');if(m){const f=()=>m.setAttribute('viewBox',innerWidth<761?'241 30 640 640':'0 0 1020 714');f();addEventListener('resize',f)}
+ if(js){const al=[...$$('.sec h2,.sec .ch,.ct,.op1,.op2,.falas blockquote,.regras article,.apoio li,.rota li,.quem .foto,.pass,form.f,.outros a')];al.forEach(e=>{e.classList.add('rv');const i=[...e.parentElement.children].filter(x=>x.tagName===e.tagName).indexOf(e);if(/BLOCKQUOTE|^A$/.test(e.tagName))e.style.setProperty('--d',Math.min(i,3)*.09+'s')});
+  const io=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting||e.boundingClientRect.top<0){e.target.classList.add('vi');io.unobserve(e.target);if(e.target.matches('.fone'))conta()}}),{threshold:.12});[...al,m,$('.fone')].forEach(e=>e&&io.observe(e))}
+ const conta=()=>{let s=900;const c=$('.cron'),id=setInterval(()=>{s--;c.textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(!s)clearInterval(id)},1000)};}
+
 /* números */
 if(js){const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const b=e.target,n=+b.dataset.n,t0=performance.now();
  const q=t=>{const k=cl((t-t0)/1300);b.textContent=(b.dataset.p||'')+Math.round(n*(1-Math.pow(1-k,4))).toLocaleString('pt-BR')+(b.dataset.s||'');k<1&&requestAnimationFrame(q)};requestAnimationFrame(q)}),{threshold:.6});$$('[data-n]').forEach(b=>io.observe(b))}
+
+/* mini chat: roteiro fechado, termina no WhatsApp */
+{
+ const B=JSON.parse($('#dados').textContent),conv=$('.conv',chat),resp=$('.resp',chat);let pais='',obj='',passo=0;
+ const diz=(t,eu)=>{const p=document.createElement('p');p.textContent=t;if(eu)p.className='eu';conv.append(p)};
+ const fim=()=>{conv.scrollTop=conv.scrollHeight};
+ const fala=(ms,depois)=>{resp.replaceChildren();const v=++passo;ms.forEach((m,i)=>setTimeout(()=>{if(v!==passo)return;diz(m);if(i===ms.length-1)depois();fim()},js?350+i*650:0))};
+ const ops=l=>{resp.replaceChildren(...l.map(([t,f])=>{const b=document.createElement('button');b.type='button';b.className='op';b.textContent=t;b.onclick=()=>{diz(t,1);f()};return b}));if(document.activeElement===document.body)resp.firstChild.focus({preventScroll:true})};
+ const preco=()=>fala(['A primeira videochamada tem 15 minutos e é gratuita.','A consulta detalhada tem 40 minutos e custa €100, com pagamento antecipado. Para o valor do processo, fale com a equipe.'],()=>ops([['Escolher meu destino',()=>{pais='';destino()}],['Falar com a equipe',()=>nome()]]));
+ const destino=()=>fala(['Para onde você quer ir?'],()=>ops([...Object.entries(B.d).map(([k,d])=>[d.nome,()=>{pais=k;motivo()}]),['Ainda não sei',()=>{pais='';nome()}],['Quanto custa?',preco]]));
+ const motivo=()=>fala(['O que você quer fazer '+({portugal:'em Portugal',espanha:'na Espanha',italia:'na Itália','estados-unidos':'nos Estados Unidos'})[pais]+'?'],()=>ops([...B.o.filter(o=>B.d[pais].v[o[0]]).map(o=>[o[1],()=>{obj=o[0];const v=B.d[pais].v[obj];nome(['Seu caso costuma começar por: '+v[0]+'. '+v[1]])}]),['Outro motivo',()=>{obj='';nome()}]]));
+ const nome=(antes=[])=>fala([...antes,'Qual é o seu nome?'],()=>{const f=document.createElement('form');f.innerHTML='<input name="n" aria-label="Seu nome" placeholder="Seu nome" autocomplete="given-name" maxlength="60" required><button class="bt">Enviar</button>';resp.replaceChildren(f);const c=$('input',f);f.onsubmit=e=>{e.preventDefault();const n=c.value.trim();if(!n)return;diz(n,1);fecho(n)};if(innerWidth>760)c.focus({preventScroll:true})});
+ const fecho=n=>{const d=B.d[pais],v=d&&d.v[obj];
+  const m='Olá! Meu nome é '+n+'.'+(v?` Quero falar sobre: ${v[0]} (${d.nome}).`:d?` Meu destino é: ${d.nome}.`:' Ainda estou escolhendo o destino.')+' Gostaria de agendar a videochamada gratuita.';
+  fala(['Pronto, '+n+'. Sua mensagem já está escrita. Abra o WhatsApp e toque em enviar.'],()=>{const a=document.createElement('a');a.className='bt';a.target='_blank';a.rel='noopener';a.href='https://wa.me/'+B.w+'?text='+encodeURIComponent(m);a.innerHTML=zap.innerHTML+'Abrir o WhatsApp';const r=document.createElement('button');r.type='button';r.className='op';r.textContent='Recomeçar';r.onclick=inicio;resp.replaceChildren(a,r);a.focus({preventScroll:true})})};
+ const inicio=()=>{conv.replaceChildren();pais=chat.dataset.pais;obj='';diz('Olá! Em poucas perguntas eu encaminho você para a equipe da eVisa.');pais?motivo():destino()};
+ const abre=v=>{chat.hidden=!v;chat.classList.toggle('ab',v);barra();if(v){if(!conv.children.length)inicio();$('.fe',chat).focus({preventScroll:true})}else zap.focus({preventScroll:true})};
+ zap.addEventListener('click',e=>{e.preventDefault();abre(true)});$('.fe',chat).onclick=()=>abre(false);
+ addEventListener('keydown',e=>e.key==='Escape'&&!chat.hidden&&abre(false));
+ const vv=window.visualViewport;if(vv){const t=()=>{chat.style.setProperty('--tec',Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px');fim()};vv.addEventListener('resize',t);vv.addEventListener('scroll',t)}
+}
 
 /* contato */
 $('#form').addEventListener('submit',e=>{e.preventDefault();const d=new FormData(e.target),m=d.get('msg').trim();
