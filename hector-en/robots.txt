@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hector-oliveira-marketing.pages.dev/sitemap.xml
