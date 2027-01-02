@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hue & Level</title>
+<meta name="claude:search" content="Demonstration website for a fictional American painting and remodeling company. Visitors pick a paint color and see it rolled onto a real house photo, compare before and after, and build a quote request. Bold paint-colored panels, English with a Portuguese switch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="House painting, kitchens, bathrooms and carpentry in MetroWest Massachusetts. Demonstration site.">
+<meta name="theme-color" content="#a8322a">
+<link rel="icon" href="img/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Sofia+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/site.css?v=3">
+</head>
+<body>
+<a class="skip" href="#services" data-pt="Pular para o conteúdo">Skip to content</a>
+<header>
+  <a class="logo" href="#top" aria-label="Hue & Level"><svg viewBox="0 0 54 30" aria-hidden="true"><rect x="1.5" y="1.5" width="51" height="27" rx="5" fill="var(--btn)"/><rect x="8" y="8" width="38" height="14" rx="7" fill="#fff"/><path d="M19 8v14M35 8v14" stroke="#191b1c" stroke-width="2"/><ellipse cx="27" cy="14" rx="5.6" ry="4.2" fill="var(--btn)"/></svg><b>Hue & Level</b></a>
+  <nav id="nav">
+    <a href="#services" data-pt="Serviços">Services</a>
+    <a href="#work" data-pt="Antes e depois">Before and after</a>
+    <a href="#coats" data-pt="Como pintamos">How we paint</a>
+    <a href="#towns" data-pt="Cidades">Towns</a>
+    <a href="#questions" data-pt="Dúvidas">Questions</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button id="lang-en" aria-label="English" aria-pressed="true"><svg viewBox="0 0 30 20"><path fill="#fff" d="M0 0h30v20H0z"/><path stroke="#b22234" stroke-width="1.54" d="M0 .77h30M0 3.85h30M0 6.92h30M0 10h30M0 13.08h30M0 16.15h30M0 19.23h30"/><path fill="#3c3b6e" d="M0 0h13v10.77H0z"/><path stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="0 2.6" d="M1.5 2h11M2.8 4.2h9M1.5 6.4h11M2.8 8.6h9"/></svg></button>
+    <button id="lang-pt" aria-label="Português" aria-pressed="false"><svg viewBox="0 0 30 20"><path fill="#009b3a" d="M0 0h30v20H0z"/><path fill="#fedf00" d="M15 2.2 27 10 15 17.8 3 10z"/><circle cx="15" cy="10" r="4.4" fill="#002776"/><path d="M10.8 9.2a9 9 0 0 1 8.3 2.6" stroke="#fff" stroke-width=".9" fill="none"/></svg></button>
+  </div>
+  <a class="call" href="tel:+15085550142"><span data-pt="Ligar">Call</span> (508) 555-0142</a>
+  <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i></button>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="house" aria-hidden="true"><div class="fit"><img src="img/house.webp" alt="" fetchpriority="high"><canvas id="wall" width="1400" height="1240"></canvas></div></div>
+  <div class="panel">
+    <h1 data-pt="Escolha a cor. A gente pinta a casa.">Pick a color. We'll paint the house.</h1>
+    <p data-pt="Pintura, cozinhas, banheiros e carpintaria para casas em MetroWest, Massachusetts.">Painting, kitchens, bathrooms and carpentry for homes in MetroWest Massachusetts.</p>
+    <fieldset class="chips"><legend data-pt="Toque em uma cor para pintar a casa">Tap a color to paint the house</legend><div id="chips"></div></fieldset>
+    <div class="acts"><a class="btn inv" href="#quote" data-pt="Pedir orçamento">Get a quote</a><button class="btn line wa" data-pt="Chamar no WhatsApp">Message on WhatsApp</button></div>
+  </div>
+</section>
+
+<section id="services" class="wrap">
+  <h2 data-pt="O que a gente faz">What we do</h2>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<section id="work" class="work">
+  <div class="wrap">
+    <div class="head"><h2 data-pt="Arraste e veja a diferença">Drag to see the difference</h2>
+      <div class="tabs" role="group"><button data-job="kitchen" aria-pressed="true" data-pt="Cozinha">Kitchen</button><button data-job="house" aria-pressed="false" data-pt="Fachada">Exterior</button></div></div>
+    <div class="ba" id="ba"><div class="after"><img id="afterImg" src="img/kitchen-after.webp" alt="" loading="lazy"><canvas id="wall2" width="1400" height="1240" hidden></canvas></div>
+      <div class="before"><img id="beforeImg" src="img/kitchen-before.webp" alt="" loading="lazy"></div>
+      <span class="tag l" data-pt="Antes">Before</span><span class="tag r" data-pt="Depois">After</span><span class="bar" aria-hidden="true"><i></i></span>
+      <input type="range" id="range" min="0" max="100" value="50" aria-label="Before and after"></div>
+    <div class="note"><p id="jobText"></p><small data-pt="Imagens ilustrativas.">Illustrative images.</small></div>
+  </div>
+</section>
+
+<section id="coats" class="wrap coats">
+  <div class="intro"><h2 data-pt="A cor é a última parte">The color is the last part</h2>
+    <p class="lead" data-pt="Tinta nova sobre parede mal preparada descasca. Esta é a ordem do serviço em uma parede externa.">New paint over a badly prepared wall peels. This is the order of work on an outside wall.</p></div>
+  <div class="board"><div id="strips" aria-hidden="true"></div></div>
+  <div class="steps">
+    <ol>
+      <li><h3 data-pt="Olhar a parede">Look at the wall</h3><p data-pt="Marcamos tinta solta, madeira mole e pontos de umidade antes de falar em preço.">We mark loose paint, soft wood and damp spots before anyone talks about price.</p></li>
+      <li><h3 data-pt="Raspar, lixar e remendar">Scrape, sand, patch</h3><p data-pt="Tinta solta sai, as bordas são lixadas, e furos e frestas recebem massa.">Loose paint comes off, edges are sanded smooth, holes and gaps get filled.</p></li>
+      <li><h3 data-pt="Passar o primer">Prime</h3><p data-pt="O primer sela a madeira nua e os remendos para a cor secar por igual.">Primer seals bare wood and patches so the color dries even.</p></li>
+      <li><h3 data-pt="Primeira demão">First coat</h3><p data-pt="Ainda fina e um pouco manchada. É normal nesta etapa.">Still thin and a little uneven. That is normal at this stage.</p></li>
+      <li><h3 data-pt="Segunda demão">Second coat</h3><p data-pt="Cor fechada. Depois retocamos as bordas com luz do dia e andamos pela obra com você.">Full color. Then we touch up the edges in daylight and walk the job with you.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="how">
+  <div class="wrap"><h2 data-pt="Da mensagem à casa pronta">From first message to finished house</h2>
+  <ol>
+    <li><h3 data-pt="Conte o que precisa">Tell us what you need</h3><p data-pt="Por mensagem ou telefone. Fotos ajudam.">By message or by phone. Photos help.</p></li>
+    <li><h3 data-pt="Visitamos e medimos">We visit and measure</h3><p data-pt="Olhamos a superfície, tiramos medidas e respondemos suas dúvidas.">We check the surfaces, take measurements and answer your questions.</p></li>
+    <li><h3 data-pt="Orçamento por escrito">You get a written quote</h3><p data-pt="Item por item: preparo, material, mão de obra e datas.">Line by line: prep, materials, labor and dates.</p></li>
+    <li><h3 data-pt="Obra e vistoria juntos">We work, then walk it with you</h3><p data-pt="Proteção no piso, limpeza no fim do dia e uma volta final com você.">Floors covered, site tidied each day, and a final walk together.</p></li>
+  </ol></div>
+</section>
+
+<section id="towns" class="wrap towns">
+  <div><h2 data-pt="Onde trabalhamos">Where we work</h2><label for="town" data-pt="Digite sua cidade">Type your town</label><input id="town" type="text" autocomplete="off" placeholder="Framingham"><p id="townMsg" role="status"></p></div>
+  <div id="list"></div>
+</section>
+
+<section id="quote" class="quote">
+  <div class="wrap">
+    <form id="form" autocomplete="on">
+      <h2 data-pt="Peça seu orçamento">Ask for a quote</h2>
+      <fieldset><legend data-pt="O que você precisa?">What do you need?</legend><div class="picks" id="picks"></div></fieldset>
+      <fieldset><legend data-pt="Para quando?">When?</legend><div class="picks" id="when"></div></fieldset>
+      <div class="two"><div><label for="name" data-pt="Seu nome">Your name</label><input id="name" type="text" autocomplete="given-name"></div><div><label for="place" data-pt="Cidade">Town</label><input id="place" type="text" autocomplete="address-level2"></div></div>
+      <label for="notes" data-pt="Mais algum detalhe?">Anything else?</label><textarea id="notes" rows="3"></textarea>
+    </form>
+    <aside><h3 data-pt="Sua mensagem fica assim">Your message, ready to send</h3><p id="bubble" aria-live="polite"></p>
+      <div class="acts"><button class="btn wa" data-pt="Enviar no WhatsApp">Send on WhatsApp</button><button class="btn line" id="copy" data-pt="Copiar mensagem">Copy message</button></div>
+      <p class="tel"><span data-pt="Prefere falar?">Rather talk?</span> <a href="tel:+15085550142">(508) 555-0142</a></p></aside>
+  </div>
+</section>
+
+<section id="questions" class="wrap faq"><h2 data-pt="Antes de você perguntar">Before you ask</h2><div>
+  <details open><summary data-pt="Preciso sair de casa durante a pintura?">Do I have to leave while you paint?</summary><p data-pt="Em geral, não. Fazemos um cômodo por vez e combinamos antes quais ficam fechados e por quanto tempo.">Usually not. We go room by room and agree in advance which rooms are closed and for how long.</p></details>
+  <details><summary data-pt="Quem tira os móveis do lugar?">Who moves the furniture?</summary><p data-pt="A gente leva os móveis para o centro do cômodo e cobre tudo. Só pedimos que você guarde os objetos pequenos e frágeis.">We move furniture to the middle of the room and cover it. We only ask you to put away small and fragile things.</p></details>
+  <details><summary data-pt="Dá para testar a cor antes?">Can I test the color first?</summary><p data-pt="Dá, e vale a pena. Pintamos uma amostra na sua parede para você ver de manhã e à noite antes de decidir.">Yes, and you should. We paint a sample on your wall so you can see it in the morning and at night before deciding.</p></details>
+  <details><summary data-pt="Vocês pintam com frio?">Do you paint in cold weather?</summary><p data-pt="Por dentro, o ano todo. Por fora depende da temperatura mínima indicada na lata da tinta, então a agenda externa segue o clima.">Inside, all year. Outside depends on the minimum temperature printed on the paint can, so exterior work follows the weather.</p></details>
+  <details><summary data-pt="Vocês falam português?">Do you speak Portuguese?</summary><p data-pt="Sim. Atendemos em português e em inglês, e o orçamento pode ir nas duas línguas.">Yes. We work in English and Portuguese, and the quote can be written in both.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap"><p class="big">Hue & Level</p><p data-pt="Pintura e reforma em MetroWest, Massachusetts">Painting and remodeling in MetroWest Massachusetts</p><p><a href="tel:+15085550142">(508) 555-0142</a></p>
+<small data-pt="Site de demonstração da Avante MKT. Empresa, telefone e trabalhos são fictícios.">Demonstration site by Avante MKT. The company, phone number and projects are fictional.</small></div></footer>
+
+<div class="dock" id="dock"><a href="tel:+15085550142" data-pt="Ligar">Call</a><button class="wa">WhatsApp</button><a class="main" href="#quote" data-pt="Orçamento">Get a quote</a></div>
+<script src="js/site.js?v=3"></script>
+</body></html>
