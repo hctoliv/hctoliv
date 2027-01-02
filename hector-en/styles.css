@@ -91,6 +91,8 @@ figcaption{margin-top:14px;line-height:1.35}
 
 .contact{background:var(--acc);color:var(--ink);padding:var(--gap) var(--pad) 28px}
 .contact h2{max-width:11em;font-size:clamp(42px,7.2vw,116px);letter-spacing:-.04em;line-height:.98}
+.mail{margin-top:clamp(28px,3.5vw,52px);font-size:clamp(25px,3.6vw,56px);font-weight:500;letter-spacing:-.025em;line-height:1.15}
+.mail a{text-decoration-thickness:2px;text-underline-offset:.16em}
 .contact .acts{margin-top:clamp(28px,3.5vw,52px)}
 .contact .btn{background:var(--ink);color:var(--text)}.contact .btn:hover{background:#34312a}
 .tz{margin-top:clamp(64px,8vw,120px)}.tz h3{font-size:clamp(21px,1.8vw,27px);letter-spacing:-.015em;line-height:1.2;margin-bottom:24px}
