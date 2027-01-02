@@ -1,0 +1,30 @@
+const $=s=>document.querySelector(s);
+['gesturestart','gesturechange'].forEach(e=>document.addEventListener(e,x=>x.preventDefault()));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// antes e depois: a rolagem limpa a pia; arrastar também funciona
+const ba=$('#ba'),r=ba.querySelector('input'),wipe=$('#wipe'),root=document.documentElement;let drag=false,held=null,last=-1;
+const set=v=>{v=Math.max(0,Math.min(100,v));ba.style.setProperty('--x',v+'%');wipe.style.setProperty('--k',v/100);r.value=v};
+const at=e=>{const b=ba.getBoundingClientRect();held=scrollY;set((e.clientX-b.left)/b.width*100)};
+ba.addEventListener('pointerdown',e=>{drag=true;ba.setPointerCapture(e.pointerId);if(e.pointerType==='mouse')at(e)});
+ba.addEventListener('pointermove',e=>{if(drag)at(e)});
+['pointerup','pointercancel'].forEach(n=>ba.addEventListener(n,()=>drag=false));
+r.addEventListener('input',()=>{held=scrollY;set(+r.value)});
+const qs=[...document.querySelectorAll('[data-q]')];let tick=false;
+const move=()=>{tick=false;const h=innerHeight,w=wipe.getBoundingClientRect();
+  if(held!==null&&Math.abs(scrollY-held)>40)held=null;
+  if(held===null&&w.top<h&&w.bottom>0)set((-w.top/(w.height-h)-.08)/.74*100);
+  $('#hero').style.setProperty('--p',Math.min(1,scrollY/h).toFixed(3));
+  for(const e of qs){const b=e.getBoundingClientRect();if(b.top<h*1.2&&b.bottom>-h*.2)e.style.setProperty('--q',(e.tagName==='LI'?Math.min(1,Math.max(0,(h-b.top)/(h*.6))):Math.max(-1,Math.min(1,(b.top+b.height/2-h/2)/h))).toFixed(3))}};
+if(calm)set(50);else{const go=()=>{if(!tick){tick=true;requestAnimationFrame(move)}};addEventListener('scroll',go,{passive:true});addEventListener('resize',go);move()}
+const q={bed:3,bath:2},f=$('#f');
+const text=()=>{const s=f.querySelector('[name=s]:checked').value,c=$('#city').value.trim(),office=s==='office cleaning';
+  const n=(v,w)=>v+' '+w+(v===1?'':'s');
+  return `Hi! I'd like a free estimate for ${s}.`+(office?'':` It has ${n(q.bed,'bedroom')} and ${n(q.bath,'bathroom')}.`)+(c?` I'm in ${c}.`:'')+' When are you available?'};
+const draw=()=>{const t=text();$('#msg').textContent=t;$('#rooms').hidden=t.includes('office');$('#rooms').style.display=$('#rooms').hidden?'none':'';$('#bed').textContent=q.bed;$('#bath').textContent=q.bath;
+  $('#em').href='mailto:ttasksolutions@gmail.com?subject='+encodeURIComponent('Free estimate')+'&body='+encodeURIComponent(t)};
+f.addEventListener('submit',e=>e.preventDefault());f.addEventListener('input',draw);
+f.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;q[b.dataset.k]=Math.max(1,Math.min(9,q[b.dataset.k]+ +b.dataset.d));draw()});
+$('#ms').addEventListener('click',async()=>{const n=$('#note');try{await navigator.clipboard.writeText(text());n.innerHTML='Copied. <a href="https://m.me/957238527473651" target="_blank" rel="noopener">Open Messenger</a> and paste it.'}catch{n.innerHTML='Select the message above to copy it, then <a href="https://m.me/957238527473651" target="_blank" rel="noopener">open Messenger</a>.'}});
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{f.querySelector(`[value="${b.dataset.s}"]`).checked=true;draw();$('#estimate').scrollIntoView()}));
+new IntersectionObserver(x=>$('#bar').classList.toggle('off',x[0].isIntersecting)).observe($('#f'));
+draw();
